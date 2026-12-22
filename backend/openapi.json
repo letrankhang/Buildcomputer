@@ -160,6 +160,76 @@
         "required" : [ "id", "isDefault", "phone", "province", "recipient", "street", "ward" ],
         "type" : "object"
       },
+      "AdminArticle" : {
+        "properties" : {
+          "content" : {
+            "type" : "string"
+          },
+          "coverUrl" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "published" : {
+            "type" : "boolean"
+          },
+          "publishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "id", "published", "slug", "summary", "title", "updatedAt" ],
+        "type" : "object"
+      },
+      "AdminBanner" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "id", "link", "position", "title" ],
+        "type" : "object"
+      },
       "AdminEInvoice" : {
         "properties" : {
           "amount" : {
@@ -301,6 +371,93 @@
         "required" : [ "customerEmail", "earlier", "goodsBack", "logs", "phone", "ticket" ],
         "type" : "object"
       },
+      "ArticleNode" : {
+        "properties" : {
+          "children" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ArticleNode"
+            },
+            "type" : "array"
+          },
+          "href" : {
+            "type" : "string"
+          },
+          "tag" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "children", "tag", "text" ],
+        "type" : "object"
+      },
+      "ArticleRequest" : {
+        "properties" : {
+          "content" : {
+            "maxLength" : 200000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "published" : {
+            "type" : "boolean"
+          },
+          "summary" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "title" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "published", "summary", "title" ],
+        "type" : "object"
+      },
+      "ArticleResponse" : {
+        "properties" : {
+          "content" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ArticleNode"
+            },
+            "type" : "array"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/ArticleSummary"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "summary", "updatedAt" ],
+        "type" : "object"
+      },
+      "ArticleSummary" : {
+        "properties" : {
+          "coverUrl" : {
+            "type" : "string"
+          },
+          "publishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "publishedAt", "slug", "summary", "title" ],
+        "type" : "object"
+      },
       "AuditEntryResponse" : {
         "properties" : {
           "action" : {
@@ -337,6 +494,60 @@
           }
         },
         "required" : [ "action", "actorEmail", "changes", "createdAt", "id", "ip", "targetId", "targetLabel", "targetType" ],
+        "type" : "object"
+      },
+      "Banner" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "imageUrl", "link", "title" ],
+        "type" : "object"
+      },
+      "BannerRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "link" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "/(?![/\\\\])\\S*",
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "title" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "link", "position", "title" ],
         "type" : "object"
       },
       "BrandRequest" : {
@@ -562,6 +773,36 @@
           }
         },
         "required" : [ "acceptWarnings", "assemble" ],
+        "type" : "object"
+      },
+      "CampaignList" : {
+        "properties" : {
+          "page" : {
+            "$ref" : "#/components/schemas/PageResponseEmailCampaign"
+          },
+          "subscribers" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "page", "subscribers" ],
+        "type" : "object"
+      },
+      "CampaignRequest" : {
+        "properties" : {
+          "content" : {
+            "maxLength" : 10000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "subject" : {
+            "maxLength" : 150,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "subject" ],
         "type" : "object"
       },
       "CartAssembly" : {
@@ -952,6 +1193,80 @@
         "required" : [ "code", "form" ],
         "type" : "object"
       },
+      "ContactHandledRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "note" ],
+        "type" : "object"
+      },
+      "ContactMessage" : {
+        "properties" : {
+          "content" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "handledAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "handledBy" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "createdAt", "email", "id", "name", "note", "phone" ],
+        "type" : "object"
+      },
+      "ContactRequest" : {
+        "properties" : {
+          "content" : {
+            "maxLength" : 3000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "phone" : {
+            "pattern" : "[\\d+ .-]{0,20}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "email", "name", "phone" ],
+        "type" : "object"
+      },
       "CouponRequest" : {
         "properties" : {
           "amount" : {
@@ -1186,6 +1501,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "newContacts" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "ordersToday" : {
             "format" : "int64",
             "type" : "integer"
@@ -1202,7 +1521,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "failedInvoices", "latestOrders", "lowStock", "ordersToday", "queues", "revenueThisMonth", "revenueToday" ],
+        "required" : [ "failedInvoices", "latestOrders", "lowStock", "newContacts", "ordersToday", "queues", "revenueThisMonth", "revenueToday" ],
         "type" : "object"
       },
       "Discount" : {
@@ -1451,6 +1770,42 @@
           }
         },
         "required" : [ "connected", "page" ],
+        "type" : "object"
+      },
+      "EmailCampaign" : {
+        "properties" : {
+          "content" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "failed" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sent" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SENDING", "STOPPED", "DONE" ],
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "content", "createdAt", "failed", "id", "sent", "status", "subject" ],
         "type" : "object"
       },
       "ExchangeRequest" : {
@@ -1800,6 +2155,15 @@
           }
         },
         "required" : [ "name", "quantity", "sku" ],
+        "type" : "object"
+      },
+      "MarketingConsent" : {
+        "properties" : {
+          "subscribed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "subscribed" ],
         "type" : "object"
       },
       "MergeResponse" : {
@@ -2157,6 +2521,30 @@
         "required" : [ "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "PageResponseAdminArticle" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AdminArticle"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
       "PageResponseAdminEInvoice" : {
         "properties" : {
           "items" : {
@@ -2205,6 +2593,30 @@
         "required" : [ "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "PageResponseArticleSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ArticleSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
       "PageResponseAuditEntryResponse" : {
         "properties" : {
           "items" : {
@@ -2229,11 +2641,59 @@
         "required" : [ "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "PageResponseContactMessage" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ContactMessage"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
       "PageResponseDocumentSummary" : {
         "properties" : {
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/DocumentSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "PageResponseEmailCampaign" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EmailCampaign"
             },
             "type" : "array"
           },
@@ -4050,6 +4510,16 @@
         "required" : [ "account", "amount", "bank", "content", "deadline", "owner" ],
         "type" : "object"
       },
+      "UnsubscribeRequest" : {
+        "properties" : {
+          "token" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
       "UpdateAccountRequest" : {
         "properties" : {
           "fullName" : {
@@ -4414,6 +4884,249 @@
         "tags" : [ "account-admin-controller" ]
       }
     },
+    "/api/v1/admin/articles" : {
+      "get" : {
+        "operationId" : "articles",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseAdminArticle"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      },
+      "post" : {
+        "operationId" : "add_4",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ArticleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminArticle"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/articles/{id}" : {
+      "delete" : {
+        "operationId" : "deleteArticle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      },
+      "get" : {
+        "operationId" : "article",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminArticle"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      },
+      "put" : {
+        "operationId" : "update_7",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ArticleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminArticle"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/articles/{id}/cover" : {
+      "put" : {
+        "operationId" : "cover",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      }
+    },
     "/api/v1/admin/assembly-tickets" : {
       "get" : {
         "operationId" : "list_2",
@@ -4731,7 +5444,7 @@
     },
     "/api/v1/admin/assembly-tickets/{code}/test" : {
       "post" : {
-        "operationId" : "test",
+        "operationId" : "test_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -4767,7 +5480,7 @@
     },
     "/api/v1/admin/audit-logs" : {
       "get" : {
-        "operationId" : "search_5",
+        "operationId" : "search_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "actor",
@@ -4850,6 +5563,188 @@
           }
         },
         "tags" : [ "audit-controller" ]
+      }
+    },
+    "/api/v1/admin/banners" : {
+      "get" : {
+        "operationId" : "banners",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AdminBanner"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      },
+      "post" : {
+        "operationId" : "add_3",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BannerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "format" : "int64",
+                  "type" : "integer"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/banners/{id}" : {
+      "delete" : {
+        "operationId" : "deleteBanner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      },
+      "put" : {
+        "operationId" : "update_6",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BannerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/banners/{id}/image" : {
+      "put" : {
+        "operationId" : "image",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-admin-controller" ]
       }
     },
     "/api/v1/admin/brands" : {
@@ -4996,7 +5891,7 @@
     },
     "/api/v1/admin/build-templates" : {
       "get" : {
-        "operationId" : "all_2",
+        "operationId" : "all_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -5091,7 +5986,7 @@
         "tags" : [ "template-controller" ]
       },
       "put" : {
-        "operationId" : "update_4",
+        "operationId" : "update_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -5178,7 +6073,7 @@
     },
     "/api/v1/admin/bundles" : {
       "get" : {
-        "operationId" : "all_3",
+        "operationId" : "all_4",
         "responses" : {
           "200" : {
             "content" : {
@@ -5235,6 +6130,216 @@
           }
         },
         "tags" : [ "bundle-controller" ]
+      }
+    },
+    "/api/v1/admin/campaigns" : {
+      "get" : {
+        "operationId" : "all_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CampaignList"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "campaign-controller" ]
+      },
+      "post" : {
+        "operationId" : "add_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CampaignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "campaign-controller" ]
+      }
+    },
+    "/api/v1/admin/campaigns/{id}" : {
+      "put" : {
+        "operationId" : "update_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CampaignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "campaign-controller" ]
+      }
+    },
+    "/api/v1/admin/campaigns/{id}/send" : {
+      "post" : {
+        "operationId" : "start",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "campaign-controller" ]
+      }
+    },
+    "/api/v1/admin/campaigns/{id}/stop" : {
+      "post" : {
+        "operationId" : "stop",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "campaign-controller" ]
+      }
+    },
+    "/api/v1/admin/campaigns/{id}/test" : {
+      "post" : {
+        "operationId" : "test",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "campaign-controller" ]
       }
     },
     "/api/v1/admin/categories" : {
@@ -5477,6 +6582,105 @@
           }
         },
         "tags" : [ "promotion-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/contacts" : {
+      "get" : {
+        "operationId" : "search_5",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "handled",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseContactMessage"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "contact-controller" ]
+      }
+    },
+    "/api/v1/admin/contacts/{id}/handled" : {
+      "post" : {
+        "operationId" : "handle",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContactHandledRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "contact-controller" ]
       }
     },
     "/api/v1/admin/coupons" : {
@@ -7983,7 +9187,7 @@
         "tags" : [ "account-admin-controller" ]
       },
       "patch" : {
-        "operationId" : "update_5",
+        "operationId" : "update_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -8650,6 +9854,93 @@
         "tags" : [ "warranty-admin-controller" ]
       }
     },
+    "/api/v1/articles" : {
+      "get" : {
+        "operationId" : "articles_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 12,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseArticleSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-controller" ]
+      }
+    },
+    "/api/v1/articles/{slug}" : {
+      "get" : {
+        "operationId" : "article_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArticleResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-controller" ]
+      }
+    },
     "/api/v1/auth/login" : {
       "post" : {
         "operationId" : "login",
@@ -8869,6 +10160,37 @@
           }
         },
         "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/v1/banners" : {
+      "get" : {
+        "operationId" : "banners_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Banner"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "content-controller" ]
       }
     },
     "/api/v1/brands" : {
@@ -9773,6 +11095,37 @@
         "tags" : [ "shop-controller" ]
       }
     },
+    "/api/v1/contact" : {
+      "post" : {
+        "operationId" : "send",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ContactRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "contact-controller" ]
+      }
+    },
     "/api/v1/e-invoices" : {
       "get" : {
         "operationId" : "mine_3",
@@ -9888,6 +11241,94 @@
           }
         },
         "tags" : [ "image-controller" ]
+      }
+    },
+    "/api/v1/marketing/consent" : {
+      "get" : {
+        "operationId" : "consent",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MarketingConsent"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "marketing-controller" ]
+      },
+      "put" : {
+        "operationId" : "choose",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MarketingConsent"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "marketing-controller" ]
+      }
+    },
+    "/api/v1/marketing/unsubscribe" : {
+      "post" : {
+        "operationId" : "unsubscribe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnsubscribeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "marketing-controller" ]
       }
     },
     "/api/v1/me" : {

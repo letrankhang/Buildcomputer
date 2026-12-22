@@ -18,6 +18,7 @@ export const ACTIONS: Record<string, string> = {
   REFUND_APPROVED: "Duyệt hoàn tiền",
   ASSEMBLY_CHANGED: "Cập nhật phiếu lắp ráp",
   PART_REPLACED: "Thay linh kiện lỗi",
+  CAMPAIGN_CHANGED: "Gửi, dừng email khuyến mãi",
   INVOICE_RETRIED: "Gửi lại hóa đơn điện tử",
   WARRANTY_CHANGED: "Cập nhật phiếu bảo hành, đổi trả",
   REVIEW_MODERATED: "Duyệt, ẩn đánh giá",
@@ -76,6 +77,8 @@ export const FIELDS: Record<string, string> = {
 
 const VALUES: Record<string, string> = {
   ...TICKET_STATUSES,
+  SENDING: "Đang gửi",
+  STOPPED: "Đã dừng",
   ...REVIEW_STATUSES,
   ...ASSEMBLY_STATUSES,
   ...ORDER_STATUSES,

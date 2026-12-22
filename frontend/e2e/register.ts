@@ -3,13 +3,21 @@ import { expect, type Page } from "@playwright/test";
 
 export const PASSWORD = "mat-khau-rieng-1";
 
-function codes(purpose: string, email: string): string[] {
-  const log = execFileSync("docker", ["compose", "logs", "api", "--no-log-prefix"], {
+const apiLog = () =>
+  execFileSync("docker", ["compose", "logs", "api", "--no-log-prefix"], {
     cwd: "../infra",
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   });
-  return [...log.matchAll(new RegExp(`OTP ${purpose} for ${email}: (\\d{6})`, "g"))].map(
+
+export async function latestMail(email: string): Promise<string> {
+  const mail = () => apiLog().split(`Mail to ${email}: `).slice(1).at(-1)?.slice(0, 2_000) ?? "";
+  await expect.poll(mail).not.toBe("");
+  return mail();
+}
+
+function codes(purpose: string, email: string): string[] {
+  return [...apiLog().matchAll(new RegExp(`OTP ${purpose} for ${email}: (\\d{6})`, "g"))].map(
     (match) => match[1] ?? "",
   );
 }

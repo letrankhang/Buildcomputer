@@ -47,6 +47,11 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
                 Khuyến mãi
               </Link>
             </li>
+            <li>
+              <Link href="/tin-tuc" className="inline-block py-2 hover:underline">
+                Tin tức
+              </Link>
+            </li>
             {categories.map(({ id, name, slug }) => (
               <li key={id}>
                 <Link href={`/${slug}`} className="inline-block py-2 hover:underline">
@@ -78,6 +83,9 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
               {shop.email}
             </a>
           )}
+          <Link href="/lien-he" className="w-fit hover:underline">
+            Gửi câu hỏi cho cửa hàng
+          </Link>
         </address>
       </footer>
     </div>

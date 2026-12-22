@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
-import { type Card, getCards, getCategories } from "@/features/shop/catalog";
+import { type Card, getArticles, getCards, getCategories } from "@/features/shop/catalog";
 import { siteUrl } from "@/lib/site";
 
 const SIZE = 100;
@@ -20,12 +20,19 @@ async function allCards(): Promise<Card[]> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const [categories, cards] = await Promise.all([getCategories(), allCards()]);
+  const [categories, cards, news] = await Promise.all([
+    getCategories(),
+    allCards(),
+    getArticles(0, SIZE),
+  ]);
   const paths = [
     "/",
     "/build-pc",
     "/khuyen-mai",
     "/goi-y-cau-hinh",
+    "/tin-tuc",
+    "/lien-he",
+    ...news.items.map(({ slug }) => `/tin-tuc/${slug}`),
     ...categories.flatMap((root) => [root, ...root.children]).map(({ slug }) => `/${slug}`),
     ...cards.map(({ slug }) => `/san-pham/${slug}`),
   ];

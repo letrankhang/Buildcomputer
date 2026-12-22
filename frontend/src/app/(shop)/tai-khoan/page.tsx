@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AddressBook } from "@/features/account/address-book";
 import { ProfileSection } from "@/features/account/profile-form";
 import { RequireLogin } from "@/features/auth/require-login";
+import { ConsentSection } from "@/features/marketing/consent";
 
 export const metadata: Metadata = {
   title: "Tài khoản",
@@ -29,6 +30,7 @@ export default function AccountPage() {
           </Link>
           <ProfileSection />
           <AddressBook />
+          <ConsentSection />
         </RequireLogin>
       </div>
     </>
