@@ -32,3 +32,11 @@ management:
 logging:
   pattern:
     correlation: "[%X{requestId:-}] "
+
+springdoc:
+  api-docs:
+    path: /api/openapi
+  swagger-ui:
+    path: /api/docs
+  override-with-generic-response: false
+  default-produces-media-type: application/json

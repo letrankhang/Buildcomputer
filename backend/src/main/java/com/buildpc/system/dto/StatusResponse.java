@@ -1,4 +1,6 @@
 package com.buildpc.system.dto;
 
-public record StatusResponse(String status) {
+import jakarta.validation.constraints.NotNull;
+
+public record StatusResponse(@NotNull String status) {
 }

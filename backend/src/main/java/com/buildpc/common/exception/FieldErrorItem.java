@@ -1,4 +1,6 @@
 package com.buildpc.common.exception;
 
-public record FieldErrorItem(String field, String message) {
+import jakarta.validation.constraints.NotNull;
+
+public record FieldErrorItem(@NotNull String field, @NotNull String message) {
 }
