@@ -1,0 +1,29 @@
+import { execFileSync } from "node:child_process";
+import { expect, type Page } from "@playwright/test";
+
+export const PASSWORD = "mat-khau-rieng-1";
+
+function codes(purpose: string, email: string): string[] {
+  const log = execFileSync("docker", ["compose", "logs", "api", "--no-log-prefix"], {
+    cwd: "../infra",
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return [...log.matchAll(new RegExp(`OTP ${purpose} for ${email}: (\\d{6})`, "g"))].map(
+    (match) => match[1] ?? "",
+  );
+}
+
+export async function latestCode(purpose: string, email: string): Promise<string> {
+  await expect.poll(() => codes(purpose, email).length).toBeGreaterThan(0);
+  return codes(purpose, email).at(-1) ?? "";
+}
+
+export async function fillRegistration(page: Page, email: string) {
+  await page.goto("/dang-ky");
+  await page.getByLabel("Họ tên").fill("Khách Thử");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Mật khẩu").fill(PASSWORD);
+  await page.getByLabel("Tôi đồng ý với chính sách bảo mật").check();
+  await page.getByRole("button", { name: "Đăng ký" }).click();
+}

@@ -1,6 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useSession } from "@/lib/session";
+import { nextPath } from "./next-path";
 
 export function useLeaveWhenLoggedIn() {
   const router = useRouter();
@@ -8,7 +9,7 @@ export function useLeaveWhenLoggedIn() {
 
   useEffect(() => {
     if (authenticated) {
-      router.replace("/");
+      router.replace(nextPath(window.location.search, window.location.origin));
     }
   }, [authenticated, router]);
 }

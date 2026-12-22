@@ -1,0 +1,9 @@
+package com.buildpc.common.address;
+
+// Why: these are the 34 provinces and cities in force since 1 July 2025.
+public enum Province {
+    AN_GIANG, BAC_NINH, CA_MAU, CAN_THO, CAO_BANG, DA_NANG, DAK_LAK, DIEN_BIEN, DONG_NAI, DONG_THAP, GIA_LAI,
+    HA_NOI, HA_TINH, HAI_PHONG, HO_CHI_MINH, HUE, HUNG_YEN, KHANH_HOA, LAI_CHAU, LAM_DONG, LANG_SON, LAO_CAI,
+    NGHE_AN, NINH_BINH, PHU_THO, QUANG_NGAI, QUANG_NINH, QUANG_TRI, SON_LA, TAY_NINH, THAI_NGUYEN, THANH_HOA,
+    TUYEN_QUANG, VINH_LONG
+}

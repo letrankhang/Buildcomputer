@@ -9,6 +9,7 @@ import com.buildpc.IntegrationTest;
 import com.buildpc.identity.repository.AppUserRepository;
 import com.buildpc.identity.repository.RefreshTokenRepository;
 import com.buildpc.identity.repository.RoleRepository;
+import com.buildpc.identity.repository.UserAddressRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,12 +26,14 @@ class FirstAdminCreatorTest {
 
     @Autowired AppUserRepository users;
     @Autowired RefreshTokenRepository tokens;
+    @Autowired UserAddressRepository addresses;
     @Autowired RoleRepository roles;
     @Autowired PasswordEncoder passwords;
 
     @BeforeEach
     void noUsers() {
         tokens.deleteAllInBatch();
+        addresses.deleteAllInBatch();
         users.deleteAllInBatch();
     }
 
