@@ -34,6 +34,23 @@ Khách chọn linh kiện theo thứ tự bất kỳ và thấy lỗi tương th
 - **INV-8 — Mẫu lỗi:** API phải trả mọi lỗi theo mẫu ProblemDetail, kèm `code` và câu tiếng Việt.
 - **INV-10 — Thiết bị và bàn phím:** Giao diện phải dùng được từ bề ngang 360px và chỉ bằng bàn phím.
 
+## Requirements
+
+- **E12-REQ-01 — 16 luật tương thích:** Hệ thống phải kiểm tra TT-01 đến TT-16, mỗi luật một lớp riêng, và trả lỗi chặn, cảnh báo hoặc chưa đủ dữ liệu.
+- **E12-REQ-02 — Thiếu dữ liệu:** IF linh kiện thiếu thông số để kiểm tra, THEN hệ thống phải báo cần nhân viên xác nhận và không coi cấu hình là mua được.
+- **E12-REQ-03 — Công suất:** Hệ thống phải khuyến nghị nguồn bằng (CPU + GPU + 60W) nhân 1,3, làm tròn lên bậc 50W, hoặc mức của nhà sản xuất GPU nếu cao hơn.
+- **E12-REQ-04 — Tổng tiền và phần còn thiếu:** Mỗi lần đổi linh kiện, API phải trả tổng tiền theo giá hiện tại, phần bắt buộc còn thiếu và kết quả luật trong dưới 1 giây (OKR-2).
+- **E12-REQ-05 — Danh sách linh kiện phù hợp:** Danh sách chọn phải mặc định chỉ có linh kiện hợp với các phần đã chọn, và cho bật hiện cả linh kiện không tương thích.
+- **E12-REQ-06 — Màn dựng cấu hình:** Khách phải chọn được linh kiện theo thứ tự bất kỳ; khi không khớp thì giữ cả hai món, nêu lý do và mở được danh sách thay thế.
+- **E12-REQ-07 — Giữ cấu hình đang dựng:** Cấu hình đang dựng phải còn sau khi tải lại trang.
+
+## Story Coverage Matrix
+
+| Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
+| --- | --- | --- | --- | --- |
+| **S1** | Máy chủ kiểm tra tương thích, tiền và công suất của một cấu hình | E12-REQ-01, E12-REQ-02, E12-REQ-03, E12-REQ-04 | INV-3, INV-8, INV-10 | - |
+| **S2** | Khách dựng cấu hình trên màn Build PC | E12-REQ-05, E12-REQ-06, E12-REQ-07 | INV-3, INV-8, INV-10 | - |
+
 ## Done when
 
 - Mỗi luật có test đạt, không đạt và thiếu dữ liệu.
@@ -54,3 +71,6 @@ Khách chọn linh kiện theo thứ tự bất kỳ và thấy lỗi tương th
 ## Notes
 
 - Open question: Kỹ thuật viên của cửa hàng xác nhận hệ số 1,3 và mức 60W cho phần còn lại. Phương án tạm: dùng hai giá trị này.
+- Assumption: Khe M.2 nhận cả NVMe lẫn SATA được khai ở cả hai trường, nên khi hai loại ổ có thể tranh khe thì chỉ cảnh báo.
+- Assumption: Đầu 6+2 chân của nguồn dùng được cho ổ cắm 6 chân.
+- Assumption: Cấu hình đang dựng nằm trong địa chỉ trang, không dùng localStorage.

@@ -268,6 +268,115 @@
         "required" : [ "active", "id", "name", "slug" ],
         "type" : "object"
       },
+      "BuildCheck" : {
+        "properties" : {
+          "estimatedWatt" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BuildLine"
+            },
+            "type" : "array"
+          },
+          "missingSlots" : {
+            "items" : {
+              "enum" : [ "CPU", "MAINBOARD", "RAM", "GPU", "STORAGE", "PSU", "CASE", "COOLER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "purchasable" : {
+            "type" : "boolean"
+          },
+          "recommendedPsuWatt" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "results" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RuleFinding"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "estimatedWatt", "items", "missingSlots", "purchasable", "recommendedPsuWatt", "results", "total" ],
+        "type" : "object"
+      },
+      "BuildItem" : {
+        "properties" : {
+          "quantity" : {
+            "format" : "int32",
+            "maximum" : 8,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "slot" : {
+            "enum" : [ "CPU", "MAINBOARD", "RAM", "GPU", "STORAGE", "PSU", "CASE", "COOLER" ],
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "quantity", "slot", "variantId" ],
+        "type" : "object"
+      },
+      "BuildLine" : {
+        "properties" : {
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "listPrice" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "slot" : {
+            "enum" : [ "CPU", "MAINBOARD", "RAM", "GPU", "STORAGE", "PSU", "CASE", "COOLER" ],
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "listPrice", "name", "price", "quantity", "slot", "slug", "variantId" ],
+        "type" : "object"
+      },
+      "BuildRequest" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BuildItem"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "CartLine" : {
         "properties" : {
           "available" : {
@@ -1303,6 +1412,30 @@
         "required" : [ "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "PageResponsePartOption" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PartOption"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
       "PageResponseProductCard" : {
         "properties" : {
           "items" : {
@@ -1373,6 +1506,45 @@
           }
         },
         "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "PartOption" : {
+        "properties" : {
+          "fits" : {
+            "type" : "boolean"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "inStock" : {
+            "type" : "boolean"
+          },
+          "listPrice" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "results" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RuleFinding"
+            },
+            "type" : "array"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "fits", "inStock", "listPrice", "name", "price", "results", "slug", "variantId" ],
         "type" : "object"
       },
       "PaymentRequest" : {
@@ -1817,6 +1989,29 @@
           }
         },
         "required" : [ "code", "name", "permissions", "staff" ],
+        "type" : "object"
+      },
+      "RuleFinding" : {
+        "properties" : {
+          "level" : {
+            "enum" : [ "PASS", "SKIPPED", "WARNING", "UNKNOWN", "ERROR" ],
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "rule" : {
+            "type" : "string"
+          },
+          "slots" : {
+            "items" : {
+              "enum" : [ "CPU", "MAINBOARD", "RAM", "GPU", "STORAGE", "PSU", "CASE", "COOLER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "level", "message", "rule", "slots" ],
         "type" : "object"
       },
       "SessionResponse" : {
@@ -5424,6 +5619,134 @@
           }
         },
         "tags" : [ "catalog-controller" ]
+      }
+    },
+    "/api/v1/builder/check" : {
+      "post" : {
+        "operationId" : "check",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BuildRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BuildCheck"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "builder-controller" ]
+      }
+    },
+    "/api/v1/builder/parts" : {
+      "get" : {
+        "operationId" : "parts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "slot",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CPU", "MAINBOARD", "RAM", "GPU", "STORAGE", "PSU", "CASE", "COOLER" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "selected",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "pattern" : "[A-Z]{1,16}:[0-9]{1,18}:[1-8]",
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "all",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePartOption"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "builder-controller" ]
       }
     },
     "/api/v1/cart" : {

@@ -836,6 +836,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/builder/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["parts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cart": {
         parameters: {
             query?: never;
@@ -1262,6 +1294,44 @@ export interface components {
             name: string;
             slug: string;
         };
+        BuildCheck: {
+            /** Format: int32 */
+            estimatedWatt: number;
+            items: components["schemas"]["BuildLine"][];
+            missingSlots: ("CPU" | "MAINBOARD" | "RAM" | "GPU" | "STORAGE" | "PSU" | "CASE" | "COOLER")[];
+            purchasable: boolean;
+            /** Format: int32 */
+            recommendedPsuWatt: number;
+            results: components["schemas"]["RuleFinding"][];
+            /** Format: int64 */
+            total: number;
+        };
+        BuildItem: {
+            /** Format: int32 */
+            quantity: number;
+            /** @enum {string} */
+            slot: "CPU" | "MAINBOARD" | "RAM" | "GPU" | "STORAGE" | "PSU" | "CASE" | "COOLER";
+            /** Format: int64 */
+            variantId: number;
+        };
+        BuildLine: {
+            imageUrl?: string;
+            /** Format: int64 */
+            listPrice: number;
+            name: string;
+            /** Format: int64 */
+            price: number;
+            /** Format: int32 */
+            quantity: number;
+            /** @enum {string} */
+            slot: "CPU" | "MAINBOARD" | "RAM" | "GPU" | "STORAGE" | "PSU" | "CASE" | "COOLER";
+            slug: string;
+            /** Format: int64 */
+            variantId: number;
+        };
+        BuildRequest: {
+            items: components["schemas"]["BuildItem"][];
+        };
         CartLine: {
             /**
              * Format: int32
@@ -1639,6 +1709,15 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        PageResponsePartOption: {
+            items: components["schemas"]["PartOption"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
         PageResponseProductCard: {
             items: components["schemas"]["ProductCard"][];
             /** Format: int32 */
@@ -1665,6 +1744,20 @@ export interface components {
             size: number;
             /** Format: int64 */
             total: number;
+        };
+        PartOption: {
+            fits: boolean;
+            imageUrl?: string;
+            inStock: boolean;
+            /** Format: int64 */
+            listPrice: number;
+            name: string;
+            /** Format: int64 */
+            price: number;
+            results: components["schemas"]["RuleFinding"][];
+            slug: string;
+            /** Format: int64 */
+            variantId: number;
         };
         PaymentRequest: {
             note: string;
@@ -1817,6 +1910,13 @@ export interface components {
             name: string;
             permissions: string[];
             staff: boolean;
+        };
+        RuleFinding: {
+            /** @enum {string} */
+            level: "PASS" | "SKIPPED" | "WARNING" | "UNKNOWN" | "ERROR";
+            message: string;
+            rule: string;
+            slots: ("CPU" | "MAINBOARD" | "RAM" | "GPU" | "STORAGE" | "PSU" | "CASE" | "COOLER")[];
         };
         SessionResponse: {
             accessToken: string;
@@ -4327,6 +4427,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BrandResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BuildRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildCheck"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    parts: {
+        parameters: {
+            query: {
+                slot: "CPU" | "MAINBOARD" | "RAM" | "GPU" | "STORAGE" | "PSU" | "CASE" | "COOLER";
+                selected?: string[];
+                q?: string;
+                all?: boolean;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponsePartOption"];
                 };
             };
             /** @description Error */
