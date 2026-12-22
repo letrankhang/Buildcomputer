@@ -15,12 +15,14 @@ import com.buildpc.cart.dto.CartLine;
 import com.buildpc.cart.dto.CartProblem;
 import com.buildpc.cart.dto.CartResponse;
 import com.buildpc.cart.dto.MergeResponse;
-import com.buildpc.cart.repository.CartStore.Item;
 import com.buildpc.cart.repository.CartStore;
+import com.buildpc.cart.repository.CartStore.Item;
 import com.buildpc.common.security.SecretHash;
 import com.buildpc.inventory.service.StockService;
 import com.buildpc.product.dto.VariantOffer;
 import com.buildpc.product.service.VariantCatalog;
+import com.buildpc.promotion.dto.Goods;
+import com.buildpc.promotion.service.DiscountService;
 import com.buildpc.setting.service.StoreSettingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -40,6 +42,7 @@ public class CartService {
     private final VariantCatalog catalog;
     private final StockService stocks;
     private final StoreSettingService settings;
+    private final DiscountService discounts;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -53,6 +56,8 @@ public class CartService {
                 .map(item -> toLine(item, offers.get(item.variantId()), available.get(item.variantId()))).toList();
         return new CartResponse(lines, lines.stream().mapToInt(CartLine::quantity).sum(),
                 lines.stream().mapToLong(line -> line.price() * line.quantity()).sum(),
+                discounts.ofCombos(lines.stream().map(line -> new Goods(line.variantId(),
+                        offers.get(line.variantId()).categoryId(), line.price(), line.quantity())).toList()).all(),
                 !lines.isEmpty() && lines.stream().allMatch(line -> line.problem() == null),
                 cart.map(carts::assemblies).orElse(new TreeMap<>()).entrySet().stream()
                         .map(assembly -> toAssembly(assembly.getKey(), assembly.getValue(), offers)).toList(),
@@ -202,7 +207,7 @@ public class CartService {
                 : available == 0 ? CartProblem.OUT_OF_STOCK
                 : available < item.quantity() ? CartProblem.NOT_ENOUGH : null;
         return new CartLine(offer.variantId(), offer.sku(), offer.name(), offer.slug(), offer.imageUrl(),
-                offer.price(), offer.listPrice(), item.quantity(), problem,
+                offer.priceFor(item.quantity()), offer.listPrice(), item.quantity(), problem,
                 problem == CartProblem.NOT_ENOUGH ? available : null);
     }
 

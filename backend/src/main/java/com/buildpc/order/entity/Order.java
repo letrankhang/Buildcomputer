@@ -11,6 +11,7 @@ import com.buildpc.order.dto.OrderStatus;
 import com.buildpc.order.dto.PaymentMethod;
 import com.buildpc.order.dto.PaymentStatus;
 import com.buildpc.order.dto.ShipTo;
+import com.buildpc.promotion.dto.Discount;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -70,6 +71,10 @@ public class Order {
 
     @Column(nullable = false, updatable = false)
     private long discount;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false, updatable = false)
+    private List<Discount> discounts = List.of();
 
     @Column(nullable = false, updatable = false)
     private long shippingFee;

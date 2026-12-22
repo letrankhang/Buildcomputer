@@ -47,11 +47,13 @@ class OrderMails {
                 Số tiền: %s
                 Nội dung: %s""".formatted(TIME.format(transfer.deadline()), transfer.bank(), transfer.account(),
                 transfer.owner(), MoneyText.of(transfer.amount()), transfer.content());
+        var discounts = view.discounts().stream().map(discount -> "\n" + discount.name() + ": -"
+                + MoneyText.of(discount.amount())).collect(Collectors.joining());
         var assembly = view.assemblyFee() == 0 ? "" : "\nPhí lắp ráp: " + MoneyText.of(view.assemblyFee());
         return new Mail(accounts.email(order.getUserId()), "Đã nhận đơn hàng " + code, """
                 Cửa hàng đã nhận đơn %s.
 
-                %s
+                %s%s
 
                 Phí giao hàng: %s%s
                 Tổng cộng: %s
@@ -59,7 +61,7 @@ class OrderMails {
                 %s
 
                 Xem đơn hàng: %s
-                """.formatted(code, lines, MoneyText.of(view.shippingFee()), assembly, MoneyText.of(view.total()), payment,
+                """.formatted(code, lines, discounts, MoneyText.of(view.shippingFee()), assembly, MoneyText.of(view.total()), payment,
                 link(code)));
     }
 

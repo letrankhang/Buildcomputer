@@ -20,11 +20,12 @@ public class ShelfService {
 
     private final ShelfQuery shelf;
     private final Clock clock;
+    private final FlashPrices flashPrices;
 
     @Transactional(readOnly = true)
     public PageResponse<ShelfItem> search(ShelfFilter filter, int page, int size) {
         var rows = filter.categoryIds().isEmpty() ? List.<ShelfQuery.Row>of()
-                : shelf.search(filter, clock.instant(), page, size);
+                : shelf.search(filter, clock.instant(), flashPrices.current(), page, size);
         var items = rows.stream().map(row -> new ShelfItem(row.id(), row.name(), row.slug(), row.price(),
                 row.listPrice(), row.imageKey() == null ? null : ImageService.largeUrl(row.imageKey()),
                 row.variantIds())).toList();

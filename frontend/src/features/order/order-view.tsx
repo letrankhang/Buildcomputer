@@ -89,6 +89,9 @@ function OrderContent({ order }: { order: Order }) {
         </ul>
         <dl className="mt-3 ml-auto grid w-fit grid-cols-[auto_auto] gap-x-8 gap-y-1 text-right">
           <Fact name="Tiền hàng" value={formatMoney(order.subtotal)} />
+          {order.discounts.map(({ name, amount }) => (
+            <Fact key={name} name={name} value={formatMoney(-amount)} />
+          ))}
           <Fact name="Phí giao hàng" value={formatMoney(order.shippingFee)} />
           {order.assemblyFee > 0 && (
             <Fact name="Phí lắp ráp" value={formatMoney(order.assemblyFee)} />

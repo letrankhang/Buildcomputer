@@ -53,12 +53,12 @@ class OrderViews {
         var shipment = shipments.findFirstByOrderIdOrderByIdDesc(order.getId()).map(sent ->
                 new ShipmentInfo(sent.getCarrier(), sent.getTrackingCode(), sent.getShippedAt())).orElse(null);
         return new OrderResponse(order.getCode(), order.getStatus(), order.getPaymentMethod(),
-                order.getPaymentStatus(), order.getSubtotal(), order.getShippingFee(),
+                order.getPaymentStatus(), order.getSubtotal(), order.getDiscounts(), order.getShippingFee(),
                 order.getAssemblyFee(), order.getTotal(),
                 order.getShipTo(), order.getInvoiceInfo(), order.getNote(), order.getCreatedAt(), transfer(order), order.payableOnlineUntil().orElse(null),
                 assembly.find(order.getCode()).map(TicketSummary::status).orElse(null), shipment, order.getCancelRequest() != null,
                 order.getItems().stream().map(item -> new OrderLine(item.getVariantId(), item.getSku(), item.getName(),
-                        item.getUnitPrice(), item.getQuantity(), item.getWarrantyMonths())).toList(),
+                        item.getUnitPrice(), item.getQuantity(), item.getDiscount(), item.getWarrantyMonths())).toList(),
                 order.getHistory().stream().map(step ->
                         new OrderStep(step.getStatus(), step.getNote(), step.getChangedAt())).toList());
     }

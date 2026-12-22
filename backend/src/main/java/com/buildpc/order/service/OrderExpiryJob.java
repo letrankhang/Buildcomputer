@@ -8,7 +8,8 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 class OrderExpiryJob {
 
-    private static final int BATCH = 50;
+    // Why: orders that share a coupon would otherwise wait for each other while they are cancelled.
+    private static final int BATCH = 1;
 
     private final OrderService orders;
 

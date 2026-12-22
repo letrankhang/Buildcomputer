@@ -1,0 +1,16 @@
+# Story của epic-s16-khuyen-mai. Thứ tự bảng là thứ tự làm.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Khách mua với giá Flash Sale, combo và mã giảm giá"
+description = "Chuỗi tính giá, giới hạn lượt, trang khuyến mãi, nhập mã khi đặt hàng, màn quản trị khuyến mãi."
+verify = "PromotionApiTest và DiscountCalculatorTest qua; infra/verify-feature.sh khuyen-mai qua."
+covers = ["E16-REQ-01", "E16-REQ-02", "E16-REQ-03", "E16-REQ-04", "E16-REQ-05", "E16-REQ-06", "E16-REQ-07"]
+invariants = ["INV-1", "INV-3", "INV-5", "INV-8", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S16, dulieu, luong", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã KM-01 đến KM-04"]
+after = []
+hitl = false
+risk = "medium"
+refine = true

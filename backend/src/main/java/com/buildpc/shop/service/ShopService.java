@@ -20,9 +20,11 @@ import com.buildpc.product.dto.ImageResponse;
 import com.buildpc.product.dto.ShelfCount;
 import com.buildpc.product.dto.ShelfFilter;
 import com.buildpc.product.dto.ShelfSort;
+import com.buildpc.product.dto.VariantOffer;
 import com.buildpc.product.dto.VariantResponse;
 import com.buildpc.product.service.ProductService;
 import com.buildpc.product.service.ShelfService;
+import com.buildpc.product.service.VariantCatalog;
 import com.buildpc.shop.dto.Availability;
 import com.buildpc.shop.dto.CategoryFilters;
 import com.buildpc.shop.dto.CategoryFilters.Option;
@@ -60,6 +62,7 @@ public class ShopService {
     private final ShelfService shelf;
     private final ProductService products;
     private final AvailabilityService availability;
+    private final VariantCatalog catalog;
     private final JsonMapper json;
 
     @Transactional(readOnly = true)
@@ -114,19 +117,24 @@ public class ShopService {
         var brand = brands.all().stream().filter(each -> each.id().equals(product.brandId())).findFirst().orElseThrow();
         var onSale = product.variants().stream().filter(VariantResponse::active).toList();
         var states = availability.of(onSale.stream().map(VariantResponse::id).toList());
+        var offers = catalog.offers(states.keySet());
         var definitions = specs.ofCategory(product.categoryId());
         return new ShopProduct(product.id(), product.name(), product.slug(), product.description(), brand.name(),
                 product.warrantyMonths(), product.warrantyPolicy(), place.path(),
                 product.images().stream().map(ImageResponse::url).toList(),
-                onSale.stream().map(variant -> toVariant(variant, states.get(variant.id()), definitions)).toList());
+                onSale.stream().map(variant -> toVariant(variant, offers.get(variant.id()),
+                        states.get(variant.id()), definitions)).toList());
     }
 
-    private static ShopVariant toVariant(VariantResponse variant, Availability state, List<SpecResponse> definitions) {
+    private static ShopVariant toVariant(VariantResponse variant, VariantOffer offer, Availability state,
+            List<SpecResponse> definitions) {
         var values = definitions.stream().filter(spec -> variant.specs().get(spec.code()) != null)
                 .map(spec -> new SpecValue(spec.label(), SpecTexts.show(spec, variant.specs().get(spec.code()))))
                 .toList();
-        return new ShopVariant(variant.id(), variant.sku(), variant.name(), variant.price(), variant.listPrice(),
-                variant.price() < variant.listPrice() ? variant.saleUntil() : null, state, values);
+        return new ShopVariant(variant.id(), variant.sku(), variant.name(), offer.price(), variant.listPrice(),
+                offer.flash() != null ? offer.flash().until()
+                        : variant.price() < variant.listPrice() ? variant.saleUntil() : null,
+                offer.flash() == null ? null : offer.flash().left(), state, values);
     }
 
     private Map<String, List<String>> specJson(Place place, List<String> wanted) {

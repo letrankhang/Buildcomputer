@@ -62,6 +62,9 @@ public class OrderReceipt {
                 """.formatted(text(line.name()), text(line.sku()), line.warrantyMonths(), line.quantity(),
                 MoneyText.of(line.unitPrice()), MoneyText.of(line.unitPrice() * line.quantity())))
                 .collect(Collectors.joining());
+        var discounts = order.discounts().stream().map(discount -> """
+                <tr><td colspan="3" class="n">%s</td><td class="n">-%s</td></tr>
+                """.formatted(text(discount.name()), MoneyText.of(discount.amount()))).collect(Collectors.joining());
         var assembly = order.assemblyFee() == 0 ? "" : """
                 <tr><td colspan="3" class="n">Phí lắp ráp</td><td class="n">%s</td></tr>
                 """.formatted(MoneyText.of(order.assemblyFee()));
@@ -80,13 +83,13 @@ public class OrderReceipt {
                 <p>Ngày đặt: %s</p>
                 <p>Người nhận: %s, %s<br/>Địa chỉ: %s, %s, %s</p>
                 <table><thead><tr><th>Sản phẩm</th><th class="n">Số lượng</th><th class="n">Đơn giá</th>
-                <th class="n">Thành tiền</th></tr></thead><tbody>%s
+                <th class="n">Thành tiền</th></tr></thead><tbody>%s%s
                 <tr><td colspan="3" class="n">Phí giao hàng</td><td class="n">%s</td></tr>
                 %s<tr class="t"><td colspan="3" class="n">Tổng cộng</td><td class="n">%s</td></tr></tbody></table>
                 <p>Phiếu này không thay cho hóa đơn điện tử.</p>
                 </body></html>
                 """.formatted(FONT, text(shop.name()), contact, order.code(), DAY.format(order.createdAt()), text(to.recipient()),
-                text(to.phone()), text(to.street()), text(to.ward()), text(to.province().label()), lines,
+                text(to.phone()), text(to.street()), text(to.ward()), text(to.province().label()), lines, discounts,
                 MoneyText.of(order.shippingFee()), assembly, MoneyText.of(order.total()));
     }
 

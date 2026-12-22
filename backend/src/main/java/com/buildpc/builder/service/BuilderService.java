@@ -124,6 +124,7 @@ public class BuilderService {
 
     private static BuildLine toLine(BuildItem item, VariantOffer offer, int available) {
         return new BuildLine(item.slot(), item.variantId(), item.quantity(), offer.name(), offer.slug(),
-                offer.imageUrl(), offer.price(), offer.listPrice(), offer.onSale() && available >= item.quantity());
+                offer.imageUrl(), offer.priceFor(item.quantity()), offer.listPrice(),
+                offer.onSale() && available >= item.quantity());
     }
 }
