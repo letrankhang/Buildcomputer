@@ -6,6 +6,7 @@ export const ACTIONS: Record<string, string> = {
   ACCOUNT_UNLOCKED: "Mở khóa tài khoản",
   PERMISSIONS_CHANGED: "Đổi quyền cấp thêm",
   PRICE_CHANGED: "Đổi giá",
+  STOCK_APPROVED: "Duyệt phiếu kho",
 };
 
 export const FIELDS: Record<string, string> = {
@@ -14,13 +15,21 @@ export const FIELDS: Record<string, string> = {
   role: "Vai trò",
   extraPermissions: "Quyền cấp thêm",
   locked: "Bị khóa",
+  type: "Loại phiếu",
+  reason: "Lý do",
   listPrice: "Giá niêm yết",
   salePrice: "Giá khuyến mãi",
   saleFrom: "Khuyến mãi từ",
   saleUntil: "Khuyến mãi đến",
 };
 
-const VALUES: Record<string, string> = { true: "có", false: "không" };
+const VALUES: Record<string, string> = {
+  true: "có",
+  false: "không",
+  RECEIPT: "Phiếu nhập",
+  ISSUE: "Phiếu xuất",
+  STOCKTAKE: "Phiếu kiểm kê",
+};
 
 export const showValue = (value: string | undefined | null) =>
   value ? (VALUES[value] ?? value) : "trống";

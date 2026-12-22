@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { slugField, textField, wholeNumberField } from "@/lib/fields";
+import { priceField, slugField, textField, wholeNumberField } from "@/lib/fields";
 import { fromLocalInput } from "@/lib/format";
 import type { Spec } from "./api";
 
@@ -14,14 +14,7 @@ export const productSchema = z.object({
   active: z.boolean(),
 });
 
-const MAX_PRICE = 100_000_000_000;
-const digits = (text: string) => Number(text.replace(/[.\s]/g, ""));
-const priceText = z
-  .string()
-  .trim()
-  .regex(/^(?:\d+|\d{1,3}(?:[. ]\d{3})+)$/, "Nhập số tiền, ví dụ 1.500.000")
-  .transform(digits)
-  .refine((price) => price > 0 && price <= MAX_PRICE, "Số tiền từ 1 đồng đến 100 tỷ");
+const priceText = priceField(1);
 const optionalDate = z.string().transform((value) => (value ? fromLocalInput(value) : undefined));
 
 type SpecInput = string | string[] | undefined | null;
