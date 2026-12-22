@@ -1,0 +1,58 @@
+package com.buildpc.order.service;
+
+import java.time.Clock;
+
+import com.buildpc.common.outbox.OutboxService;
+import com.buildpc.inventory.service.StockService;
+import com.buildpc.order.dto.OrderStatus;
+import com.buildpc.order.dto.PaymentStatus;
+import com.buildpc.order.entity.Order;
+import com.buildpc.order.entity.Refund;
+import com.buildpc.order.repository.RefundRepository;
+import com.buildpc.order.repository.ShipmentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+class OrderWorkflow {
+
+    static final String CHANGED = "order.changed";
+
+    record OrderChanged(String code, OrderStatus status) {
+    }
+
+    private final StockService stocks;
+    private final ShipmentRepository shipments;
+    private final RefundRepository refunds;
+    private final OutboxService outbox;
+    private final Clock clock;
+
+    void move(Order order, OrderStatus next, String by, String note) {
+        if (!order.getStatus().canMoveTo(next)) {
+            throw OrderException.wrongStatus();
+        }
+        order.moveTo(next, by, note, clock.instant());
+        outbox.publish(CHANGED, new OrderChanged(order.getCode(), next));
+    }
+
+    void cancel(Order order, String by, String reason) {
+        var sent = order.getStatus() == OrderStatus.DELIVERY_FAILED;
+        if (sent && shipments.findFirstByOrderIdOrderByIdDesc(order.getId()).orElseThrow()
+                .getReturnDocumentId() == null) {
+            throw OrderException.conflict("GOODS_NOT_BACK", "Kho cần nhận lại hàng trước khi hủy đơn");
+        }
+        move(order, OrderStatus.CANCELLED, by, reason);
+        if (!sent) {
+            stocks.release(order.getCode());
+        }
+        order.setCancelRequest(null);
+        if (order.getPaymentStatus() == PaymentStatus.PAID) {
+            requestRefund(order);
+        }
+    }
+
+    void requestRefund(Order order) {
+        refunds.save(new Refund(order.getId(), order.getTotal(), clock.instant()));
+    }
+}

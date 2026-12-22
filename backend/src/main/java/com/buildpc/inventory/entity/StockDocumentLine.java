@@ -49,7 +49,7 @@ public class StockDocumentLine {
 
     public int change(DocumentType type) {
         return switch (type) {
-            case RECEIPT -> quantity;
+            case RECEIPT, RETURN -> quantity;
             case ISSUE -> -quantity;
             case STOCKTAKE -> quantity - expected;
         };

@@ -100,6 +100,7 @@ public class StockDocument {
             case RECEIPT -> "PN";
             case ISSUE -> "PX";
             case STOCKTAKE -> "KK";
+            case RETURN -> "PH";
         };
         return prefix + "%06d".formatted(id);
     }

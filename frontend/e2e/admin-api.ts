@@ -72,8 +72,19 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
       const { version } = await send("GET", `products/${id}`);
       return send("PUT", `products/${id}`, { data: { ...form, ...values, version } });
     }
-    return { change, saved: product.active ? await change({ active: true }) : undefined };
+    return {
+      change,
+      variantId: variant.id,
+      saved: product.active ? await change({ active: true }) : undefined,
+    };
   }
 
-  return { createProduct };
+  async function deliverEverywhereButCaoBang(provinces: string[]) {
+    const served = provinces.filter((province) => province !== "CAO_BANG");
+    const rates = served.map((province) => ({ province, fee: 30_000 }));
+    const saved = await request.put("/api/v1/admin/shipping-rates", { headers, data: { rates } });
+    expect(saved.ok()).toBe(true);
+  }
+
+  return { createProduct, deliverEverywhereButCaoBang };
 }

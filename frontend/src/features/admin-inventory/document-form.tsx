@@ -23,11 +23,12 @@ import {
   type StockDocument,
   suppliersKey,
 } from "./api";
-import { isType, TYPES } from "./labels";
+import { isNewType, TYPES } from "./labels";
 import { documentSchema } from "./schema";
 import { VariantPicker } from "./variant-picker";
 
 const HELP: Record<DocumentType, string> = {
+  RETURN: "",
   RECEIPT: "Tồn kho chỉ tăng sau khi phiếu được duyệt.",
   ISSUE: "Hàng có bảo hành cần đủ serial thì mới duyệt được.",
   STOCKTAKE: "Nhập số đếm được. Khi duyệt, hệ thống cộng hoặc trừ phần chênh lệch.",
@@ -36,7 +37,7 @@ const HELP: Record<DocumentType, string> = {
 export function NewDocument() {
   const router = useRouter();
   const requested = useSearchParams().get("type");
-  const type = isType(requested) ? requested : "RECEIPT";
+  const type = isNewType(requested) ? requested : "RECEIPT";
   return (
     <>
       <Link href="/admin/phieu-kho" className="text-sm underline">

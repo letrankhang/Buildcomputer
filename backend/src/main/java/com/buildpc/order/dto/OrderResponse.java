@@ -10,5 +10,6 @@ public record OrderResponse(@NotNull String code, @NotNull OrderStatus status, @
         @NotNull PaymentStatus paymentStatus, @NotNull Long subtotal, @NotNull Long shippingFee, @NotNull Long total,
         @NotNull ShipTo shipTo, InvoiceInfo invoice, @NotNull String note, @NotNull Instant createdAt,
         @Schema(description = "Only while a bank transfer is awaited") TransferInfo transfer,
-        @NotNull List<OrderLine> lines) {
+        ShipmentInfo shipment, @NotNull Boolean cancelRequested, @NotNull List<OrderLine> lines,
+        @NotNull List<OrderStep> history) {
 }

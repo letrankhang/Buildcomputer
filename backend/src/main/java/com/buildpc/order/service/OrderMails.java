@@ -1,12 +1,12 @@
 package com.buildpc.order.service;
 
-import java.text.NumberFormat;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.stream.Collectors;
 
 import com.buildpc.audit.service.ActorDirectory;
+import com.buildpc.order.dto.OrderStatus;
+import com.buildpc.order.dto.OrderStep;
 import com.buildpc.order.dto.PaymentMethod;
 import com.buildpc.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,16 +24,16 @@ class OrderMails {
             .withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
 
     private final OrderRepository orders;
-    private final OrderService service;
+    private final OrderViews views;
     private final ActorDirectory accounts;
     private final OrderProperties properties;
 
     @Transactional(readOnly = true)
     Mail placed(String code) {
         var order = orders.findByCode(code).orElseThrow();
-        var view = service.toResponse(order);
+        var view = views.full(order);
         var lines = view.lines().stream().map(line -> "- " + line.name() + " x " + line.quantity() + ": "
-                + money(line.unitPrice() * line.quantity())).collect(Collectors.joining("\n"));
+                + MoneyText.of(line.unitPrice() * line.quantity())).collect(Collectors.joining("\n"));
         var transfer = view.transfer();
         var payment = order.getPaymentMethod() == PaymentMethod.COD ? "Bạn trả tiền khi nhận hàng."
                 : transfer == null ? "Trạng thái chuyển khoản có trong trang đơn hàng." : """
@@ -43,7 +43,7 @@ class OrderMails {
                 Chủ tài khoản: %s
                 Số tiền: %s
                 Nội dung: %s""".formatted(TIME.format(transfer.deadline()), transfer.bank(), transfer.account(),
-                transfer.owner(), money(transfer.amount()), transfer.content());
+                transfer.owner(), MoneyText.of(transfer.amount()), transfer.content());
         return new Mail(accounts.email(order.getUserId()), "Đã nhận đơn hàng " + code, """
                 Cửa hàng đã nhận đơn %s.
 
@@ -55,25 +55,43 @@ class OrderMails {
                 %s
 
                 Xem đơn hàng: %s
-                """.formatted(code, lines, money(view.shippingFee()), money(view.total()), payment, link(code)));
+                """.formatted(code, lines, MoneyText.of(view.shippingFee()), MoneyText.of(view.total()), payment, link(code)));
     }
 
     @Transactional(readOnly = true)
-    Mail expired(String code) {
+    Mail changed(String code, OrderStatus status) {
         var order = orders.findByCode(code).orElseThrow();
-        return new Mail(accounts.email(order.getUserId()), "Đơn hàng " + code + " đã hủy", """
-                Đơn %s đã tự hủy vì cửa hàng chưa nhận được chuyển khoản đúng hạn.
+        var view = views.full(order);
+        var reason = view.history().stream().filter(step -> step.status() == status)
+                .reduce((first, last) -> last).map(OrderStep::note).orElse("");
+        var news = switch (status) {
+            case PENDING, PROCESSING -> "Cửa hàng đã xác nhận đơn và đang chuẩn bị hàng.";
+            case SHIPPING -> "Đơn đang được giao. Đơn vị vận chuyển: %s, mã vận đơn: %s."
+                    .formatted(view.shipment().carrier(), view.shipment().trackingCode());
+            case DELIVERY_FAILED -> "Đơn giao chưa thành công. Lý do: " + reason + ". Cửa hàng sẽ liên hệ với bạn.";
+            case COMPLETED -> "Đơn đã hoàn thành. Cảm ơn bạn đã mua hàng.";
+            case CANCELLED -> "Đơn đã hủy. Lý do: " + reason
+                    + ".\nNếu bạn đã chuyển tiền, cửa hàng sẽ hoàn lại. Hãy liên hệ cửa hàng nếu cần.";
+        };
+        return new Mail(accounts.email(order.getUserId()), "Đơn hàng " + code + ": " + title(status), """
+                %s
 
-                Nếu bạn đã chuyển tiền, vui lòng liên hệ cửa hàng và báo mã đơn.
                 Xem đơn hàng: %s
-                """.formatted(code, link(code)));
+                """.formatted(news, link(code)));
+    }
+
+    private static String title(OrderStatus status) {
+        return switch (status) {
+            case PENDING -> "chờ xác nhận";
+            case PROCESSING -> "đang chuẩn bị";
+            case SHIPPING -> "đang giao";
+            case DELIVERY_FAILED -> "giao chưa thành công";
+            case COMPLETED -> "hoàn thành";
+            case CANCELLED -> "đã hủy";
+        };
     }
 
     private String link(String code) {
         return properties.siteUrl() + "/don-hang/" + code;
-    }
-
-    private static String money(long amount) {
-        return NumberFormat.getInstance(Locale.of("vi", "VN")).format(amount) + "đ";
     }
 }

@@ -1,0 +1,46 @@
+# Story của epic-s10-xu-ly-don. Thứ tự bảng là thứ tự làm.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Nhân viên đưa đơn từ xác nhận tới hoàn thành"
+description = "Nhân viên xác nhận, xuất kho, ghi nhận tiền và in phiếu."
+verify = "Trên Docker Compose, một đơn COD đi hết các bước và tồn giảm đúng."
+covers = ["E10-REQ-01", "E10-REQ-02", "E10-REQ-03", "E10-REQ-04", "E10-REQ-05", "E10-REQ-06", "E10-REQ-07", "E10-REQ-08"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-8", "INV-9", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S10, luong, dulieu", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã DH-01 đến DH-08, KHO-07, KH-15, KH-16"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Khách theo dõi và hủy đơn"
+description = "Khách xem đơn đã đặt và hủy khi chưa giao."
+verify = "Trên Docker Compose, khách hủy đơn và hàng được trả lại."
+covers = ["E10-REQ-09", "E10-REQ-10", "E10-REQ-11", "E10-REQ-12"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-8", "INV-9", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S10, luong, dulieu", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã DH-01 đến DH-08, KHO-07, KH-15, KH-16"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Đơn giao hỏng được nhận lại và hoàn tiền"
+description = "Kho nhận hàng về, Admin duyệt hoàn tiền."
+verify = "Integration test đi từ giao hỏng tới đã hoàn tiền."
+covers = ["E10-REQ-13", "E10-REQ-14", "E10-REQ-15"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-8", "INV-9", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S10, luong, dulieu", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã DH-01 đến DH-08, KHO-07, KH-15, KH-16"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true

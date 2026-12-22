@@ -63,7 +63,7 @@ class MeApiTest {
     void phone_can_be_removed_from_the_profile() throws Exception {
         call(me, "PATCH", "", Map.of("fullName", "An", "phone", "0912345678"));
         call(me, "PATCH", "", Map.of("fullName", "An"));
-        assertThat(JsonPath.<String>read(body(call(me, "GET", "", null)), "$.phone")).isNull();
+        assertThat(body(call(me, "GET", "", null))).doesNotContain("\"phone\"");
     }
 
     @ParameterizedTest

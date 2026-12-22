@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.buildpc.IntegrationTest;
@@ -47,7 +48,7 @@ class AuditApiTest {
                 .containsExactly("STAFF_LOGIN", "PERMISSIONS_CHANGED", "ACCOUNT_LOCKED");
         assertThat(JsonPath.<List<Object>>read(body, "$.items[0].changes")).isEmpty();
         assertThat(JsonPath.<String>read(body, "$.items[1].changes[0].after")).isEqualTo("a:b, c:d");
-        assertThat(JsonPath.<String>read(body, "$.items[1].changes[0].before")).isNull();
+        assertThat(JsonPath.<Map<String, Object>>read(body, "$.items[1].changes[0]")).doesNotContainKey("before");
         assertThat(JsonPath.<List<String>>read(body, "$.items[2].changes[*].field")).containsExactly("locked");
     }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AddressBook } from "@/features/account/address-book";
 import { ProfileSection } from "@/features/account/profile-form";
 import { RequireLogin } from "@/features/auth/require-login";
@@ -14,6 +15,9 @@ export default function AccountPage() {
       <h1 className="text-2xl font-semibold">Tài khoản</h1>
       <div className="mt-8 flex flex-col gap-12">
         <RequireLogin>
+          <Link href="/don-hang" className="w-fit underline">
+            Đơn hàng của bạn
+          </Link>
           <ProfileSection />
           <AddressBook />
         </RequireLogin>

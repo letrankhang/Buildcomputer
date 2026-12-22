@@ -91,6 +91,9 @@ public class Order {
 
     private Instant expiresAt;
 
+    @Column(length = 500)
+    private String cancelRequest;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 

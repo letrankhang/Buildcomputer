@@ -1,12 +1,19 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { LoadError } from "@/components/ui/load-error";
+import { ReasonAction } from "@/components/ui/reason-action";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { http } from "@/lib/http";
-import { type Order, orderKey, PAYMENT_METHODS } from "@/lib/orders";
+import {
+  type Order,
+  ORDER_STATUSES,
+  orderKey,
+  PAYMENT_METHODS,
+  PAYMENT_STATUSES,
+} from "@/lib/orders";
 import { PROVINCES } from "@/lib/provinces";
-import { ORDER_STATUSES, PAYMENT_STATUSES } from "./labels";
 
 export function OrderView({ code }: { code: string }) {
   const order = useQuery({
@@ -26,9 +33,18 @@ function OrderContent({ order }: { order: Order }) {
   const { shipTo, invoice, transfer } = order;
   return (
     <div className="max-w-3xl">
-      <h1 className="text-3xl font-semibold wrap-anywhere">Đơn hàng {order.code}</h1>
+      <Link href="/don-hang" className="text-sm underline">
+        Tất cả đơn hàng
+      </Link>
+      <h1 className="mt-2 text-3xl font-semibold wrap-anywhere">Đơn hàng {order.code}</h1>
       <p className="mt-2 text-ink-muted">Đặt lúc {formatDateTime(order.createdAt)}</p>
       <p className="mt-2 font-medium">{ORDER_STATUSES[order.status]}</p>
+      {order.shipment && (
+        <p className="mt-1 wrap-anywhere">
+          {order.shipment.carrier}, mã vận đơn {order.shipment.trackingCode}
+        </p>
+      )}
+      <CancelOrder order={order} />
 
       {transfer && (
         <section className="mt-6 rounded-panel border border-primary p-4">
@@ -94,6 +110,53 @@ function OrderContent({ order }: { order: Order }) {
           )}
         </dl>
       </section>
+
+      <section className="mt-8">
+        <h2 className="text-xl font-semibold">Quá trình xử lý</h2>
+        <ol className="mt-3 flex flex-col gap-2">
+          {order.history.map(({ status, note, changedAt }) => (
+            <li key={`${status}-${changedAt}`} className="wrap-anywhere">
+              <span className="font-medium">{ORDER_STATUSES[status]}</span>,{" "}
+              {formatDateTime(changedAt)}
+              {note && <span className="block text-ink-muted">Lý do: {note}</span>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
+
+function CancelOrder({ order }: { order: Order }) {
+  const queryClient = useQueryClient();
+  if (order.cancelRequested) {
+    return <p className="mt-3">Cửa hàng đã nhận yêu cầu hủy và sẽ trả lời bạn.</p>;
+  }
+  const direct = order.status === "PENDING";
+  if (!direct && order.status !== "PROCESSING") {
+    return null;
+  }
+  return (
+    <div className="mt-3">
+      <ReasonAction
+        trigger={{ variant: "secondary", children: direct ? "Hủy đơn" : "Xin hủy đơn" }}
+        title={direct ? "Hủy đơn này?" : "Xin hủy đơn này?"}
+        description={
+          direct
+            ? "Đơn sẽ hủy ngay và không khôi phục được."
+            : "Cửa hàng đang chuẩn bị hàng nên cần đồng ý trước khi hủy."
+        }
+        confirm={direct ? "Đồng ý hủy" : "Gửi yêu cầu"}
+        danger
+        onConfirm={async (reason) => {
+          try {
+            const changed = await http.post<Order>(`/orders/${order.code}/cancel`, { reason });
+            queryClient.setQueryData(orderKey(order.code), changed.data);
+          } finally {
+            void queryClient.invalidateQueries({ queryKey: ["orders"] });
+          }
+        }}
+      />
     </div>
   );
 }

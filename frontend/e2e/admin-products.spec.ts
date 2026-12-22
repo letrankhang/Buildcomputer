@@ -61,6 +61,7 @@ test(
       { name: "a.png", ...photo },
       { name: "b.png", ...photo },
     ]);
+    await expect(page.getByText("Đang tải ảnh lên…")).toBeHidden({ timeout: 20_000 });
     const second = page.getByRole("img", { name: `Ảnh 2 của RAM thử ${mark}` });
     await expect(second).toBeVisible();
     await expect(second).toHaveJSProperty("naturalHeight", 400);

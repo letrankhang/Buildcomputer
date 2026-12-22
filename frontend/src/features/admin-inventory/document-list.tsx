@@ -11,7 +11,7 @@ import { Select } from "@/components/ui/select";
 import { formatDateTime } from "@/lib/format";
 import { usePermissions } from "@/lib/session";
 import { documentsKey, getDocuments } from "./api";
-import { STATUSES, TYPES } from "./labels";
+import { NEW_TYPES, STATUSES, TYPES } from "./labels";
 
 export function DocumentList() {
   const router = useRouter();
@@ -44,9 +44,11 @@ export function DocumentList() {
       <h1 className="text-2xl font-semibold">Phiếu kho</h1>
       {mayWrite && (
         <div className="mt-4 flex flex-wrap gap-2">
-          {Object.entries(TYPES).map(([type, name]) => (
+          {NEW_TYPES.map((type) => (
             <Button key={type} asChild variant="secondary">
-              <Link href={`/admin/phieu-kho/moi?type=${type}`}>Lập {name.toLowerCase()}</Link>
+              <Link href={`/admin/phieu-kho/moi?type=${type}`}>
+                Lập {TYPES[type].toLowerCase()}
+              </Link>
             </Button>
           ))}
         </div>

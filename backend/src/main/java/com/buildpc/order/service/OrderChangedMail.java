@@ -9,7 +9,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Component
 @RequiredArgsConstructor
-class OrderExpiredMail implements OutboxHandler {
+class OrderChangedMail implements OutboxHandler {
 
     private final OrderMails mails;
     private final Mailer mailer;
@@ -17,12 +17,13 @@ class OrderExpiredMail implements OutboxHandler {
 
     @Override
     public String eventType() {
-        return OrderService.EXPIRED;
+        return OrderWorkflow.CHANGED;
     }
 
     @Override
     public void handle(OutboxMessage message) {
-        var mail = mails.expired(json.readValue(message.payloadJson(), OrderService.OrderEvent.class).code());
+        var event = json.readValue(message.payloadJson(), OrderWorkflow.OrderChanged.class);
+        var mail = mails.changed(event.code(), event.status());
         mailer.send(mail.recipient(), mail.subject(), mail.text());
     }
 }
