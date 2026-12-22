@@ -24,7 +24,7 @@ const auth = axios.create({ baseURL: "/api/v1/auth", timeout: 15_000 });
 auth.interceptors.response.use(undefined, throwApiError);
 
 function start(accessToken: string) {
-  useSession.setState({ status: "authenticated", accessToken, userId: subject(accessToken) });
+  useSession.setState({ status: "authenticated", accessToken, userId: claims(accessToken).sub });
 }
 
 function end() {
@@ -32,10 +32,14 @@ function end() {
 }
 
 // Why: this is no security check; the API verifies the signature.
-function subject(jwt: string): string {
+function claims(jwt: string): { sub: string; permissions?: string[] } {
   const [, payload = ""] = jwt.split(".");
-  const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-  return (JSON.parse(json) as { sub: string }).sub;
+  return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+}
+
+export function usePermissions(): string[] {
+  const token = useSession((session) => session.accessToken);
+  return token ? (claims(token).permissions ?? []) : [];
 }
 
 let otherTabs: BroadcastChannel | null = null;

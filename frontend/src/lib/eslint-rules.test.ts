@@ -1,5 +1,5 @@
 import { ESLint } from "eslint";
-import { expect, it } from "vitest";
+import { beforeAll, expect, it } from "vitest";
 
 const eslint = new ESLint();
 
@@ -7,6 +7,10 @@ async function problems(filePath: string, code: string) {
   const [result] = await eslint.lintText(code, { filePath });
   return result?.messages.map(({ ruleId, line, message }) => ({ ruleId, line, message })) ?? [];
 }
+
+beforeAll(async () => {
+  await problems("src/a.tsx", "");
+}, 60_000);
 
 it.each([
   ["project/why-comments", "src/a.ts", "// Adds one.\nexport const a = 1;\n"],

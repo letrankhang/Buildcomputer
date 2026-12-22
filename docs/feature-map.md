@@ -11,3 +11,4 @@ Thêm tính năng mới thì thêm một dòng ở đây và gắn tag `@<mã>` 
 | `quen-mat-khau` | Đặt lại mật khẩu | `/dang-nhap` → "Quên mật khẩu?" → nhập email, mã và mật khẩu mới | Đăng nhập được bằng mật khẩu mới; mọi thiết bị cũ bị đăng xuất | `account.spec.ts` |
 | `dang-nhap` | Đăng nhập, đăng xuất | `/dang-nhap` → email, mật khẩu | Phiên còn sau khi tải lại ở nhiều tab; đăng xuất ở một tab thì mọi tab thoát; sai 5 lần phải chờ 15 phút | `auth.spec.ts` |
 | `tai-khoan` | Hồ sơ và sổ địa chỉ | `/tai-khoan` → sửa hồ sơ, thêm, sửa, xóa địa chỉ | Chưa đăng nhập thì được đưa tới trang đăng nhập rồi quay lại; luôn có đúng một địa chỉ mặc định; không mất địa chỉ nào | `profile.spec.ts`, `address-book.spec.ts` |
+| `quan-ly-tai-khoan` | Admin quản lý tài khoản và quyền | `/admin/tai-khoan` → thêm nhân viên, mở một tài khoản, cấp quyền, khóa | Nhân viên tự đặt mật khẩu qua email; chỉ thấy mục mình có quyền; bị khóa thì bị đăng xuất ngay | `admin-users.spec.ts` |

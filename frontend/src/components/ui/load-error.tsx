@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "./button";
 import { errorMessage } from "@/lib/form-error";
 
 export function LoadError({ error, retry }: { error: Error; retry: () => void }) {

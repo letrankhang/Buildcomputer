@@ -5,10 +5,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toaster";
 import { ApiError } from "@/lib/api-error";
-import { logout, useSession } from "@/lib/session";
+import { logout, usePermissions, useSession } from "@/lib/session";
 
 export function AccountMenu() {
   const status = useSession((session) => session.status);
+  const isStaff = usePermissions().length > 0;
   const [leaving, setLeaving] = useState(false);
 
   if (status === "loading") {
@@ -36,7 +37,12 @@ export function AccountMenu() {
   }
 
   return (
-    <div className="flex items-center">
+    <div className="flex flex-wrap items-center justify-end">
+      {isStaff && (
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/admin">Quản trị</Link>
+        </Button>
+      )}
       <Button asChild variant="ghost" size="sm">
         <Link href="/tai-khoan">Tài khoản</Link>
       </Button>
