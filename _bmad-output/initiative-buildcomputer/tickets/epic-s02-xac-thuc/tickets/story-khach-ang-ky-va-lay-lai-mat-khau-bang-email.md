@@ -39,7 +39,7 @@ Khách tự mở tài khoản và đặt lại mật khẩu bằng OTP gửi qua
 
 - Binding invariants: `INV-6` (Dịch vụ ngoài), `INV-7` (Bí mật trong log), `INV-8` (Mẫu lỗi), `INV-10` (Thiết bị và bàn phím)
 - Must not change: đăng nhập, xoay vòng phiên và giới hạn đăng nhập của story 1.
-- Ngoài phạm vi: số điện thoại và Zalo (story 3); đổi mật khẩu khi đang đăng nhập và hồ sơ (epic-s03-phan-quyen); nội dung chính sách bảo mật.
+- Ngoài phạm vi: số điện thoại và Zalo (đã bỏ); đổi mật khẩu khi đang đăng nhập và hồ sơ (epic-s03-phan-quyen); nội dung chính sách bảo mật.
 
 ## Verification
 

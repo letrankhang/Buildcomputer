@@ -2,6 +2,7 @@ package com.buildpc.identity.service;
 
 import static com.buildpc.ContainersTestConfig.withoutRedis;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -20,18 +21,23 @@ import java.util.concurrent.TimeUnit;
 
 import com.buildpc.IntegrationTest;
 import com.buildpc.MutableClock;
+import com.buildpc.identity.entity.AppUser;
 import com.buildpc.identity.repository.AppUserRepository;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.MediaType;
@@ -44,6 +50,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @IntegrationTest
 @Import(AccountByEmailTest.Config.class)
+@ExtendWith(OutputCaptureExtension.class)
 class AccountByEmailTest {
 
     private static final String PASSWORD = "mat-khau-rieng-1";
@@ -132,6 +139,22 @@ class AccountByEmailTest {
     }
 
     @Test
+    void confirming_without_the_code_does_not_tell_whether_the_account_exists() throws Exception {
+        newCustomer();
+        assertError(confirm(email, "123456"), 400, "OTP_INVALID");
+        assertError(confirm(UUID.randomUUID() + "@example.com", "123456"), 400, "OTP_INVALID");
+    }
+
+    @Test
+    void database_errors_do_not_print_customer_data(CapturedOutput output) throws Exception {
+        newCustomer();
+        var user = users.findByEmail(email).orElseThrow();
+        var copy = new AppUser(email, "hash", "Trùng", user.getRole(), clock.instant());
+        assertThatThrownBy(() -> users.saveAndFlush(copy)).isInstanceOf(DataIntegrityViolationException.class);
+        assertThat(output).contains("duplicate key").doesNotContain("(" + email + ")");
+    }
+
+    @Test
     void confirming_twice_at_once_creates_one_account() throws Exception {
         register(email);
         var code = nextMail().code();
@@ -147,6 +170,8 @@ class AccountByEmailTest {
         "password, 1Q2w3e4r5t, quá phổ biến",
         "password, MatKhau123456, quá phổ biến",
         "email, khong-phai-email, Email chưa đúng",
+        "email, khách@example.com, Email chưa đúng",
+        "fullName, 'a\u0000b', không hợp lệ",
         "fullName, ' ', Nhập họ tên",
         "acceptPrivacy, false, đồng ý",
     })
