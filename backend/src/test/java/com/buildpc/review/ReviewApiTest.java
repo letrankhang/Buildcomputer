@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -12,6 +13,7 @@ import java.util.stream.Stream;
 
 import com.buildpc.IntegrationTest;
 import com.buildpc.builder.PartFixture;
+import com.buildpc.order.dto.OrderLine;
 import com.buildpc.order.service.OrderCompleted;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,7 +56,7 @@ class ReviewApiTest {
     void only_a_buyer_reviews_and_only_once_for_each_order_line() throws Exception {
         var stranger = user("B");
         assertThat(waiting(buyer, "DH1")).isEmpty();
-        events.publishEvent(new OrderCompleted("DH1", buyer, List.of(parts.cpu)));
+        events.publishEvent(completed("DH1"));
         int item = waiting(buyer, "DH1").getFirst();
         assertThat(waiting(stranger, "DH1")).isEmpty();
         assertThat(write(stranger, item, 5).getStatus()).isEqualTo(404);
@@ -62,7 +64,7 @@ class ReviewApiTest {
         assertThat(write(buyer, item, 5).getStatus()).isEqualTo(204);
         assertThat(write(buyer, item, 1).getStatus()).isEqualTo(409);
         assertThat(waiting(buyer, "DH1")).isEmpty();
-        events.publishEvent(new OrderCompleted("DH2", buyer, List.of(parts.cpu)));
+        events.publishEvent(completed("DH2"));
         assertThat(waiting(buyer, "DH2")).hasSize(1);
     }
 
@@ -70,7 +72,7 @@ class ReviewApiTest {
     void the_public_sees_approved_reviews_and_their_average() throws Exception {
         for (var rating : List.of(5, 4, 4, 1)) {
             var code = "DH" + UUID.randomUUID().toString().substring(0, 8);
-            events.publishEvent(new OrderCompleted(code, buyer, List.of(parts.cpu)));
+            events.publishEvent(completed(code));
             assertThat(write(buyer, waiting(buyer, code).getFirst(), rating).getStatus()).isEqualTo(204);
         }
         assertThat(rating()).isEqualTo(Map.of("average", 0.0, "count", 0));
@@ -137,6 +139,14 @@ class ReviewApiTest {
         var id = product(parts.part(category, "Khác " + category, "{}", 1));
         var found = jdbc.queryForObject("select slug from product where id = ?", String.class, id);
         return JsonPath.read(ok(call(null, "GET", "/products/" + found, null)), "$.compareGroup");
+    }
+
+    private OrderCompleted completed(String code) {
+        var document = jdbc.queryForObject("insert into stock_document (type, status, warehouse_id, reason, created_by, "
+                + "created_at, version) select 'ISSUE', 'DRAFT', id, '', 'a', now(), 0 from warehouse "
+                + "order by id limit 1 returning id", Long.class);
+        return new OrderCompleted(code, buyer, "0912345678", document, Instant.now(),
+                List.of(new OrderLine(parts.cpu, "CPU", "CPU", 1L, 1, 0L, 0)));
     }
 
     private Map<String, Object> rating() throws Exception {

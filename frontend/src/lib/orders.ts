@@ -39,5 +39,6 @@ export const ASSEMBLY_STATUSES: Record<NonNullable<Order["assembly"]>, string> =
 export const PAYMENT_STATUSES: Record<Order["paymentStatus"], string> = {
   UNPAID: "chưa thanh toán",
   PAID: "đã thanh toán",
+  PARTLY_REFUNDED: "đã hoàn một phần",
   REFUNDED: "đã hoàn tiền",
 };

@@ -119,18 +119,19 @@ class OrderProcessingTest {
         assertThat(jdbc.queryForObject("select count(*) from serial_item where variant_id = ?", Integer.class, mouse))
                 .isZero();
         var cancelled = ok(act(code, "cancel", REASON));
-        assertThat(JsonPath.<Integer>read(cancelled, "$.refund.amount")).isEqualTo(230_000);
+        assertThat(JsonPath.<Integer>read(cancelled, "$.refunds[0].amount")).isEqualTo(230_000);
         assertThat(stock()).containsExactly(100, 0);
-        assertThat(call(staff, "POST", "/admin/orders/" + code + "/refund/approve", null, "order:process")
+        var approval = "refunds/" + JsonPath.read(cancelled, "$.refunds[0].id") + "/approve";
+        assertThat(call(staff, "POST", "/admin/orders/" + code + "/" + approval, null, "order:process")
                 .getStatus()).isEqualTo(403);
-        var refunded = ok(act(code, "refund/approve", null));
+        var refunded = ok(act(code, approval, null));
         assertThat(jdbc.queryForList("select action from audit_log where target_label = ? order by id", String.class,
                 code)).containsExactly("ORDER_STATUS_CHANGED", "ORDER_STATUS_CHANGED", "PAYMENT_CONFIRMED",
                 "ORDER_STATUS_CHANGED", "ORDER_STATUS_CHANGED", "REFUND_APPROVED");
         assertThat(JsonPath.<String>read(refunded, "$.order.paymentStatus")).isEqualTo("REFUNDED");
         entities.flush();
         entities.clear();
-        assertThat(act(code, "refund/approve", null).getStatus()).isEqualTo(409);
+        assertThat(act(code, approval, null).getStatus()).isEqualTo(409);
     }
 
     @Test
@@ -151,7 +152,7 @@ class OrderProcessingTest {
         var code = place("BANK_TRANSFER");
         ok(act(code, "cancel", REASON));
         var paid = ok(act(code, "payment", Map.of("note", "FT123")));
-        assertThat(JsonPath.<Integer>read(paid, "$.refund.amount")).isEqualTo(230_000);
+        assertThat(JsonPath.<Integer>read(paid, "$.refunds[0].amount")).isEqualTo(230_000);
         var waiting = ok(call(staff, "GET", "/admin/orders?filter=REFUND_WAITING&q=" + code, null, "order:read"));
         assertThat(JsonPath.<Integer>read(waiting, "$.total")).isEqualTo(1);
     }

@@ -14,7 +14,7 @@ import { ShipOrder } from "./ship-order";
 export function OrderActions({ data }: { data: AdminOrder }) {
   const queryClient = useQueryClient();
   const permissions = usePermissions();
-  const { order, cancelReason, goods, goodsReturned, refund } = data;
+  const { order, cancelReason, goods, goodsReturned, refunds } = data;
   const { code, status, paymentStatus } = order;
   const cod = order.paymentMethod === "COD";
   const mayProcess = permissions.includes("order:process");
@@ -127,15 +127,19 @@ export function OrderActions({ data }: { data: AdminOrder }) {
               onConfirm={(reason) => change("cancel", { reason })}
             />
           )}
-        {refund && !refund.approval && permissions.includes("refund:approve") && (
-          <ConfirmAction
-            trigger={{ children: "Duyệt hoàn tiền" }}
-            title={`Đã hoàn ${formatMoney(refund.amount)}?`}
-            description="Chuyển tiền cho khách trước, rồi xác nhận ở đây."
-            confirm="Đã hoàn tiền"
-            onConfirm={() => change("refund/approve")}
-          />
-        )}
+        {permissions.includes("refund:approve") &&
+          refunds
+            .filter(({ approval }) => !approval)
+            .map(({ id, amount }) => (
+              <ConfirmAction
+                key={id}
+                trigger={{ children: `Duyệt hoàn tiền ${formatMoney(amount)}` }}
+                title={`Đã hoàn ${formatMoney(amount)}?`}
+                description="Chuyển tiền cho khách trước, rồi xác nhận ở đây."
+                confirm="Đã hoàn tiền"
+                onConfirm={() => change(`refunds/${id}/approve`)}
+              />
+            ))}
         <Receipt code={code} />
       </div>
     </>

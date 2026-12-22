@@ -25,6 +25,7 @@ import com.buildpc.inventory.dto.DocumentType;
 import com.buildpc.inventory.dto.FaultyPart;
 import com.buildpc.inventory.dto.GoodsLine;
 import com.buildpc.inventory.dto.MovementResponse;
+import com.buildpc.inventory.dto.ReturnedGoods;
 import com.buildpc.inventory.entity.SerialItem;
 import com.buildpc.inventory.entity.StockDocument;
 import com.buildpc.inventory.entity.StockDocumentLine;
@@ -158,34 +159,51 @@ public class StockDocumentService {
                         quantities.get(variant.id()), known.getOrDefault(variant.id(), List.of()))).toList();
     }
 
-    // Why: the faulty part leaves the stock again at once, or the shop would sell it to the next customer.
     @Transactional(propagation = Propagation.MANDATORY)
     public void replaceFaulty(String by, String reference, long issueId, FaultyPart part) {
-        long variantId = part.variantId();
         if (documents.findById(issueId).orElseThrow().getLines().stream()
-                .noneMatch(line -> line.getVariantId() == variantId)) {
+                .noneMatch(line -> line.getVariantId() == part.variantId())) {
             throw InventoryException.invalid("LINE_UNKNOWN", "Linh kiện này không có trong đơn");
         }
-        var fresh = one(variantId, part.newSerial());
-        var faulty = one(variantId, part.faultySerial());
-        var known = serials.findByVariantIdAndSerialIn(variantId, faulty.getSerials()).stream()
-                .filter(serial -> serial.getDocumentId() == issueId).toList();
-        if (known.size() < faulty.getSerials().size() || known.size() != fresh.getSerials().size()) {
-            throw InventoryException.invalid("SERIAL_UNKNOWN",
-                    "Nhập serial của món lỗi trong đơn này và serial của món thay");
+        exchange(by, reference, issueId, new ReturnedGoods(part.variantId(), 1, part.faultySerial(), false),
+                part.newSerial());
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void exchange(String by, String reference, long issueId, ReturnedGoods goods, String newSerial) {
+        if ((goods.serial() == null) != (newSerial == null)) {
+            throw unknownSerial();
         }
-        serials.deleteAll(known);
-        serials.flush();
-        book(by, DocumentType.RETURN, "Linh kiện lỗi của đơn " + reference, List.of(faulty));
-        book(by, DocumentType.ISSUE, "Loại linh kiện lỗi của đơn " + reference,
-                List.of(one(variantId, part.faultySerial())));
-        var replacement = book(by, DocumentType.ISSUE, "Thay linh kiện lỗi của đơn " + reference, List.of(fresh));
+        returnGoods(by, reference, issueId, goods);
+        var fresh = new ReturnedGoods(goods.variantId(), goods.quantity(), newSerial, false);
+        var replacement = book(by, DocumentType.ISSUE, "Đổi hàng của đơn " + reference, List.of(line(fresh)));
         serials.findByDocumentId(replacement).forEach(serial -> serial.moveTo(issueId));
     }
 
-    private static StockDocumentLine one(long variantId, String serial) {
-        return new StockDocumentLine(variantId, 1, null, null,
-                serial == null ? List.of() : List.of(serial.toUpperCase(Locale.ROOT)));
+    // Why: faulty goods leave the stock again at once, or the shop would sell them to the next customer.
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void returnGoods(String by, String reference, long issueId, ReturnedGoods goods) {
+        if (goods.serial() != null) {
+            var known = serials.findByVariantIdAndSerialIn(goods.variantId(), List.of(goods.serial())).stream()
+                    .filter(serial -> serial.getDocumentId() == issueId).findFirst()
+                    .orElseThrow(StockDocumentService::unknownSerial);
+            serials.delete(known);
+            serials.flush();
+        }
+        book(by, DocumentType.RETURN, "Hàng trả về của đơn " + reference, List.of(line(goods)));
+        if (!goods.resellable()) {
+            book(by, DocumentType.ISSUE, "Loại hàng lỗi của đơn " + reference, List.of(line(goods)));
+        }
+    }
+
+    private static StockDocumentLine line(ReturnedGoods goods) {
+        return new StockDocumentLine(goods.variantId(), goods.quantity(), null, null,
+                goods.serial() == null ? List.of() : List.of(goods.serial()));
+    }
+
+    private static InventoryException unknownSerial() {
+        return InventoryException.invalid("SERIAL_UNKNOWN",
+                "Nhập serial của món lỗi trong đơn này và serial của món thay");
     }
 
     private Map<Long, List<String>> serialsOf(long issueId) {

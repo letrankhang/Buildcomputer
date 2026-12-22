@@ -8,7 +8,6 @@ import com.buildpc.order.dto.AdminOrderResponse.Handled;
 import com.buildpc.order.dto.AdminOrderResponse.RefundInfo;
 import com.buildpc.order.dto.AdminOrderResponse.StaffStep;
 import com.buildpc.order.dto.AdminOrderResponse;
-import com.buildpc.order.dto.OrderLine;
 import com.buildpc.order.dto.OrderResponse;
 import com.buildpc.order.dto.OrderStatus;
 import com.buildpc.order.dto.OrderStep;
@@ -57,8 +56,7 @@ class OrderViews {
                 order.getAssemblyFee(), order.getTotal(),
                 order.getShipTo(), order.getInvoiceInfo(), order.getNote(), order.getCreatedAt(), transfer(order), order.payableOnlineUntil().orElse(null),
                 assembly.find(order.getCode()).map(TicketSummary::status).orElse(null), shipment, order.getCancelRequest() != null,
-                order.getItems().stream().map(item -> new OrderLine(item.getVariantId(), item.getSku(), item.getName(),
-                        item.getUnitPrice(), item.getQuantity(), item.getDiscount(), item.getWarrantyMonths())).toList(),
+                order.getItems().stream().map(OrderItem::toLine).toList(),
                 order.getHistory().stream().map(step ->
                         new OrderStep(step.getStatus(), step.getNote(), step.getChangedAt())).toList());
     }
@@ -66,15 +64,15 @@ class OrderViews {
     AdminOrderResponse forStaff(Order order) {
         var payment = payments.findByOrderId(order.getId()).map(paid ->
                 new Handled(paid.getConfirmedBy(), paid.getConfirmedAt(), paid.getNote())).orElse(null);
-        var refund = refunds.findByOrderId(order.getId()).map(due -> new RefundInfo(due.getAmount(),
-                due.getApprovedAt() == null ? null : new Handled(due.getApprovedBy(), due.getApprovedAt(), "")))
-                .orElse(null);
+        var due = refunds.findByOrderIdOrderById(order.getId()).stream().map(refund -> new RefundInfo(refund.getId(),
+                refund.getAmount(), refund.getApprovedAt() == null ? null
+                        : new Handled(refund.getApprovedBy(), refund.getApprovedAt(), ""))).toList();
         var shipment = shipments.findFirstByOrderIdOrderByIdDesc(order.getId());
         var returned = shipment.filter(sent -> sent.getReturnDocumentId() != null).isPresent();
         var goods = documents.goods(order.getCode(), shipment.map(Shipment::getDocumentId)
                 .or(() -> assembly.issuedGoods(order.getCode())).orElse(null));
         return new AdminOrderResponse(full(order), accounts.email(order.getUserId()), order.getCancelRequest(),
-                payment, gateways.events(order.getCode()), refund, returned, goods, order.getHistory().stream().map(step -> new StaffStep(step.getStatus(),
+                payment, gateways.events(order.getCode()), due, returned, goods, order.getHistory().stream().map(step -> new StaffStep(step.getStatus(),
                         step.getNote(), step.getChangedAt(), step.getChangedBy())).toList());
     }
 
