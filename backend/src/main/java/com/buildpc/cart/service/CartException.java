@@ -20,6 +20,11 @@ class CartException extends ApiException {
                 inCart == 0 ? left : left + ", giỏ đang có " + inCart);
     }
 
+    static CartException notEnough(String name, int available, int inCart) {
+        return new CartException(HttpStatus.CONFLICT, "STOCK_NOT_ENOUGH", "Không đủ hàng",
+                "%s chỉ còn %d sản phẩm, giỏ đang có %d".formatted(name, available, inCart));
+    }
+
     static CartException tooMany(int max) {
         return new CartException(HttpStatus.CONFLICT, "CART_FULL", "Giỏ đã đầy",
                 "Mỗi sản phẩm mua tối đa " + max + " cái. Cần nhiều hơn, vui lòng liên hệ cửa hàng");

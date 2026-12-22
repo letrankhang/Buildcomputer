@@ -18,6 +18,9 @@ export default function AccountPage() {
           <Link href="/don-hang" className="w-fit underline">
             Đơn hàng của bạn
           </Link>
+          <Link href="/cau-hinh" className="w-fit underline">
+            Cấu hình của bạn
+          </Link>
           <ProfileSection />
           <AddressBook />
         </RequireLogin>

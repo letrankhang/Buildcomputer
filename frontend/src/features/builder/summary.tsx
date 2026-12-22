@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/format";
 import { type Slot, SLOTS } from "./build-url";
@@ -9,9 +10,9 @@ const LEVELS: Partial<Record<Finding["level"], string>> = {
   WARNING: "Lưu ý",
 };
 
-type SummaryProps = { check: BuildCheck; onChange: (slot: Slot) => void };
+type SummaryProps = { check: BuildCheck; onChange: (slot: Slot) => void; children: ReactNode };
 
-export function Summary({ check, onChange }: SummaryProps) {
+export function Summary({ check, onChange, children }: SummaryProps) {
   const chosen = new Set(check.items.map((item) => item.slot));
   const replaceable = ({ level, slots }: Finding) =>
     level !== "ERROR" || slots.length > 3
@@ -62,6 +63,7 @@ export function Summary({ check, onChange }: SummaryProps) {
           ))}
         </ul>
       </div>
+      {children}
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Builder } from "@/features/builder/builder";
 
 export const metadata: Metadata = {
@@ -13,7 +14,10 @@ export default function BuildPcPage() {
       <h1 className="text-3xl font-semibold">Build PC</h1>
       <p className="mt-2 text-ink-muted">
         Chọn linh kiện theo thứ tự bất kỳ. Mỗi lần đổi, cửa hàng kiểm tra tương thích và tính lại
-        tiền.
+        tiền. Chưa biết bắt đầu từ đâu?{" "}
+        <Link href="/goi-y-cau-hinh" className="underline">
+          Xem cấu hình gợi ý
+        </Link>
       </p>
       <Builder />
     </>

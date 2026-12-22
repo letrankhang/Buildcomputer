@@ -1,7 +1,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useSession } from "@/lib/session";
-import { nextPath } from "./next-path";
+import { nextPath } from "@/lib/next-path";
 
 export function useLeaveWhenLoggedIn() {
   const router = useRouter();

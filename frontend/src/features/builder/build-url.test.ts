@@ -3,8 +3,10 @@ import { expect, it } from "vitest";
 import {
   addPart,
   type BuildItem,
+  buildPath,
   buildQuery,
   readBuild,
+  readSavedId,
   setQuantity,
   SLOT_NAMES,
   SLOTS,
@@ -23,6 +25,14 @@ it("replaces a CPU, but keeps the other memory kits", () => {
   expect(buildQuery(addPart(items, "CPU", 5))).toBe("pc=RAM:2:1&pc=CPU:5:1");
   expect(buildQuery(addPart(items, "RAM", 6))).toBe("pc=CPU:1:1&pc=RAM:2:1&pc=RAM:6:1");
   expect(buildQuery(addPart(items, "RAM", 2))).toBe("pc=CPU:1:1&pc=RAM:2:2");
+});
+
+it("remembers which saved build is open", () => {
+  const path = buildPath(read("pc=RAM:2:1"), 7);
+  expect(path).toBe("/build-pc?luu=7&pc=RAM:2:1");
+  expect(readSavedId(new URL(path, "http://x").searchParams)).toBe(7);
+  expect(readSavedId(new URLSearchParams("luu=../1"))).toBeUndefined();
+  expect(buildPath([])).toBe("/build-pc");
 });
 
 it("removes a part whose quantity becomes zero", () => {
