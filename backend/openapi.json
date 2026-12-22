@@ -1,6 +1,70 @@
 {
   "components" : {
     "schemas" : {
+      "AddressRequest" : {
+        "properties" : {
+          "makeDefault" : {
+            "type" : "boolean"
+          },
+          "phone" : {
+            "pattern" : "(?:\\+84|0)(?:[ .-]?[0-9]){9,10}",
+            "type" : "string"
+          },
+          "province" : {
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "type" : "string"
+          },
+          "recipient" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "street" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "ward" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "makeDefault", "phone", "province", "recipient", "street", "ward" ],
+        "type" : "object"
+      },
+      "AddressResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "isDefault" : {
+            "type" : "boolean"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "province" : {
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "type" : "string"
+          },
+          "recipient" : {
+            "type" : "string"
+          },
+          "street" : {
+            "type" : "string"
+          },
+          "ward" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "isDefault", "phone", "province", "recipient", "street", "ward" ],
+        "type" : "object"
+      },
       "ConfirmRegistrationRequest" : {
         "properties" : {
           "code" : {
@@ -84,6 +148,21 @@
         "required" : [ "code", "detail", "errors", "status", "title" ],
         "type" : "object"
       },
+      "ProfileResponse" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "fullName" ],
+        "type" : "object"
+      },
       "RegisterRequest" : {
         "properties" : {
           "acceptPrivacy" : {
@@ -145,6 +224,22 @@
           }
         },
         "required" : [ "status" ],
+        "type" : "object"
+      },
+      "UpdateProfileRequest" : {
+        "properties" : {
+          "fullName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "phone" : {
+            "pattern" : "(?:\\+84|0)(?:[ .-]?[0-9]){9,10}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName" ],
         "type" : "object"
       }
     }
@@ -374,6 +469,212 @@
           }
         },
         "tags" : [ "auth-controller" ]
+      }
+    },
+    "/api/v1/me" : {
+      "get" : {
+        "operationId" : "profile",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "me-controller" ]
+      },
+      "patch" : {
+        "operationId" : "updateProfile",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "me-controller" ]
+      }
+    },
+    "/api/v1/me/addresses" : {
+      "get" : {
+        "operationId" : "addresses",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AddressResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "me-controller" ]
+      },
+      "post" : {
+        "operationId" : "addAddress",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddressRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AddressResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "me-controller" ]
+      }
+    },
+    "/api/v1/me/addresses/{id}" : {
+      "delete" : {
+        "operationId" : "deleteAddress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "me-controller" ]
+      },
+      "put" : {
+        "operationId" : "updateAddress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddressRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AddressResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "me-controller" ]
       }
     },
     "/api/v1/status" : {

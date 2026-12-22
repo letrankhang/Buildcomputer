@@ -45,6 +45,9 @@ public class AppUser {
 
     private Instant privacyAcceptedAt;
 
+    @Column(length = 15)
+    private String phone;
+
     public AppUser(String email, String passwordHash, String fullName, Role role, Instant now) {
         this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
@@ -57,6 +60,11 @@ public class AppUser {
         var user = new AppUser(email, passwordHash, fullName, role, now);
         user.privacyAcceptedAt = now;
         return user;
+    }
+
+    public void changeProfile(String fullName, String phone) {
+        this.fullName = fullName;
+        this.phone = phone;
     }
 
     public static String normalizeEmail(String email) {

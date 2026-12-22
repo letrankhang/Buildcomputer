@@ -36,8 +36,13 @@ export function AccountMenu() {
   }
 
   return (
-    <Button variant="ghost" size="sm" loading={leaving} onClick={leave}>
-      Đăng xuất
-    </Button>
+    <div className="flex items-center">
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/tai-khoan">Tài khoản</Link>
+      </Button>
+      <Button variant="ghost" size="sm" loading={leaving} onClick={leave}>
+        Đăng xuất
+      </Button>
+    </div>
   );
 }
