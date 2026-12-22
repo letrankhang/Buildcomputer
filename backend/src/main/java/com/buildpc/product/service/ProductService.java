@@ -40,6 +40,7 @@ public class ProductService {
     private final CategoryService categories;
     private final BrandService brands;
     private final SpecService specs;
+    private final ProductImageService images;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -93,6 +94,7 @@ public class ProductService {
     @Transactional
     public void delete(long id) {
         var product = products.lockById(id).orElseThrow(ProductService::missing);
+        images.deleteAll(id);
         try {
             variants.deleteAll(variants.findByProductIdOrderByPositionAscIdAsc(id));
             products.delete(product);
@@ -164,7 +166,8 @@ public class ProductService {
                 .toList();
         return new ProductResponse(product.getId(), product.getCategoryId(), product.getBrandId(), product.getName(),
                 product.getSlug(), product.getDescription(), product.getWarrantyMonths(), product.getWarrantyPolicy(),
-                product.isActive(), product.getVersion(), own);
+                product.isActive(), product.getVersion(), own,
+                images.of(product.getId()));
     }
 
     static ProductException missing() {
