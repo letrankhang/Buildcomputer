@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import { ChosenVariantProvider } from "@/lib/chosen-variant";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Product } from "./catalog";
@@ -49,7 +50,9 @@ export function Gallery({ name, imageUrls }: { name: string; imageUrls: string[]
   );
 }
 
-export function VariantChoice({ variants }: { variants: Product["variants"] }) {
+type VariantChoiceProps = { variants: Product["variants"]; action: ReactNode };
+
+export function VariantChoice({ variants, action }: VariantChoiceProps) {
   const [chosen, setChosen] = useState(variants[0]?.id);
   const variant = variants.find(({ id }) => id === chosen) ?? variants[0];
   if (!variant) {
@@ -93,6 +96,11 @@ export function VariantChoice({ variants }: { variants: Product["variants"] }) {
         </p>
       )}
       <p className="mt-1 text-sm text-ink-muted">Mã sản phẩm: {variant.sku}</p>
+      <ChosenVariantProvider
+        value={{ id: variant.id, inStock: variant.availability === "IN_STOCK" }}
+      >
+        {action}
+      </ChosenVariantProvider>
       {variant.specs.length > 0 && (
         <section className="mt-8">
           <h2 className="text-xl font-semibold">Thông số kỹ thuật</h2>

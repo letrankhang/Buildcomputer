@@ -1,4 +1,4 @@
-import type { components } from "@/lib/api-types";
+import type { components } from "./api-types";
 
 export type Province = components["schemas"]["AddressRequest"]["province"];
 

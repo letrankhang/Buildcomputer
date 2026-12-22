@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { optionalPhoneField, phoneField, textField } from "@/lib/fields";
-import { type Province, PROVINCES } from "./provinces";
+import { type Province, PROVINCES } from "@/lib/provinces";
 
 export const profileSchema = z.object({
   fullName: textField("Nhập họ tên", 100),

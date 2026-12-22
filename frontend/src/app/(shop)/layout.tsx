@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { AccountMenu } from "@/features/auth/account-menu";
+import { CartLink } from "@/features/cart/cart-link";
 import { getCategories } from "@/features/shop/catalog";
 import { SearchBox } from "@/features/shop/search-box";
 
@@ -26,6 +27,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
             <SearchBox />
           </div>
           <div className="flex min-h-9 items-center">
+            <CartLink />
             <AccountMenu />
           </div>
         </div>

@@ -9,6 +9,7 @@ import java.util.UUID;
 import com.buildpc.audit.service.AuditService;
 import com.buildpc.audit.service.AuditTarget;
 import com.buildpc.common.security.Actor;
+import com.buildpc.common.security.SecretHash;
 import com.buildpc.identity.entity.AppUser;
 import com.buildpc.identity.entity.RefreshToken;
 import com.buildpc.identity.repository.AppUserRepository;

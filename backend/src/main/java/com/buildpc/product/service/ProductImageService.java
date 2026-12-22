@@ -1,14 +1,17 @@
 package com.buildpc.product.service;
 
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
+import com.buildpc.common.pages.PageRefresh;
 import com.buildpc.image.service.ImageService;
 import com.buildpc.product.dto.ImageResponse;
 import com.buildpc.product.entity.ProductImage;
 import com.buildpc.product.repository.ProductImageRepository;
 import com.buildpc.product.repository.ProductRepository;
-import com.buildpc.common.pages.PageRefresh;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,6 +85,12 @@ public class ProductImageService {
         pages.afterCommit();
         var position = current.isEmpty() ? 0 : current.getLast().getPosition() + 1;
         return toResponse(productImages.save(new ProductImage(productId, key, position)));
+    }
+
+    Map<Long, String> firstOf(Collection<Long> productIds) {
+        return productImages.findByProductIdInOrderByPositionAscIdAsc(productIds).stream()
+                .collect(Collectors.toMap(ProductImage::getProductId, image -> ImageService.largeUrl(image.getFileKey()),
+                        (first, next) -> first));
     }
 
     private static ImageResponse toResponse(ProductImage image) {

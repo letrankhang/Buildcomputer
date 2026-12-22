@@ -1,0 +1,157 @@
+package com.buildpc.cart.service;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import com.buildpc.cart.dto.CartLine;
+import com.buildpc.cart.dto.CartProblem;
+import com.buildpc.cart.dto.CartResponse;
+import com.buildpc.cart.dto.MergeResponse;
+import com.buildpc.cart.repository.CartStore;
+import com.buildpc.cart.repository.CartStore.Item;
+import com.buildpc.common.security.SecretHash;
+import com.buildpc.inventory.service.StockService;
+import com.buildpc.product.dto.VariantOffer;
+import com.buildpc.product.service.VariantCatalog;
+import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class CartService {
+
+    public static final Duration GUEST_CART_LIFE = Duration.ofDays(30);
+    private static final int MAX_QUANTITY = 99;
+    private static final int MAX_LINES = 50;
+
+    private final CartStore carts;
+    private final VariantCatalog catalog;
+    private final StockService stocks;
+    private final Clock clock;
+
+    @Transactional(readOnly = true)
+    public CartResponse view(CartOwner owner) {
+        var items = find(owner).map(carts::items).orElse(List.of());
+        var ids = items.stream().map(Item::variantId).toList();
+        var offers = catalog.offers(ids);
+        var available = stocks.available(ids);
+        var lines = items.stream()
+                .map(item -> toLine(item, offers.get(item.variantId()), available.get(item.variantId()))).toList();
+        return new CartResponse(lines, lines.stream().mapToInt(CartLine::quantity).sum(),
+                lines.stream().mapToLong(line -> line.price() * line.quantity()).sum(),
+                !lines.isEmpty() && lines.stream().allMatch(line -> line.problem() == null));
+    }
+
+    @Transactional
+    public void add(CartOwner owner, long variantId, int quantity) {
+        checkSold(variantId);
+        var cart = open(owner);
+        var quantities = quantities(cart);
+        var inCart = quantities.getOrDefault(variantId, 0);
+        if (inCart == 0 && quantities.size() >= MAX_LINES) {
+            throw CartException.tooManyLines(MAX_LINES);
+        }
+        if (inCart + quantity > MAX_QUANTITY) {
+            throw CartException.tooMany(MAX_QUANTITY);
+        }
+        checkStock(variantId, inCart + quantity, inCart);
+        carts.put(cart, variantId, inCart + quantity, clock.instant());
+    }
+
+    @Transactional
+    public void change(CartOwner owner, long variantId, int quantity) {
+        var cart = find(owner).filter(id -> quantities(id).containsKey(variantId)).orElseThrow(CartException::notSold);
+        checkStock(variantId, quantity, 0);
+        carts.put(cart, variantId, quantity, clock.instant());
+    }
+
+    @Transactional
+    public void remove(CartOwner owner, Collection<Long> variantIds) {
+        if (!variantIds.isEmpty()) {
+            find(owner).ifPresent(cart -> carts.remove(cart, variantIds));
+        }
+    }
+
+    @Transactional
+    public MergeResponse merge(long userId, String guestKey) {
+        var guestItems = guestKey == null ? List.<Item>of() : carts.takeGuestItems(SecretHash.sha256(guestKey));
+        if (guestItems.isEmpty()) {
+            return new MergeResponse(0, false);
+        }
+        var cart = carts.openForUser(userId, clock.instant());
+        var quantities = new HashMap<>(quantities(cart));
+        var ids = guestItems.stream().map(Item::variantId).toList();
+        var offers = catalog.offers(ids);
+        var available = stocks.available(ids);
+        var added = 0;
+        var reduced = false;
+        for (var item : guestItems) {
+            var own = quantities.getOrDefault(item.variantId(), 0);
+            var full = own == 0 && quantities.size() >= MAX_LINES;
+            var limit = full || !offers.get(item.variantId()).onSale() ? 0
+                    : Math.min(MAX_QUANTITY, available.get(item.variantId()));
+            var wanted = own + item.quantity();
+            var result = Math.max(own, Math.min(wanted, limit));
+            reduced |= result < wanted;
+            if (result > own) {
+                carts.put(cart, item.variantId(), result, clock.instant());
+                quantities.put(item.variantId(), result);
+                added += result - own;
+            }
+        }
+        return new MergeResponse(added, reduced);
+    }
+
+    @Transactional
+    @Scheduled(fixedDelayString = "6h", initialDelayString = "10m")
+    public void deleteAbandonedGuestCarts() {
+        carts.deleteGuestCartsBefore(clock.instant().minus(GUEST_CART_LIFE));
+    }
+
+    private static CartLine toLine(Item item, VariantOffer offer, int available) {
+        var problem = !offer.onSale() ? CartProblem.NOT_SOLD
+                : available == 0 ? CartProblem.OUT_OF_STOCK
+                : available < item.quantity() ? CartProblem.NOT_ENOUGH : null;
+        return new CartLine(offer.variantId(), offer.sku(), offer.name(), offer.slug(), offer.imageUrl(),
+                offer.price(), offer.listPrice(), item.quantity(), problem,
+                problem == CartProblem.NOT_ENOUGH ? available : null);
+    }
+
+    private void checkSold(long variantId) {
+        var offer = catalog.offers(List.of(variantId)).get(variantId);
+        if (offer == null || !offer.onSale()) {
+            throw CartException.notSold();
+        }
+    }
+
+    private void checkStock(long variantId, int wanted, int inCart) {
+        var available = stocks.available(List.of(variantId)).get(variantId);
+        if (available < wanted) {
+            throw CartException.notEnough(available, inCart);
+        }
+    }
+
+    private Map<Long, Integer> quantities(long cart) {
+        return carts.items(cart).stream().collect(Collectors.toMap(Item::variantId, Item::quantity));
+    }
+
+    private Optional<Long> find(CartOwner owner) {
+        if (owner.userId() != null) {
+            return carts.ofUser(owner.userId());
+        }
+        return Optional.ofNullable(owner.guestKey()).map(SecretHash::sha256).flatMap(carts::ofGuest);
+    }
+
+    private long open(CartOwner owner) {
+        return owner.userId() != null ? carts.openForUser(owner.userId(), clock.instant())
+                : carts.openForGuest(SecretHash.sha256(owner.guestKey()), clock.instant());
+    }
+}

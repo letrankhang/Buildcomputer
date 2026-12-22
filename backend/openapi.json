@@ -80,6 +80,22 @@
         "required" : [ "createdAt", "email", "fullName", "id", "locked", "roleName" ],
         "type" : "object"
       },
+      "AddToCartRequest" : {
+        "properties" : {
+          "quantity" : {
+            "format" : "int32",
+            "maximum" : 99,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "variantId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "quantity", "variantId" ],
+        "type" : "object"
+      },
       "AddressRequest" : {
         "properties" : {
           "makeDefault" : {
@@ -220,6 +236,72 @@
           }
         },
         "required" : [ "active", "id", "name", "slug" ],
+        "type" : "object"
+      },
+      "CartLine" : {
+        "properties" : {
+          "available" : {
+            "description" : "Only when fewer are left than wanted",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "listPrice" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "problem" : {
+            "enum" : [ "NOT_SOLD", "OUT_OF_STOCK", "NOT_ENOUGH" ],
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sku" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "listPrice", "name", "price", "quantity", "sku", "slug", "variantId" ],
+        "type" : "object"
+      },
+      "CartResponse" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CartLine"
+            },
+            "type" : "array"
+          },
+          "ready" : {
+            "type" : "boolean"
+          },
+          "subtotal" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "count", "lines", "ready", "subtotal" ],
         "type" : "object"
       },
       "CategoryFilters" : {
@@ -703,6 +785,20 @@
         "required" : [ "email", "password" ],
         "type" : "object"
       },
+      "MergeResponse" : {
+        "properties" : {
+          "added" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reduced" : {
+            "description" : "Some goods were left out or reduced",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "added", "reduced" ],
+        "type" : "object"
+      },
       "MovementResponse" : {
         "properties" : {
           "after" : {
@@ -1147,6 +1243,34 @@
         "required" : [ "email", "fullName" ],
         "type" : "object"
       },
+      "QuantityRequest" : {
+        "properties" : {
+          "quantity" : {
+            "format" : "int32",
+            "maximum" : 99,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "quantity" ],
+        "type" : "object"
+      },
+      "Rate" : {
+        "properties" : {
+          "fee" : {
+            "format" : "int64",
+            "maximum" : 100000000,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "province" : {
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "fee", "province" ],
+        "type" : "object"
+      },
       "RegisterRequest" : {
         "properties" : {
           "acceptPrivacy" : {
@@ -1220,6 +1344,34 @@
           }
         },
         "required" : [ "accessToken" ],
+        "type" : "object"
+      },
+      "ShippingQuote" : {
+        "properties" : {
+          "fee" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "province" : {
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "fee", "province" ],
+        "type" : "object"
+      },
+      "ShippingRates" : {
+        "properties" : {
+          "rates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Rate"
+            },
+            "maxItems" : 34,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "rates" ],
         "type" : "object"
       },
       "ShopProduct" : {
@@ -2527,6 +2679,70 @@
         "tags" : [ "product-admin-controller" ]
       }
     },
+    "/api/v1/admin/shipping-rates" : {
+      "get" : {
+        "operationId" : "all",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingRates"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "shipping-controller" ]
+      },
+      "put" : {
+        "operationId" : "replace",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShippingRates"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingRates"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "shipping-controller" ]
+      }
+    },
     "/api/v1/admin/spec-definitions" : {
       "get" : {
         "operationId" : "specList",
@@ -3128,7 +3344,7 @@
     },
     "/api/v1/admin/suppliers" : {
       "get" : {
-        "operationId" : "all",
+        "operationId" : "all_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -3885,6 +4101,248 @@
         "tags" : [ "catalog-controller" ]
       }
     },
+    "/api/v1/cart" : {
+      "get" : {
+        "operationId" : "view",
+        "parameters" : [ {
+          "in" : "cookie",
+          "name" : "guest_cart",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "cart-controller" ]
+      }
+    },
+    "/api/v1/cart/items" : {
+      "post" : {
+        "operationId" : "add",
+        "parameters" : [ {
+          "in" : "cookie",
+          "name" : "guest_cart",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Origin",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddToCartRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "cart-controller" ]
+      }
+    },
+    "/api/v1/cart/items/{variantId}" : {
+      "delete" : {
+        "operationId" : "remove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "variantId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "cookie",
+          "name" : "guest_cart",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Origin",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "cart-controller" ]
+      },
+      "put" : {
+        "operationId" : "change",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "variantId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "cookie",
+          "name" : "guest_cart",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Origin",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuantityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "cart-controller" ]
+      }
+    },
+    "/api/v1/cart/merge" : {
+      "post" : {
+        "operationId" : "merge",
+        "parameters" : [ {
+          "in" : "cookie",
+          "name" : "guest_cart",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Origin",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MergeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "cart-controller" ]
+      }
+    },
     "/api/v1/categories" : {
       "get" : {
         "operationId" : "categories",
@@ -4444,6 +4902,43 @@
           }
         },
         "tags" : [ "shop-controller" ]
+      }
+    },
+    "/api/v1/shipping/quote" : {
+      "get" : {
+        "operationId" : "quote",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "province",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShippingQuote"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "shipping-controller" ]
       }
     },
     "/api/v1/status" : {

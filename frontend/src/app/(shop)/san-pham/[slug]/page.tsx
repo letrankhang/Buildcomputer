@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { AddToCart } from "@/features/cart/add-to-cart";
 import { Breadcrumbs } from "@/features/shop/breadcrumbs";
 import { getProduct } from "@/features/shop/catalog";
 import { JsonLd } from "@/features/shop/json-ld";
@@ -62,7 +63,7 @@ export default async function ProductPage(props: PageProps) {
         <div className="min-w-0">
           <p className="text-ink-muted">{brandName}</p>
           <h1 className="mt-1 text-3xl font-semibold text-balance wrap-anywhere">{name}</h1>
-          <VariantChoice variants={product.variants} />
+          <VariantChoice variants={product.variants} action={<AddToCart />} />
         </div>
       </div>
       <div className="mt-10 grid gap-8 lg:grid-cols-2">

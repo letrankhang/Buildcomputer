@@ -10,6 +10,7 @@ import java.util.Objects;
 import com.buildpc.audit.service.ActorDirectory;
 import com.buildpc.audit.service.AuditService;
 import com.buildpc.audit.service.AuditTarget;
+import com.buildpc.common.pages.PageRefresh;
 import com.buildpc.common.security.Actor;
 import com.buildpc.common.web.PageResponse;
 import com.buildpc.inventory.dto.DocumentLineRequest;
@@ -55,6 +56,7 @@ public class StockDocumentService {
     private final VariantCatalog catalog;
     private final ActorDirectory actors;
     private final AuditService audit;
+    private final PageRefresh pages;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -132,6 +134,7 @@ public class StockDocumentService {
         documents.flush();
         audit.record(actor, "STOCK_APPROVED", new AuditTarget("STOCK_DOCUMENT", id, document.code()), null,
                 new Approval(document.getType(), document.getReason()));
+        pages.afterCommit();
         return toResponse(document);
     }
 

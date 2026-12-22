@@ -1,6 +1,6 @@
 import * as fc from "fast-check";
 import { expect, it } from "vitest";
-import { type Province, PROVINCES } from "./provinces";
+import { type Province, PROVINCES } from "@/lib/provinces";
 import { addressSchema } from "./schema";
 
 const text = (max: number) =>

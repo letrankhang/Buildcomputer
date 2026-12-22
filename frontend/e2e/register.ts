@@ -27,3 +27,10 @@ export async function fillRegistration(page: Page, email: string) {
   await page.getByLabel("Tôi đồng ý với chính sách bảo mật").check();
   await page.getByRole("button", { name: "Đăng ký" }).click();
 }
+
+export async function register(page: Page, email: string) {
+  await fillRegistration(page, email);
+  await page.getByLabel("Mã xác nhận").fill(await latestCode("REGISTER", email));
+  await page.getByRole("button", { name: "Hoàn tất đăng ký" }).click();
+  await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
+}

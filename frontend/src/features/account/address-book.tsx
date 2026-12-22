@@ -10,7 +10,7 @@ import { errorMessage } from "@/lib/form-error";
 import { AddressForm } from "./address-form";
 import { type Address, addressesKey, deleteAddress, getAddresses } from "./api";
 import { LoadError } from "@/components/ui/load-error";
-import { PROVINCES } from "./provinces";
+import { PROVINCES } from "@/lib/provinces";
 
 export function AddressBook() {
   const addresses = useQuery({ queryKey: addressesKey, queryFn: getAddresses });

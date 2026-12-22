@@ -11,6 +11,7 @@ type NewProduct = {
   description?: string;
   active?: boolean;
   picture?: Buffer;
+  stock?: number;
 };
 
 export async function adminApi(request: APIRequestContext, baseURL = "") {
@@ -42,7 +43,7 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
       active: false,
     };
     const { id } = await send("POST", "products", { data: form });
-    await send("POST", `products/${id}/variants`, {
+    const variant = await send("POST", `products/${id}/variants`, {
       data: {
         sku: product.sku,
         name: "",
@@ -55,6 +56,17 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
     if (product.picture) {
       const file = { name: "anh.png", mimeType: "image/png", buffer: product.picture };
       await send("POST", `products/${id}/images`, { multipart: { file } });
+    }
+    if (product.stock) {
+      const supplier = await send("POST", "suppliers", {
+        data: { name: product.brand, phone: "", email: "", address: "", note: "", active: true },
+      });
+      const line = { variantId: variant.id, quantity: product.stock, unitCost: 1000, serials: [] };
+      const receipt = await send("POST", "stock-documents", {
+        data: { type: "RECEIPT", supplierId: supplier.id, reason: "", lines: [line] },
+      });
+      const { version } = receipt;
+      await send("POST", `stock-documents/${receipt.id}/approve`, { data: { version } });
     }
     async function change(values: object): Promise<Item> {
       const { version } = await send("GET", `products/${id}`);
