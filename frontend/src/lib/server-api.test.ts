@@ -1,3 +1,4 @@
+import { DynamicServerError } from "next/dist/client/components/hooks-server-context";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ApiError } from "./api-error";
 import { serverFetch } from "./server-api";
@@ -45,4 +46,10 @@ it("serverFetch throws ApiError when the API is unreachable or answers HTML", as
   expect(await serverFetch("/status").catch((e: unknown) => e)).toMatchObject({
     code: "UNAVAILABLE",
   });
+});
+
+it("serverFetch lets Next.js switch the page to dynamic rendering", async () => {
+  const signal = new DynamicServerError("revalidate: 0");
+  fetchMock.mockRejectedValue(signal);
+  expect(await serverFetch("/status").catch((e: unknown) => e)).toBe(signal);
 });

@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -53,10 +54,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         var errors = ex.getBindingResult().getAllErrors().stream()
-                .map(e -> new FieldErrorItem(e instanceof FieldError f ? f.getField() : e.getObjectName(),
-                        e.getDefaultMessage()))
+                .map(GlobalExceptionHandler::toItem)
                 .toList();
-        return respond(ex, status, VALIDATION, errors, headers);
+        var wrongType = ex.getBindingResult().getFieldErrors().stream().anyMatch(FieldError::isBindingFailure);
+        return respond(ex, status, wrongType ? describe(status) : VALIDATION, errors, headers);
     }
 
     @Override
@@ -78,6 +79,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
             HttpStatusCode status, WebRequest request) {
         return respond(ex, status, describe(status), List.of(), headers);
+    }
+
+    private static FieldErrorItem toItem(ObjectError error) {
+        if (!(error instanceof FieldError field)) {
+            return new FieldErrorItem(error.getObjectName(), error.getDefaultMessage());
+        }
+        // The default message of a failed conversion names Java classes.
+        return new FieldErrorItem(field.getField(),
+                field.isBindingFailure() ? "Sai kiểu dữ liệu" : field.getDefaultMessage());
     }
 
     private static String fieldName(MessageSourceResolvable error, String parameterName) {

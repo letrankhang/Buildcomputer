@@ -36,6 +36,9 @@ class ErrorResponseTest {
     record ProbeRequest(@NotBlank String name) {
     }
 
+    record ProbeFilter(Integer page, @NotBlank String sort) {
+    }
+
     static class OutOfProbesException extends ApiException {
         OutOfProbesException() {
             super(HttpStatus.UNPROCESSABLE_ENTITY, "OUT_OF_PROBES", "Hết lượt", "Chỉ còn 0 lượt");
@@ -52,6 +55,10 @@ class ErrorResponseTest {
         @GetMapping("/probe")
         void read(@RequestParam Long id) {
             throw new NotFoundException("sản phẩm", id);
+        }
+
+        @GetMapping("/probe/search")
+        void search(@Valid ProbeFilter filter) {
         }
 
         @GetMapping("/probe/business")
@@ -100,6 +107,17 @@ class ErrorResponseTest {
         mvc.perform(get(url))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+    }
+
+    @Test
+    void wrong_type_in_query_object_returns_400_malformed_without_internals() throws Exception {
+        mvc.perform(get("/probe/search?page=abc&sort=price"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"))
+                .andExpect(jsonPath("$.errors", hasSize(1)))
+                .andExpect(jsonPath("$.errors[0].field").value("page"))
+                .andExpect(jsonPath("$.errors[0].message").value("Sai kiểu dữ liệu"))
+                .andExpect(content().string(not(containsString("java.lang"))));
     }
 
     @Test
