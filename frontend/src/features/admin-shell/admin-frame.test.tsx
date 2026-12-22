@@ -23,4 +23,5 @@ it("lists only the sections the person may use", () => {
   show(["audit:read"]);
   expect(screen.getByText("Nội dung quản trị")).toBeDefined();
   expect(screen.queryByRole("link", { name: "Tài khoản" })).toBeNull();
+  expect(screen.getByRole("link", { name: "Nhật ký" })).toBeDefined();
 });

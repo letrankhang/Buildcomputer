@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -310,6 +326,24 @@ export interface components {
             street: string;
             ward: string;
         };
+        AuditEntryResponse: {
+            action: string;
+            actorEmail: string;
+            changes: components["schemas"]["Change"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            id: number;
+            ip: string;
+            targetId: string;
+            targetLabel: string;
+            targetType: string;
+        };
+        Change: {
+            after?: string;
+            before?: string;
+            field: string;
+        };
         ConfirmRegistrationRequest: {
             code: string;
             form: components["schemas"]["RegisterRequest"];
@@ -341,6 +375,15 @@ export interface components {
         };
         PageResponseAccountSummary: {
             items: components["schemas"]["AccountSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
+        PageResponseAuditEntryResponse: {
+            items: components["schemas"]["AuditEntryResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -425,6 +468,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccessOptions"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    search_1: {
+        parameters: {
+            query?: {
+                actor?: string;
+                action?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseAuditEntryResponse"];
                 };
             };
             /** @description Error */

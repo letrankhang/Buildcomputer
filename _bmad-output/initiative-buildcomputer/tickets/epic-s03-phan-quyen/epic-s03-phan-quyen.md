@@ -88,3 +88,4 @@ Khách tự sửa hồ sơ và địa chỉ; Admin cấp quyền, khóa tài kho
 - Assumption: Admin không đặt mật khẩu hộ nhân viên. Nhân viên nhận email mời và tự đặt mật khẩu ở trang quên mật khẩu.
 - Assumption: Quyền cấp thêm chỉ cộng vào quyền của vai trò, không trừ bớt. Chỉ nhân viên được cấp thêm quyền.
 - Assumption: Ở epic này chỉ Admin có sẵn `user:manage` và `audit:read`. Epic sau tự thêm quyền của mình.
+- Decision: Không cần đếm số Admin. Không ai tự khóa hay tự hạ quyền mình, và mọi thao tác chạy lần lượt trên một khóa, nên luôn còn ít nhất một Admin đang hoạt động.

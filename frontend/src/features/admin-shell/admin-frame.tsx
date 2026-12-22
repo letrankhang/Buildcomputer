@@ -7,7 +7,10 @@ import { cn } from "@/lib/utils";
 import { usePermissions } from "@/lib/session";
 import { NoAccess } from "./no-access";
 
-const SECTIONS = [{ href: "/admin/tai-khoan", label: "Tài khoản", permission: "user:manage" }];
+const SECTIONS = [
+  { href: "/admin/tai-khoan", label: "Tài khoản", permission: "user:manage" },
+  { href: "/admin/nhat-ky", label: "Nhật ký", permission: "audit:read" },
+];
 
 export function AdminFrame({ menu, children }: { menu: ReactNode; children: ReactNode }) {
   const pathname = usePathname();
