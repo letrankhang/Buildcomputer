@@ -14,6 +14,7 @@ export const ACTIONS: Record<string, string> = {
   ORDER_STATUS_CHANGED: "Đổi trạng thái đơn",
   PAYMENT_CONFIRMED: "Xác nhận đã nhận tiền",
   REFUND_APPROVED: "Duyệt hoàn tiền",
+  SETTINGS_CHANGED: "Đổi cấu hình cửa hàng",
 };
 
 export const FIELDS: Record<string, string> = {
@@ -27,6 +28,15 @@ export const FIELDS: Record<string, string> = {
   reason: "Lý do",
   status: "Trạng thái",
   amount: "Số tiền",
+  name: "Tên cửa hàng",
+  hotline: "Hotline",
+  email: "Email",
+  address: "Địa chỉ",
+  bankName: "Ngân hàng",
+  bankAccount: "Số tài khoản",
+  bankOwner: "Chủ tài khoản",
+  transferHours: "Số giờ chờ chuyển khoản",
+  version: "Lần sửa",
   note: "Ghi chú",
   listPrice: "Giá niêm yết",
   salePrice: "Giá khuyến mãi",

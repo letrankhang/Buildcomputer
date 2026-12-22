@@ -3,13 +3,16 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { AccountMenu } from "@/features/auth/account-menu";
 import { CartLink } from "@/features/cart/cart-link";
-import { getCategories } from "@/features/shop/catalog";
+import { getCategories, getShopInfo } from "@/features/shop/catalog";
 import { SearchBox } from "@/features/shop/search-box";
 
 export default async function ShopLayout({ children }: { children: ReactNode }) {
   await connection();
   // Why: a customer can still log in and read a page while the API cannot list categories.
-  const categories = await getCategories().catch(() => []);
+  const [categories, shop] = await Promise.all([
+    getCategories().catch(() => []),
+    getShopInfo().catch(() => undefined),
+  ]);
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -21,7 +24,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5">
           <Link href="/" className="text-lg font-semibold">
-            Buildcomputer
+            {shop?.name ?? "Buildcomputer"}
           </Link>
           <div className="order-last w-full md:order-0 md:w-auto md:flex-1">
             <SearchBox />
@@ -47,9 +50,23 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
         {children}
       </main>
       <footer className="border-t border-line bg-surface-muted">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-ink-muted">
-          Buildcomputer: máy tính, laptop và linh kiện
-        </p>
+        <address className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-ink-muted not-italic">
+          <span className="font-medium">{shop?.name ?? "Buildcomputer"}</span>
+          {shop?.address && <span className="wrap-anywhere">{shop.address}</span>}
+          {shop?.hotline && (
+            <a
+              href={`tel:${shop.hotline.replace(/[^\d+]/g, "")}`}
+              className="w-fit hover:underline"
+            >
+              {shop.hotline}
+            </a>
+          )}
+          {shop?.email && (
+            <a href={`mailto:${shop.email}`} className="w-fit hover:underline">
+              {shop.email}
+            </a>
+          )}
+        </address>
       </footer>
     </div>
   );

@@ -17,6 +17,7 @@ const SECTIONS = [
   { href: "/admin/nha-cung-cap", label: "Nhà cung cấp", permission: "supplier:write" },
   { href: "/admin/phi-giao-hang", label: "Phí giao hàng", permission: "shipping:write" },
   { href: "/admin/tai-khoan", label: "Tài khoản", permission: "user:manage" },
+  { href: "/admin/cau-hinh", label: "Cấu hình", permission: "settings:write" },
   { href: "/admin/nhat-ky", label: "Nhật ký", permission: "audit:read" },
 ];
 

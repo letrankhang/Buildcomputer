@@ -66,10 +66,6 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
       SITE_URL: ${SITE_URL:-http://localhost:${HTTP_PORT:-80}}
-      BANK_NAME: ${BANK_NAME:-}
-      BANK_ACCOUNT: ${BANK_ACCOUNT:-}
-      BANK_OWNER: ${BANK_OWNER:-}
-      ORDER_TRANSFER_TIME: ${ORDER_TRANSFER_TIME:-24h}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
@@ -109,6 +105,56 @@ services:
       retries: 12
     restart: unless-stopped
 
+  backup:
+    profiles: [ops]
+    build: ./backup
+    environment:
+      PGHOST: postgres
+      PGUSER: buildpc
+      PGDATABASE: buildpc
+      PGPASSWORD: ${DB_PASSWORD}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      RCLONE_CONFIG_STORE_TYPE: s3
+      RCLONE_CONFIG_STORE_PROVIDER: Other
+      RCLONE_CONFIG_STORE_ENDPOINT: http://storage:8333
+      RCLONE_CONFIG_STORE_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-buildpc}
+      RCLONE_CONFIG_STORE_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-${DB_PASSWORD}}
+    volumes: ["${BACKUP_DIR:-./backups}:/backups"]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  prometheus:
+    profiles: [ops]
+    image: prom/prometheus:v3.17.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=90d"]
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - metrics:/prometheus
+    restart: unless-stopped
+
+  blackbox:
+    profiles: [ops]
+    image: prom/blackbox-exporter:v0.30.0
+    restart: unless-stopped
+
+  alertmanager:
+    profiles: [ops]
+    image: prom/alertmanager:v0.35.1
+    entrypoint: ["sh", "/alertmanager.sh"]
+    environment:
+      ALERT_EMAIL: ${ALERT_EMAIL:-${ADMIN_EMAIL:-}}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    volumes: ["./monitoring/alertmanager.sh:/alertmanager.sh:ro"]
+    restart: unless-stopped
+
 volumes:
   pgdata:
   images:
+  metrics:

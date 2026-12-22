@@ -1,5 +1,6 @@
 package com.buildpc.order.service;
 
+import java.util.stream.Stream;
 import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -8,6 +9,8 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.stream.Collectors;
 
+import com.buildpc.setting.dto.ShopInfo;
+import com.buildpc.setting.service.StoreSettingService;
 import com.buildpc.order.dto.OrderResponse;
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
@@ -25,13 +28,14 @@ public class OrderReceipt {
             .withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
 
     private final OrderProcessing orders;
+    private final StoreSettingService settings;
 
     public byte[] pdf(String code) {
         try (var out = new ByteArrayOutputStream()) {
             new PdfRendererBuilder()
                     .useFont(() -> font("Regular"), FONT, 400, BaseRendererBuilder.FontStyle.NORMAL, true)
                     .useFont(() -> font("SemiBold"), FONT, 600, BaseRendererBuilder.FontStyle.NORMAL, true)
-                    .withHtmlContent(html(orders.get(code).order()), null)
+                    .withHtmlContent(html(settings.info(), orders.get(code).order()), null)
                     .toStream(out)
                     .run();
             return out.toByteArray();
@@ -48,8 +52,10 @@ public class OrderReceipt {
         }
     }
 
-    static String html(OrderResponse order) {
+    private static String html(ShopInfo shop, OrderResponse order) {
         var to = order.shipTo();
+        var contact = Stream.of(shop.address(), shop.hotline(), shop.email()).filter(value -> !value.isBlank())
+                .map(OrderReceipt::text).collect(Collectors.joining(", "));
         var lines = order.lines().stream().map(line -> """
                 <tr><td>%s<br/><small>%s, bảo hành %d tháng</small></td><td class="n">%d</td>
                 <td class="n">%s</td><td class="n">%s</td></tr>
@@ -63,10 +69,10 @@ public class OrderReceipt {
                 h1 { font-size: 16pt; font-weight: 600; } th { text-align: left; font-weight: 600; }
                 table { width: 100%%; border-collapse: collapse; -fs-table-paginate: paginate; }
                 th, td { padding: 2mm 1mm; border-bottom: 0.2mm solid #999; } tr { page-break-inside: avoid; }
-                td, p { word-wrap: break-word; } .n { text-align: right; white-space: nowrap; }
+                b { font-weight: 600; } td, p { word-wrap: break-word; } .n { text-align: right; white-space: nowrap; }
                 .t { font-weight: 600; }
                 </style></head><body>
-                <p>Buildcomputer</p>
+                <p><b>%s</b><br/>%s</p>
                 <h1>Phiếu bán hàng %s</h1>
                 <p>Ngày đặt: %s</p>
                 <p>Người nhận: %s, %s<br/>Địa chỉ: %s, %s, %s</p>
@@ -76,7 +82,7 @@ public class OrderReceipt {
                 <tr class="t"><td colspan="3" class="n">Tổng cộng</td><td class="n">%s</td></tr></tbody></table>
                 <p>Phiếu này không thay cho hóa đơn điện tử.</p>
                 </body></html>
-                """.formatted(FONT, order.code(), DAY.format(order.createdAt()), text(to.recipient()),
+                """.formatted(FONT, text(shop.name()), contact, order.code(), DAY.format(order.createdAt()), text(to.recipient()),
                 text(to.phone()), text(to.street()), text(to.ward()), text(to.province().label()), lines,
                 MoneyText.of(order.shippingFee()), MoneyText.of(order.total()));
     }

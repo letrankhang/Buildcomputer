@@ -94,6 +94,9 @@ public class Order {
     @Column(length = 500)
     private String cancelRequest;
 
+    @Setter(AccessLevel.NONE)
+    private Instant completedAt;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -115,6 +118,9 @@ public class Order {
             throw new IllegalStateException("Order " + code + " cannot go from " + status + " to " + next);
         }
         status = next;
+        if (next == OrderStatus.COMPLETED) {
+            completedAt = time;
+        }
         history.add(new OrderStatusChange(next, reason, changedBy, time));
     }
 }

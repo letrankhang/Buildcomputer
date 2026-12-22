@@ -26,6 +26,8 @@ async function orNotFound<T>(answer: Promise<T>): Promise<T> {
   }
 }
 
+export const getShopInfo = () => serverFetch<Schemas["ShopInfo"]>("/shop-info", CACHED);
+
 export const getCategories = cache(() => serverFetch<Category[]>("/categories", CACHED));
 
 export const getCards = (query: string, cached: boolean) =>

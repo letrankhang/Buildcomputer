@@ -86,5 +86,16 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
     expect(saved.ok()).toBe(true);
   }
 
-  return { createProduct, deliverEverywhereButCaoBang };
+  async function setBankAccount() {
+    const { version } = await send("GET", "settings");
+    const bank = { bankName: "E2E-Bank", bankAccount: "0123456789", bankOwner: "CUA HANG E2E" };
+    const contact = { name: "Buildcomputer", hotline: "", email: "", address: "" };
+    await send("PUT", "settings", { data: { ...contact, ...bank, transferHours: 24, version } });
+  }
+
+  async function revenueToday(): Promise<number> {
+    return (await (await request.get("/api/v1/admin/dashboard", { headers })).json()).revenueToday;
+  }
+
+  return { revenueToday, setBankAccount, createProduct, deliverEverywhereButCaoBang };
 }

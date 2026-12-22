@@ -1,5 +1,6 @@
 package com.buildpc.order.service;
 
+import com.buildpc.setting.service.StoreSettingService;
 import com.buildpc.order.dto.AdminOrderResponse.StaffStep;
 import com.buildpc.order.dto.AdminOrderResponse.RefundInfo;
 import com.buildpc.order.dto.AdminOrderResponse.Handled;
@@ -30,7 +31,7 @@ class OrderViews {
     private final PaymentRepository payments;
     private final RefundRepository refunds;
     private final ActorDirectory accounts;
-    private final OrderProperties properties;
+    private final StoreSettingService settings;
 
     OrderSummary summary(Order order) {
         var items = order.getItems();
@@ -67,7 +68,7 @@ class OrderViews {
     }
 
     private TransferInfo transfer(Order order) {
-        var bank = properties.bank();
+        var bank = settings.bank();
         var awaited = order.getPaymentMethod() == PaymentMethod.BANK_TRANSFER && bank.ready()
                 && order.getStatus() == OrderStatus.PENDING && order.getPaymentStatus() == PaymentStatus.UNPAID;
         return awaited ? new TransferInfo(bank.name(), bank.account(), bank.owner(), order.getCode(),
