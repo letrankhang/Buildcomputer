@@ -17,11 +17,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,7 +35,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @WebMvcTest(controllers = ErrorResponseTest.ProbeController.class)
-@Import(ErrorResponseTest.ProbeController.class)
+@Import({ErrorResponseTest.ProbeController.class, ErrorResponseTest.OpenAccess.class})
 class ErrorResponseTest {
 
     record ProbeRequest(@NotBlank String name) {
@@ -42,6 +47,15 @@ class ErrorResponseTest {
     static class OutOfProbesException extends ApiException {
         OutOfProbesException() {
             super(HttpStatus.UNPROCESSABLE_ENTITY, "OUT_OF_PROBES", "Hết lượt", "Chỉ còn 0 lượt");
+        }
+    }
+
+    /** This test is about error bodies; access rules are tested with the real configuration. */
+    @TestConfiguration(proxyBeanMethods = false)
+    static class OpenAccess {
+        @Bean
+        SecurityFilterChain openAccess(HttpSecurity http) throws Exception {
+            return http.csrf(AbstractHttpConfigurer::disable).build();
         }
     }
 

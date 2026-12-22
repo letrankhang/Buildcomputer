@@ -5,6 +5,13 @@ spring:
     url: jdbc:postgresql://localhost:5435/buildpc
     username: buildpc
     password: ${DB_PASSWORD:}
+  data:
+    redis:
+      host: localhost
+      port: 6380
+      # Redis is optional: fail fast and fall back instead of holding requests.
+      connect-timeout: 500ms
+      timeout: 500ms
   jpa:
     open-in-view: false
     hibernate:
@@ -19,6 +26,8 @@ spring:
 server:
   port: 8080
   shutdown: graceful
+  # Client addresses come from Nginx.
+  forward-headers-strategy: native
 
 # Separate port: never routed through Nginx.
 management:
@@ -28,6 +37,22 @@ management:
     web:
       exposure:
         include: health,prometheus
+  health:
+    redis:
+      enabled: false
+
+security:
+  web-origins: ${WEB_ORIGINS:http://localhost,http://localhost:3000}
+  jwt:
+    private-key: ${JWT_PRIVATE_KEY:}
+    key-id: ${JWT_KEY_ID:default}
+
+identity:
+  login-failures-per-ip: ${LOGIN_FAILURES_PER_IP:30}
+  # The first Admin, created only when there is none.
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
 
 logging:
   pattern:

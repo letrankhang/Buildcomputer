@@ -20,11 +20,13 @@ Maven không cần cài, dùng `mvnw` có sẵn trong `backend/`.
 
 ```bash
 cd infra
-cp .env.example .env        # rồi đặt DB_PASSWORD trong file .env
+cp .env.example .env        # rồi đặt DB_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD trong file .env
 docker compose up -d --build --wait
 ```
 
 Mở http://localhost. Tài liệu API ở http://localhost/api/docs.
+
+Khi chưa có Admin nào, API tạo một tài khoản từ `ADMIN_EMAIL` và `ADMIN_PASSWORD` (10 đến 128 ký tự) lúc khởi động. Đăng nhập ở http://localhost/dang-nhap. Các biến khác được giải thích trong `infra/.env.example`.
 
 Dừng bằng `docker compose down`. Dữ liệu vẫn được giữ. Thêm `-v` sẽ **xóa hết dữ liệu**.
 
@@ -59,7 +61,7 @@ cd frontend && npm ci && npm run dev
 | `cd backend && ./mvnw verify` | Toàn bộ test backend. Cần bật Docker. |
 | `cd frontend && npm test` | Component và lớp gọi API |
 | `cd frontend && npm run lint && npm run format:check && npm run typecheck` | Quy tắc code, định dạng, kiểu dữ liệu |
-| `cd frontend && npm run test:e2e` | Mở trình duyệt thật. Cần chạy cả hệ thống bằng Docker trước. |
+| `cd frontend && npm run test:e2e` | Mở trình duyệt thật. Cần chạy cả hệ thống bằng Docker trước, và đặt `ADMIN_EMAIL`, `ADMIN_PASSWORD` giống trong `infra/.env`. |
 
 Lần đầu chạy E2E cần tải trình duyệt: `npx playwright install chromium-headless-shell`.
 

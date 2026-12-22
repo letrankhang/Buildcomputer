@@ -32,8 +32,17 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/buildpc
       SPRING_DATASOURCE_USERNAME: buildpc
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost,http://localhost:${HTTP_PORT:-80}}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:-}
+      JWT_KEY_ID: ${JWT_KEY_ID:-default}
+      LOGIN_FAILURES_PER_IP: ${LOGIN_FAILURES_PER_IP:-30}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       postgres: { condition: service_healthy }
+      redis: { condition: service_started }
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health"]
       interval: 5s
