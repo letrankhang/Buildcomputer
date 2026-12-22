@@ -4,4 +4,6 @@ package com.buildpc.audit.service;
 public interface ActorDirectory {
 
     String email(long userId);
+
+    String name(long userId);
 }

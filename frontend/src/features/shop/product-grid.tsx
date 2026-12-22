@@ -1,12 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Card } from "./catalog";
 import { AVAILABILITY } from "./labels";
 import { Price } from "./price";
 
 const EAGER = 2;
 
-export function ProductGrid({ cards }: { cards: Card[] }) {
+type ProductGridProps = { cards: Card[]; action?: (card: Card) => ReactNode };
+
+export function ProductGrid({ cards, action }: ProductGridProps) {
   return (
     <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4">
       {cards.map((card, index) => (
@@ -34,6 +37,7 @@ export function ProductGrid({ cards }: { cards: Card[] }) {
           <div className="mt-auto pt-2">
             <Price price={card.price} listPrice={card.listPrice} from={card.severalVariants} />
             <p className="text-sm text-ink-muted">{AVAILABILITY[card.availability]}</p>
+            {action && <div className="relative z-10 mt-2">{action(card)}</div>}
           </div>
         </li>
       ))}

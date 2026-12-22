@@ -18,6 +18,9 @@ export default function AccountPage() {
           <Link href="/don-hang" className="w-fit underline">
             Đơn hàng của bạn
           </Link>
+          <Link href="/yeu-thich" className="w-fit underline">
+            Sản phẩm yêu thích
+          </Link>
           <Link href="/cau-hinh" className="w-fit underline">
             Cấu hình của bạn
           </Link>

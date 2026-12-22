@@ -94,6 +94,10 @@ public class ShelfQuery {
             all.add("p.brand_id in (:brands)");
             values.put("brands", filter.brandIds());
         }
+        if (!filter.productIds().isEmpty()) {
+            all.add("p.id in (:products)");
+            values.put("products", filter.productIds());
+        }
         if (filter.minPrice() != null) {
             all.add(PRICE + " >= :minPrice");
             values.put("minPrice", filter.minPrice());

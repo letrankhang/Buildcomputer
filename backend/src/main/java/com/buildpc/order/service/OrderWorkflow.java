@@ -9,11 +9,13 @@ import com.buildpc.inventory.service.StockService;
 import com.buildpc.order.dto.OrderStatus;
 import com.buildpc.order.dto.PaymentStatus;
 import com.buildpc.order.entity.Order;
+import com.buildpc.order.entity.OrderItem;
 import com.buildpc.order.entity.Refund;
 import com.buildpc.order.repository.RefundRepository;
 import com.buildpc.order.repository.ShipmentRepository;
 import com.buildpc.promotion.service.DiscountService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -32,6 +34,7 @@ class OrderWorkflow {
     private final ShipmentRepository shipments;
     private final RefundRepository refunds;
     private final OutboxService outbox;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     void move(Order order, OrderStatus next, String by, String note) {
@@ -41,6 +44,10 @@ class OrderWorkflow {
         order.moveTo(next, by, note, clock.instant());
         if (next == OrderStatus.COMPLETED || next == OrderStatus.CANCELLED) {
             stocks.close(order.getCode());
+        }
+        if (next == OrderStatus.COMPLETED) {
+            events.publishEvent(new OrderCompleted(order.getCode(), order.getUserId(),
+                    order.getItems().stream().map(OrderItem::getVariantId).toList()));
         }
         outbox.publish(CHANGED, new OrderChanged(order.getCode(), next));
     }

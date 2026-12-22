@@ -9,6 +9,14 @@ export function productJsonLd(product: Product, absolute: (path: string) => stri
     description: product.description || undefined,
     image: product.imageUrls.map(absolute),
     brand: { "@type": "Brand", name: product.brandName },
+    aggregateRating:
+      product.rating.count > 0
+        ? {
+            "@type": "AggregateRating",
+            ratingValue: product.rating.average,
+            reviewCount: product.rating.count,
+          }
+        : undefined,
     offers: product.variants.map(({ sku, price, saleUntil, availability }) => ({
       "@type": "Offer",
       sku,
