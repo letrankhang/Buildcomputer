@@ -15,3 +15,18 @@ export const emailField = z
 
 export const textField = (missing: string, max: number) =>
   z.string().trim().min(1, missing).max(max, `Tối đa ${max} ký tự`);
+
+export const slugField = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Tối đa ${max} ký tự`)
+    .regex(/^(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$/, "Chỉ gồm chữ thường không dấu, số và dấu gạch ngang");
+
+export const wholeNumberField = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,9}$/, `Nhập số từ ${min} đến ${max}`)
+    .transform(Number)
+    .refine((value) => value >= min && value <= max, `Nhập số từ ${min} đến ${max}`);

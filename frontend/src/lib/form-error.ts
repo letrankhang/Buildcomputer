@@ -14,6 +14,7 @@ export function showApiError<T extends FieldValues>(
   if (error instanceof ApiError) {
     const byCode: Record<string, string> = {
       EMAIL_TAKEN: "email",
+      SKU_TAKEN: "sku",
       SLUG_TAKEN: "slug",
       SLUG_REQUIRED: "slug",
       SPEC_CODE_TAKEN: "code",

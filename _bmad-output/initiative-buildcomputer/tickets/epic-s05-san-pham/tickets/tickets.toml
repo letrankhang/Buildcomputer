@@ -1,0 +1,31 @@
+# Story của epic-s05-san-pham. Thứ tự bảng là thứ tự làm.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Admin đăng bán sản phẩm có biến thể và giá"
+description = "Người quản lý sản phẩm tạo sản phẩm, biến thể, thông số và giá có thời hạn."
+verify = "Trên Docker Compose, Admin tạo RAM hai biến thể, thiếu thông số thì báo đúng ô, giá khuyến mãi hiện đúng trong thời hạn."
+covers = ["E05-REQ-01", "E05-REQ-02", "E05-REQ-03", "E05-REQ-04", "E05-REQ-05", "E05-REQ-06", "E05-REQ-07", "E05-REQ-08", "E05-REQ-09", "E05-REQ-10"]
+invariants = ["INV-1", "INV-3", "INV-8", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S05, dulieu, baomat", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã SP-01, SP-05, SP-06, SP-08, LT-06, LT-07"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Admin tải và sắp xếp ảnh sản phẩm"
+description = "Người quản lý sản phẩm tải ảnh thật, đổi thứ tự và xóa ảnh."
+verify = "Trên Docker Compose, Admin tải ảnh và thấy ảnh hiện ra, tệp chữ đổi đuôi .jpg thì bị từ chối."
+covers = ["E05-REQ-11", "E05-REQ-12", "E05-REQ-13"]
+invariants = ["INV-1", "INV-3", "INV-8", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S05, dulieu, baomat", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã SP-01, SP-05, SP-06, SP-08, LT-06, LT-07"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
