@@ -1,0 +1,47 @@
+# Story của epic-s11-van-hanh. Thứ tự bảng là thứ tự làm.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Admin sửa thông tin cửa hàng và khách thấy ngay"
+description = "Trang cấu hình, thông tin ở đầu và cuối trang."
+verify = "SettingApiTest và operations.spec.ts đạt."
+covers = ["E11-REQ-01", "E11-REQ-02"]
+invariants = ["INV-1", "INV-3", "INV-8", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S11, docker", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã AD-01, AD-07, AD-09"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Admin xem doanh thu và việc cần làm"
+description = "Trang tổng quan với biểu đồ doanh thu."
+verify = "ReportApiTest đạt; E2E cho thấy doanh thu tăng đúng tiền hàng khi đơn hoàn thành."
+covers = ["E11-REQ-03", "E11-REQ-04"]
+invariants = ["INV-1", "INV-3", "INV-8", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S11, docker", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã AD-01, AD-07, AD-09"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Hệ thống chạy thật có bảo vệ, sao lưu và cảnh báo"
+description = "Header bảo mật, bản sao lưu, Prometheus và Alertmanager."
+verify = "Lệnh backup check và promtool đạt trên CI."
+covers = ["E11-REQ-05", "E11-REQ-06", "E11-REQ-07"]
+okrs = ["OKR-3"]
+invariants = ["INV-1", "INV-3", "INV-8", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S11, docker", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã AD-01, AD-07, AD-09"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true

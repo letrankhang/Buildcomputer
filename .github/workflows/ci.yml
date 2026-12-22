@@ -66,9 +66,6 @@ jobs:
     env:
       ADMIN_EMAIL: admin@example.com
       ADMIN_PASSWORD: ci-only-password
-      BANK_NAME: CI-Bank
-      BANK_ACCOUNT: "0123456789"
-      BANK_OWNER: CUA HANG CI
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -87,6 +84,14 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium-headless-shell
           npm run test:e2e
+      - name: Restore a backup
+        working-directory: infra
+        run: docker compose --profile ops run --rm --build backup check
+      - name: Monitoring rules
+        working-directory: infra
+        run: >
+          docker run --rm -v "$PWD/monitoring:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.17.0
+          check config /etc/prometheus/prometheus.yml
       - name: Screenshots and traces
         if: failure()
         uses: actions/upload-artifact@v7

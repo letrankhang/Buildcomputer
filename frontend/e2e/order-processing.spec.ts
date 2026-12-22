@@ -89,8 +89,10 @@ test(
     await expect(dialog).toBeHidden();
     await expect(staff.getByRole("button", { name: "Hoàn thành" })).toHaveCount(0);
     await confirm(staff, "Đã nhận tiền", "Xác nhận đã nhận");
+    const revenue = await api.revenueToday();
     await confirm(staff, "Hoàn thành", "Đồng ý hoàn thành");
     await expect(staff.getByText("Hoàn thành, đã thanh toán")).toBeVisible();
+    expect((await api.revenueToday()) - revenue).toBe(200_000);
     const download = staff.waitForEvent("download");
     await staff.getByRole("button", { name: "Tải phiếu bán hàng" }).click();
     expect((await download).suggestedFilename()).toBe(`phieu-ban-hang-${kept}.pdf`);

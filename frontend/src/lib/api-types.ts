@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/images/{id}": {
         parameters: {
             query?: never;
@@ -331,7 +347,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["get_1"];
         put: operations["update_2"];
         post?: never;
         delete: operations["delete_1"];
@@ -382,6 +398,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["createVariant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["revenue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["save"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -603,7 +651,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1092,6 +1140,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shop-info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["info"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/status": {
         parameters: {
             query?: never;
@@ -1287,6 +1351,18 @@ export interface components {
             name: string;
             slug: string;
         };
+        Dashboard: {
+            latestOrders: components["schemas"]["OrderSummary"][];
+            /** Format: int64 */
+            lowStock: number;
+            /** Format: int64 */
+            ordersToday: number;
+            queues: components["schemas"]["OrderQueues"];
+            /** Format: int64 */
+            revenueThisMonth: number;
+            /** Format: int64 */
+            revenueToday: number;
+        };
         DocumentLineRequest: {
             /** Format: int32 */
             quantity: number;
@@ -1456,6 +1532,16 @@ export interface components {
             subtotal: number;
             /** Format: int64 */
             total: number;
+        };
+        OrderQueues: {
+            /** Format: int64 */
+            cancelRequests: number;
+            /** Format: int64 */
+            refunds: number;
+            /** Format: int64 */
+            toConfirm: number;
+            /** Format: int64 */
+            toShip: number;
         };
         OrderResponse: {
             cancelRequested: boolean;
@@ -1711,6 +1797,21 @@ export interface components {
             email: string;
             password: string;
         };
+        RevenuePoint: {
+            /** Format: date */
+            from: string;
+            /** Format: int64 */
+            orders: number;
+            /** Format: int64 */
+            revenue: number;
+        };
+        RevenueReport: {
+            /** Format: int64 */
+            orders: number;
+            points: components["schemas"]["RevenuePoint"][];
+            /** Format: int64 */
+            revenue: number;
+        };
         RoleOption: {
             code: string;
             name: string;
@@ -1749,6 +1850,12 @@ export interface components {
         };
         ShippingRates: {
             rates: components["schemas"]["Rate"][];
+        };
+        ShopInfo: {
+            address: string;
+            email: string;
+            hotline: string;
+            name: string;
         };
         ShopProduct: {
             brandName: string;
@@ -1844,6 +1951,20 @@ export interface components {
             variantId: number;
             /** Format: int32 */
             warrantyMonths: number;
+        };
+        StoreSettings: {
+            address: string;
+            bankAccount: string;
+            bankName: string;
+            bankOwner: string;
+            /** Format: email */
+            email: string;
+            hotline: string;
+            name: string;
+            /** Format: int32 */
+            transferHours: number;
+            /** Format: int32 */
+            version: number;
         };
         SupplierRequest: {
             active: boolean;
@@ -2253,6 +2374,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
             };
             /** @description Error */
             default: {
@@ -2754,7 +2904,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -2944,6 +3094,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VariantResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    revenue: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                period?: "DAY" | "MONTH" | "YEAR";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevenueReport"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreSettings"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreSettings"];
                 };
             };
             /** @description Error */
@@ -3644,7 +3889,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -4865,6 +5110,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShippingQuote"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopInfo"];
                 };
             };
             /** @description Error */

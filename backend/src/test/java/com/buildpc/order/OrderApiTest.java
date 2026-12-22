@@ -37,8 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
 @IntegrationTest
-@TestPropertySource(properties = {"orders.bank.name=VCB", "orders.bank.account=0123456789",
-    "orders.bank.owner=CUA HANG", "orders.site-url=https://shop.example"})
+@TestPropertySource(properties = "orders.site-url=https://shop.example")
 class OrderApiTest {
 
     @Autowired MockMvc mvc;
@@ -57,6 +56,7 @@ class OrderApiTest {
 
     @BeforeEach
     void setUp() {
+        jdbc.update("update store_setting set bank_name = 'VCB', bank_account = '0123456789', bank_owner = 'CUA HANG'");
         jdbc.update("delete from shipping_rate");
         jdbc.update("insert into shipping_rate (province, fee) values ('HA_NOI', 30000)");
         customer = user("a");
@@ -67,6 +67,7 @@ class OrderApiTest {
 
     @AfterEach
     void tearDown() {
+        jdbc.update("update store_setting set bank_name = '', bank_account = '', bank_owner = ''");
         for (var user : users) {
             jdbc.update("delete from stock_reservation where reference in (select code from orders where user_id = ?)",
                     user);

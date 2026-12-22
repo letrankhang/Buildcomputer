@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import com.buildpc.setting.service.StoreSettingService;
 import com.buildpc.common.address.Province;
 import com.buildpc.order.dto.OrderLine;
 import com.buildpc.order.dto.OrderLineRequest;
@@ -21,7 +22,7 @@ class OrderPricing {
 
     private final VariantCatalog catalog;
     private final ShippingService shipping;
-    private final OrderProperties properties;
+    private final StoreSettingService settings;
 
     OrderPreview price(Province province, List<OrderLineRequest> requested) {
         var ids = requested.stream().map(OrderLineRequest::variantId).toList();
@@ -32,8 +33,9 @@ class OrderPricing {
         var lines = requested.stream().map(line -> toLine(line, offers.get(line.variantId()))).toList();
         var subtotal = lines.stream().mapToLong(line -> line.unitPrice() * line.quantity()).sum();
         var fee = shipping.quote(province).fee();
+        var bankReady = settings.bank().ready();
         var methods = Stream.of(PaymentMethod.values())
-                .filter(method -> method != PaymentMethod.BANK_TRANSFER || properties.bank().ready()).toList();
+                .filter(method -> method != PaymentMethod.BANK_TRANSFER || bankReady).toList();
         return new OrderPreview(lines, subtotal, fee, subtotal + fee, methods);
     }
 

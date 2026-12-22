@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.buildpc.setting.service.StoreSettingService;
 import org.springframework.data.domain.PageRequest;
 import com.buildpc.common.web.PageResponse;
 import com.buildpc.order.dto.OrderSummary;
@@ -52,7 +53,7 @@ public class OrderService {
     private final CartService carts;
     private final ActorDirectory accounts;
     private final OutboxService outbox;
-    private final OrderProperties properties;
+    private final StoreSettingService settings;
     private final OrderViews views;
     private final OrderWorkflow workflow;
     private final JsonMapper json;
@@ -100,7 +101,7 @@ public class OrderService {
         order.setNote(request.note().strip());
         order.setCreatedAt(now);
         if (request.paymentMethod() == PaymentMethod.BANK_TRANSFER) {
-            order.setExpiresAt(now.plus(properties.transferTime()));
+            order.setExpiresAt(now.plus(settings.bank().transferTime()));
         }
         price.lines().forEach(line -> order.getItems().add(new OrderItem(line)));
         order.moveTo(OrderStatus.PENDING, accounts.email(userId), "", now);

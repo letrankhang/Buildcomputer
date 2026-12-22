@@ -29,14 +29,12 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 @IntegrationTest
 @Transactional
-@TestPropertySource(properties = {"orders.bank.name=VCB", "orders.bank.account=1", "orders.bank.owner=A"})
 class OrderProcessingTest {
 
     private static final Map<String, Object> REASON = Map.of("reason", "Khách hẹn lại");
@@ -56,6 +54,7 @@ class OrderProcessingTest {
 
     @BeforeEach
     void setUp() {
+        jdbc.update("update store_setting set bank_name = 'VCB', bank_account = '1', bank_owner = 'A'");
         jdbc.update("delete from shipping_rate");
         jdbc.update("insert into shipping_rate (province, fee) values ('HA_NOI', 30000)");
         customer = user("CUSTOMER");

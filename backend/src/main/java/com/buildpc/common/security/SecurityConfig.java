@@ -27,7 +27,8 @@ class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
                         .requestMatchers("/api/docs/**", "/api/openapi/**", "/api/swagger-ui/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/status", "/api/v1/categories", "/api/v1/brands",
+                        .requestMatchers(HttpMethod.GET, "/api/v1/status", "/api/v1/shop-info",
+                                "/api/v1/categories", "/api/v1/brands",
                                 "/api/v1/images/{name}", "/api/v1/products", "/api/v1/products/{slug}",
                                 "/api/v1/categories/{slug}/filters", "/api/v1/search/suggestions",
                                 "/api/v1/shipping/quote").permitAll()

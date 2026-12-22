@@ -1,0 +1,30 @@
+groups:
+  - name: shop
+    rules:
+      - record: site:uptime:30d
+        expr: avg_over_time(probe_success[30d])
+      - alert: SiteDown
+        expr: probe_success == 0
+        for: 2m
+        annotations: { summary: "Website không trả lời: {{ $labels.instance }}" }
+      - alert: ServerErrors
+        expr: >
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+          / sum(rate(http_server_requests_seconds_count[5m])) > 0.05
+        for: 5m
+        annotations: { summary: "Hơn 5% yêu cầu tới API bị lỗi 5xx" }
+      - alert: OutboxStuck
+        expr: outbox_oldest_waiting_seconds > 300
+        for: 1m
+        annotations: { summary: "Có email hoặc việc nền chờ quá 5 phút" }
+      - alert: OutboxFailed
+        expr: outbox_failed > 0
+        annotations: { summary: "Có email hoặc việc nền đã hỏng sau nhiều lần thử" }
+      - alert: BackupMissing
+        expr: backup_age_seconds > 93600
+        for: 30m
+        annotations: { summary: "Đã hơn 26 giờ chưa có bản sao lưu nào thành công" }
+      - alert: MetricsMissing
+        expr: up == 0 or absent(backup_age_seconds)
+        for: 5m
+        annotations: { summary: "Không đọc được số liệu giám sát" }
