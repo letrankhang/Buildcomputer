@@ -8,6 +8,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { LoadError } from "@/components/ui/load-error";
 import type { components } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
+import { BuildActions } from "./build-actions";
 import { addPart, MAX_QUANTITY, setQuantity, type Slot, SLOT_NAMES, SLOTS } from "./build-url";
 import { PartPicker } from "./part-picker";
 import { Summary } from "./summary";
@@ -16,8 +17,8 @@ import { useBuild } from "./use-build";
 type Line = components["schemas"]["BuildLine"];
 
 export function Builder() {
-  const { items, check, change } = useBuild();
-  const [open, setOpen] = useState<Slot>();
+  const { items, savedId, check, change } = useBuild();
+  const [open, setOpen] = useState<{ slot: Slot; instead?: number }>();
 
   if (check.error) {
     return (
@@ -33,6 +34,7 @@ export function Builder() {
     return <p className="mt-6 text-ink-muted">Đang tải…</p>;
   }
   const lines = check.data.items;
+  const kept = open?.instead ? setQuantity(items, open.instead, 0) : items;
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem]">
       <ul aria-label="Linh kiện" className="flex flex-col">
@@ -44,7 +46,7 @@ export function Builder() {
             <li key={slot} className="border-b border-line py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">{label}</h2>
-                <Button size="sm" variant="secondary" onClick={() => setOpen(slot)}>
+                <Button size="sm" variant="secondary" onClick={() => setOpen({ slot })}>
                   {action} {label}
                 </Button>
               </div>
@@ -55,6 +57,7 @@ export function Builder() {
                 <ChosenPart
                   key={line.variantId}
                   line={line}
+                  onReplace={() => setOpen({ slot, instead: line.variantId })}
                   onQuantity={(quantity) => change(setQuantity(items, line.variantId, quantity))}
                 />
               ))}
@@ -62,18 +65,20 @@ export function Builder() {
           );
         })}
       </ul>
-      <Summary check={check.data} onChange={setOpen} />
+      <Summary check={check.data} onChange={(slot) => setOpen({ slot })}>
+        <BuildActions items={items} check={check.data} savedId={savedId} />
+      </Summary>
       <Dialog open={open !== undefined} onOpenChange={() => setOpen(undefined)}>
         {open && (
           <DialogContent
-            title={`Chọn ${SLOTS[open].label}`}
+            title={`Chọn ${SLOTS[open.slot].label}`}
             description="Chỉ hiện linh kiện hợp với các phần đã chọn."
           >
             <PartPicker
-              slot={open}
-              items={items}
+              slot={open.slot}
+              items={kept}
               onPick={(variantId) => {
-                change(addPart(items, open, variantId));
+                change(addPart(kept, open.slot, variantId));
                 setOpen(undefined);
               }}
             />
@@ -84,9 +89,13 @@ export function Builder() {
   );
 }
 
-type ChosenPartProps = { line: Line; onQuantity: (quantity: number) => void };
+type ChosenPartProps = {
+  line: Line;
+  onReplace: () => void;
+  onQuantity: (quantity: number) => void;
+};
 
-function ChosenPart({ line, onQuantity }: ChosenPartProps) {
+function ChosenPart({ line, onReplace, onQuantity }: ChosenPartProps) {
   const { name, slug, imageUrl, price, quantity, slot } = line;
   return (
     <div className="mt-3 grid grid-cols-[4rem_1fr] gap-4">
@@ -100,6 +109,19 @@ function ChosenPart({ line, onQuantity }: ChosenPartProps) {
           </Link>
           <span className="font-semibold">{formatMoney(price * quantity)}</span>
         </div>
+        {!line.inStock && (
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-danger">
+            Không đủ hàng
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={`Xem món thay cho ${name}`}
+              onClick={onReplace}
+            >
+              Xem món thay thế
+            </Button>
+          </p>
+        )}
         <div className="mt-1 flex flex-wrap items-center gap-2">
           {SLOTS[slot].repeatable && (
             <>

@@ -66,6 +66,34 @@ public class CartService {
         carts.put(cart, variantId, inCart + quantity, clock.instant());
     }
 
+    // Why: all or nothing, half a computer is of no use.
+    @Transactional
+    public CartResponse addAll(long userId, Map<Long, Integer> wanted) {
+        var owner = new CartOwner(userId, null);
+        var cart = open(owner);
+        var quantities = quantities(cart);
+        var offers = catalog.offers(wanted.keySet());
+        var available = stocks.available(wanted.keySet());
+        wanted.forEach((variantId, quantity) -> {
+            var total = quantities.merge(variantId, quantity, Integer::sum);
+            var offer = offers.get(variantId);
+            if (offer == null || !offer.onSale()) {
+                throw CartException.notSold();
+            }
+            if (total > MAX_QUANTITY) {
+                throw CartException.tooMany(MAX_QUANTITY);
+            }
+            if (total > available.get(variantId)) {
+                throw CartException.notEnough(offer.name(), available.get(variantId), total - quantity);
+            }
+            carts.put(cart, variantId, total, clock.instant());
+        });
+        if (quantities.size() > MAX_LINES) {
+            throw CartException.tooManyLines(MAX_LINES);
+        }
+        return view(owner);
+    }
+
     @Transactional
     public void change(CartOwner owner, long variantId, int quantity) {
         var cart = find(owner).filter(id -> quantities(id).containsKey(variantId)).orElseThrow(CartException::notSold);
@@ -140,7 +168,8 @@ public class CartService {
     }
 
     private Map<Long, Integer> quantities(long cart) {
-        return carts.items(cart).stream().collect(Collectors.toMap(Item::variantId, Item::quantity));
+        return carts.items(cart).stream()
+                .collect(Collectors.toMap(Item::variantId, Item::quantity, Integer::sum, HashMap::new));
     }
 
     private Optional<Long> find(CartOwner owner) {

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import com.buildpc.builder.repository.BuildStore.Item;
 import com.buildpc.builder.dto.BuildCheck;
 import com.buildpc.builder.dto.BuildItem;
 import com.buildpc.builder.dto.BuildLine;
@@ -30,6 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class BuilderService {
 
+    static final String STOCK_RULE = "TT-16";
+
     private static final Comparator<PartOption> ORDER = Comparator.comparing(PartOption::inStock).reversed()
             .thenComparing(PartOption::price).thenComparing(PartOption::variantId);
 
@@ -44,11 +47,19 @@ public class BuilderService {
         var results = findings(build, rules.stream());
         var missing = build.missing();
         var power = PowerEstimate.of(build);
-        var lines = items.stream().sorted(Comparator.comparing(BuildItem::slot))
-                .map(item -> toLine(item, found.get(item.variantId()).offer())).toList();
+        var available = stocks.available(found.keySet());
+        var lines = items.stream().sorted(Comparator.comparing(BuildItem::slot)).map(item ->
+                toLine(item, found.get(item.variantId()).offer(), available.get(item.variantId()))).toList();
         var purchasable = missing.isEmpty() && results.stream().allMatch(each -> each.level() == RuleLevel.WARNING);
         return new BuildCheck(purchasable, lines.stream().mapToLong(line -> line.price() * line.quantity()).sum(),
                 power.estimated(), power.recommended(), missing, results, lines);
+    }
+
+    // Why: a saved part may have moved to another category since, and must not break the whole build.
+    BuildCheck recheck(List<Item> items) {
+        var found = catalog.parts(items.stream().map(Item::variantId).toList());
+        return check(items.stream().filter(item -> item.slot().name().equals(found.get(item.variantId()).builderSlot()))
+                .map(item -> new BuildItem(item.slot(), item.variantId(), item.quantity())).toList());
     }
 
     @Transactional(readOnly = true)
@@ -77,17 +88,17 @@ public class BuilderService {
 
     private PcBuild build(List<BuildItem> items, Map<Long, VariantPart> found) {
         if (items.stream().map(BuildItem::variantId).distinct().count() < items.size()) {
-            throw new BuilderException("Một linh kiện bị chọn hai lần");
+            throw BuilderException.invalid("Một linh kiện bị chọn hai lần");
         }
         var available = stocks.available(found.keySet());
         var build = new PcBuild(Map.of());
         for (var item : items) {
             var part = found.get(item.variantId());
             if (part == null || !item.slot().name().equals(part.builderSlot())) {
-                throw new BuilderException("Cấu hình có linh kiện không tồn tại hoặc đặt sai vị trí");
+                throw BuilderException.invalid("Cấu hình có linh kiện không tồn tại hoặc đặt sai vị trí");
             }
             if (!item.slot().isRepeatable() && (item.quantity() > 1 || !build.lacks(item.slot()))) {
-                throw new BuilderException("Chỉ chọn được một " + item.slot().getLabel());
+                throw BuilderException.invalid("Chỉ chọn được một " + item.slot().getLabel());
             }
             build = build.with(item.slot(), toPart(part, item.quantity(), available.get(item.variantId())));
         }
@@ -111,8 +122,8 @@ public class BuilderService {
         return new Part(offer.variantId(), offer.name(), quantity, available, offer.onSale(), part.specs());
     }
 
-    private static BuildLine toLine(BuildItem item, VariantOffer offer) {
+    private static BuildLine toLine(BuildItem item, VariantOffer offer, int available) {
         return new BuildLine(item.slot(), item.variantId(), item.quantity(), offer.name(), offer.slug(),
-                offer.imageUrl(), offer.price(), offer.listPrice());
+                offer.imageUrl(), offer.price(), offer.listPrice(), offer.onSale() && available >= item.quantity());
     }
 }

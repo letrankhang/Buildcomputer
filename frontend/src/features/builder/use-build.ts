@@ -1,8 +1,16 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { components } from "@/lib/api-types";
 import { http } from "@/lib/http";
-import { type BuildItem, buildQuery, itemText, readBuild, type Slot } from "./build-url";
+import {
+  type BuildItem,
+  buildPath,
+  buildQuery,
+  itemText,
+  readBuild,
+  readSavedId,
+  type Slot,
+} from "./build-url";
 
 type Schemas = components["schemas"];
 export type BuildCheck = Schemas["BuildCheck"];
@@ -12,8 +20,9 @@ type Options = Schemas["PageResponsePartOption"];
 const PRICE_AGE = 60_000;
 
 export function useBuild() {
-  const pathname = usePathname();
-  const items = readBuild(new URLSearchParams(useSearchParams()));
+  const params = new URLSearchParams(useSearchParams());
+  const items = readBuild(params);
+  const savedId = readSavedId(params);
   const query = buildQuery(items);
   const check = useQuery({
     queryKey: ["builder", "check", query],
@@ -23,10 +32,9 @@ export function useBuild() {
   });
   // Why: the address holds the build, so it survives a login and a reload.
   function change(next: BuildItem[]) {
-    const search = buildQuery(next);
-    window.history.replaceState(null, "", search ? `${pathname}?${search}` : pathname);
+    window.history.replaceState(null, "", buildPath(next, savedId));
   }
-  return { items, check, change };
+  return { items, savedId, check, change };
 }
 
 type Search = { slot: Slot; items: BuildItem[]; q: string; all: boolean; page: number };

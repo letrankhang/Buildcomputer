@@ -40,6 +40,16 @@ export function buildQuery(items: BuildItem[]): string {
   return items.map((item) => `pc=${itemText(item)}`).join("&");
 }
 
+export function readSavedId(params: URLSearchParams): number | undefined {
+  const id = params.get("luu") ?? "";
+  return /^[1-9]\d{0,14}$/.test(id) ? Number(id) : undefined;
+}
+
+export function buildPath(items: BuildItem[], savedId?: number): string {
+  const search = [savedId ? `luu=${savedId}` : "", buildQuery(items)].filter(Boolean).join("&");
+  return search ? `/build-pc?${search}` : "/build-pc";
+}
+
 export function addPart(items: BuildItem[], slot: Slot, variantId: number, quantity = 1) {
   const same = items.find((item) => item.variantId === variantId);
   if (same) {

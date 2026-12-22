@@ -1,7 +1,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useSession } from "@/lib/session";
-import { loginPath } from "./next-path";
+import { loginPath } from "@/lib/next-path";
 
 export function useLoginRequired() {
   const router = useRouter();

@@ -29,7 +29,7 @@ test(
     );
     expect(overflow).toBe(0);
 
-    await page.getByRole("link", { name: "Cấu hình" }).click();
+    await page.getByRole("link", { name: "Cấu hình", exact: true }).click();
     const hotline = `0900 ${String(Date.now()).slice(-6)}`;
     await page.getByLabel("Hotline").fill(hotline);
     await page.getByLabel("Số tài khoản").fill("0123456789");

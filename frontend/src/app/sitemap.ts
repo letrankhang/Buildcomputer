@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = [
     "/",
     "/build-pc",
+    "/goi-y-cau-hinh",
     ...categories.flatMap((root) => [root, ...root.children]).map(({ slug }) => `/${slug}`),
     ...cards.map(({ slug }) => `/san-pham/${slug}`),
   ];

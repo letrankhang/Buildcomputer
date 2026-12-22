@@ -97,5 +97,14 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
     return (await (await request.get("/api/v1/admin/dashboard", { headers })).json()).revenueToday;
   }
 
-  return { revenueToday, setBankAccount, createProduct, deliverEverywhereButCaoBang };
+  const createTemplate = (name: string, purpose: string, items: object[]) =>
+    send("POST", "build-templates", { data: { name, purpose, items } });
+
+  return {
+    createTemplate,
+    revenueToday,
+    setBankAccount,
+    createProduct,
+    deliverEverywhereButCaoBang,
+  };
 }
