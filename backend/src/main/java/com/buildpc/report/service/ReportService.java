@@ -1,12 +1,13 @@
 package com.buildpc.report.service;
 
-import java.util.function.ToLongFunction;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.function.ToLongFunction;
 
 import com.buildpc.inventory.service.StockService;
+import com.buildpc.invoice.service.EInvoiceService;
 import com.buildpc.order.dto.RevenuePeriod;
 import com.buildpc.order.dto.RevenuePoint;
 import com.buildpc.order.service.OrderStatistics;
@@ -25,13 +26,15 @@ public class ReportService {
 
     private final OrderStatistics orders;
     private final StockService stocks;
+    private final EInvoiceService invoices;
     private final Clock clock;
 
     public Dashboard dashboard() {
         var today = LocalDate.now(clock.withZone(SHOP));
         var month = orders.revenue(today.withDayOfMonth(1), today, RevenuePeriod.DAY);
         return new Dashboard(month.getLast().revenue(), total(month, RevenuePoint::revenue), orders.placedOn(today),
-                orders.queues(), stocks.search("", true, 0, 1).total(), orders.latest(LATEST));
+                orders.queues(), stocks.search("", true, 0, 1).total(), invoices.failed(),
+                orders.latest(LATEST));
     }
 
     public RevenueReport revenue(LocalDate from, LocalDate to, RevenuePeriod period) {

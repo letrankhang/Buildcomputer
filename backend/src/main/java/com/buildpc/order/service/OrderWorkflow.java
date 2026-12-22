@@ -48,7 +48,7 @@ class OrderWorkflow {
         if (next == OrderStatus.COMPLETED) {
             var goods = shipments.findFirstByOrderIdOrderByIdDesc(order.getId()).orElseThrow().getDocumentId();
             events.publishEvent(new OrderCompleted(order.getCode(), order.getUserId(), order.getShipTo().phone(), goods,
-                    order.getCompletedAt(), order.getItems().stream().map(OrderItem::toLine).toList()));
+                    order.getCompletedAt(), order.getTotal(), order.getItems().stream().map(OrderItem::toLine).toList()));
         }
         outbox.publish(CHANGED, new OrderChanged(order.getCode(), next));
     }

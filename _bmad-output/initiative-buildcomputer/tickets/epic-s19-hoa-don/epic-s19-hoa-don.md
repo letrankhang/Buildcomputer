@@ -31,6 +31,22 @@ Khách nhận hóa đơn điện tử, còn nhân viên thấy và gửi lại �
 - **INV-8 — Mẫu lỗi:** API phải trả mọi lỗi theo mẫu ProblemDetail, kèm `code` và câu tiếng Việt.
 - **INV-10 — Thiết bị và bàn phím:** Giao diện phải dùng được từ bề ngang 360px và chỉ bằng bàn phím.
 
+## Requirements
+
+- **E19-REQ-01 — Lập khi hoàn thành:** WHEN đơn hoàn thành, hệ thống phải ghi nhận một hóa đơn và gửi dữ liệu sang nhà cung cấp.
+- **E19-REQ-02 — Không trùng:** Gửi lại sau khi mất kết nối không được sinh hai hóa đơn: hệ thống phải hỏi nhà cung cấp theo mã yêu cầu trước khi lập.
+- **E19-REQ-03 — Thử lại:** IF gửi lỗi, THEN hệ thống phải tự thử lại, ghi lý do và cho nhân viên thấy trong màn quản trị.
+- **E19-REQ-04 — Khách nhận hóa đơn:** WHEN hóa đơn đã lập, hệ thống phải lưu số hóa đơn, gửi email và cho khách tải trong trang đơn hàng.
+- **E19-REQ-05 — Điều chỉnh:** WHEN khoản hoàn tiền của đơn đã hoàn thành được duyệt, hệ thống phải lập đúng một hóa đơn điều chỉnh giảm.
+- **E19-REQ-06 — Gửi lại:** Nhân viên có quyền `invoice:retry` phải gửi lại được hóa đơn chưa lập.
+- **E19-REQ-07 — Chưa có nhà cung cấp:** WHILE chưa kết nối nhà cung cấp, hệ thống phải giữ hóa đơn ở trạng thái chờ lập và nói rõ điều đó.
+
+## Story Coverage Matrix
+
+| Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
+| --- | --- | --- | --- | --- |
+| **S1** | Hóa đơn tự lập và nhân viên xử lý hóa đơn lỗi | E19-REQ-01, E19-REQ-02, E19-REQ-03, E19-REQ-04, E19-REQ-05, E19-REQ-06, E19-REQ-07 | INV-1, INV-2, INV-3, INV-6, INV-8, INV-10 | - |
+
 ## Done when
 
 - Gọi lại sau khi mất kết nối không sinh hai hóa đơn.
@@ -49,3 +65,8 @@ Khách nhận hóa đơn điện tử, còn nhân viên thấy và gửi lại �
 ## Notes
 
 - Open question: Dùng nhà cung cấp nào và lập hóa đơn vào lúc nào? Cần kế toán xác nhận. Phương án tạm: lập khi đơn hoàn thành.
+- Assumption: Chưa chọn nhà cung cấp, nên chỉ có nhà cung cấp thử nghiệm. API không khởi động nếu bật nó ngoài localhost.
+- Assumption: Hóa đơn được lập khi đơn hoàn thành. Thời điểm này cần kế toán xác nhận.
+- Assumption: Thông tin người mua sai thì phải sửa ở nhà cung cấp; màn quản trị chưa sửa được thông tin hóa đơn của đơn.
+- Assumption: Số tiền gửi đi là giá đã gồm thuế. Thuế suất từng mặt hàng chưa có trong dữ liệu sản phẩm, cần bổ sung khi chọn nhà cung cấp.
+- Assumption: Đơn hoàn thành trước khi có tính năng này không có hóa đơn trong hệ thống.

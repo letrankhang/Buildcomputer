@@ -1,11 +1,9 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
+import { DownloadButton } from "@/components/download-button";
 import { ConfirmAction } from "@/components/ui/confirm-action";
-import { FormAlert } from "@/components/ui/form-alert";
 import { ReasonAction } from "@/components/ui/reason-action";
-import { errorMessage } from "@/lib/form-error";
 import { formatMoney } from "@/lib/format";
 import { usePermissions } from "@/lib/session";
 import { type AdminOrder, adminOrderKey, changeOrder, getReceipt, ordersKey } from "./api";
@@ -140,29 +138,12 @@ export function OrderActions({ data }: { data: AdminOrder }) {
                 onConfirm={() => change(`refunds/${id}/approve`)}
               />
             ))}
-        <Receipt code={code} />
+        <DownloadButton
+          label="Tải phiếu bán hàng"
+          fileName={`phieu-ban-hang-${code}.pdf`}
+          getFile={() => getReceipt(code)}
+        />
       </div>
-    </>
-  );
-}
-
-function Receipt({ code }: { code: string }) {
-  const download = useMutation({
-    mutationFn: () => getReceipt(code),
-    onSuccess: (file) => {
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(file);
-      link.download = `phieu-ban-hang-${code}.pdf`;
-      link.click();
-      URL.revokeObjectURL(link.href);
-    },
-  });
-  return (
-    <>
-      <Button variant="secondary" loading={download.isPending} onClick={() => download.mutate()}>
-        Tải phiếu bán hàng
-      </Button>
-      <FormAlert message={download.error ? errorMessage(download.error) : undefined} />
     </>
   );
 }

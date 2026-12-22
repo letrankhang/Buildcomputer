@@ -18,6 +18,7 @@ export const ACTIONS: Record<string, string> = {
   REFUND_APPROVED: "Duyệt hoàn tiền",
   ASSEMBLY_CHANGED: "Cập nhật phiếu lắp ráp",
   PART_REPLACED: "Thay linh kiện lỗi",
+  INVOICE_RETRIED: "Gửi lại hóa đơn điện tử",
   WARRANTY_CHANGED: "Cập nhật phiếu bảo hành, đổi trả",
   REVIEW_MODERATED: "Duyệt, ẩn đánh giá",
   REVIEW_REPLIED: "Trả lời đánh giá",

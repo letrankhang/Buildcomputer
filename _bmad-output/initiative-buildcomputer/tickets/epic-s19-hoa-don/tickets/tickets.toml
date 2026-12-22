@@ -1,0 +1,16 @@
+# Story của epic-s19-hoa-don. Thứ tự bảng là thứ tự làm.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Hóa đơn tự lập và nhân viên xử lý hóa đơn lỗi"
+description = "Bảng e_invoice, giao diện InvoiceProvider, nhà cung cấp thử nghiệm, màn quản trị, tải hóa đơn, hóa đơn điều chỉnh."
+verify = "EInvoiceTest qua; infra/verify-feature.sh hoa-don qua."
+covers = ["E19-REQ-01", "E19-REQ-02", "E19-REQ-03", "E19-REQ-04", "E19-REQ-05", "E19-REQ-06", "E19-REQ-07"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-6", "INV-8", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S19, pattern", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã BS-05"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
