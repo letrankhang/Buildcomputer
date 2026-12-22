@@ -1,0 +1,21 @@
+export const ACTIONS: Record<string, string> = {
+  STAFF_LOGIN: "Nhân viên đăng nhập",
+  ACCOUNT_CREATED: "Tạo tài khoản",
+  ACCOUNT_UPDATED: "Sửa tài khoản",
+  ACCOUNT_LOCKED: "Khóa tài khoản",
+  ACCOUNT_UNLOCKED: "Mở khóa tài khoản",
+  PERMISSIONS_CHANGED: "Đổi quyền cấp thêm",
+};
+
+export const FIELDS: Record<string, string> = {
+  fullName: "Họ tên",
+  phone: "Số điện thoại",
+  role: "Vai trò",
+  extraPermissions: "Quyền cấp thêm",
+  locked: "Bị khóa",
+};
+
+const VALUES: Record<string, string> = { true: "có", false: "không" };
+
+export const showValue = (value: string | undefined | null) =>
+  value ? (VALUES[value] ?? value) : "trống";
