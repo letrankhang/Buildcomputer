@@ -66,3 +66,17 @@ export async function updateVariant(id: number, body: VariantRequest): Promise<v
 export async function deleteVariant(id: number): Promise<void> {
   await http.delete(`/admin/variants/${id}`);
 }
+
+export async function addImage(productId: number, file: File): Promise<void> {
+  const body = new FormData();
+  body.set("file", file);
+  await http.post(`/admin/products/${productId}/images`, body, { timeout: 60_000 });
+}
+
+export async function orderImages(productId: number, ids: number[]): Promise<void> {
+  await http.put(`/admin/products/${productId}/images/order`, { ids });
+}
+
+export async function deleteImage(id: number): Promise<void> {
+  await http.delete(`/admin/images/${id}`);
+}

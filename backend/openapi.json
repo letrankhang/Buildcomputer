@@ -419,6 +419,37 @@
         "required" : [ "email" ],
         "type" : "object"
       },
+      "ImageOrderRequest" : {
+        "properties" : {
+          "ids" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "ids" ],
+        "type" : "object"
+      },
+      "ImageResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "smallUrl" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "smallUrl", "url" ],
+        "type" : "object"
+      },
       "LockRequest" : {
         "properties" : {
           "locked" : {
@@ -626,6 +657,12 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "images" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ImageResponse"
+            },
+            "type" : "array"
+          },
           "name" : {
             "type" : "string"
           },
@@ -650,7 +687,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "active", "brandId", "categoryId", "description", "id", "name", "slug", "variants", "version", "warrantyMonths", "warrantyPolicy" ],
+        "required" : [ "active", "brandId", "categoryId", "description", "id", "images", "name", "slug", "variants", "version", "warrantyMonths", "warrantyPolicy" ],
         "type" : "object"
       },
       "ProductSummary" : {
@@ -1424,6 +1461,36 @@
         "tags" : [ "catalog-admin-controller" ]
       }
     },
+    "/api/v1/admin/images/{id}" : {
+      "delete" : {
+        "operationId" : "deleteImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "product-admin-controller" ]
+      }
+    },
     "/api/v1/admin/products" : {
       "get" : {
         "operationId" : "search_1",
@@ -1628,6 +1695,109 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ProductResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "product-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/products/{id}/images" : {
+      "post" : {
+        "operationId" : "addImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImageResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "product-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/products/{id}/images/order" : {
+      "put" : {
+        "operationId" : "reorderImages",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ImageOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ImageResponse"
+                  },
+                  "type" : "array"
                 }
               }
             },
@@ -2491,6 +2661,44 @@
           }
         },
         "tags" : [ "catalog-controller" ]
+      }
+    },
+    "/api/v1/images/{name}" : {
+      "get" : {
+        "operationId" : "read",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "name",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[0-9a-f-]{36}-[ls]\\.jpg",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "image-controller" ]
       }
     },
     "/api/v1/me" : {

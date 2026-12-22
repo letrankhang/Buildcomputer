@@ -23,6 +23,7 @@ import {
   type Variant,
 } from "./api";
 import { ProductForm } from "./product-form";
+import { ProductImages } from "./product-images";
 import { VariantForm } from "./variant-form";
 
 export function ProductDetail({ id }: { id: number }) {
@@ -55,6 +56,7 @@ export function ProductDetail({ id }: { id: number }) {
         />
       </div>
       <VariantSection product={product.data} />
+      <ProductImages product={product.data} />
       <section aria-labelledby="info" className="mt-10">
         <h2 id="info" className="text-xl font-semibold">
           Thông tin chung

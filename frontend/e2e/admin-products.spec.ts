@@ -49,6 +49,29 @@ test(
     await expect(dialog).toBeHidden();
     await expect(page.getByText(`RAM-${mark}-32`)).toBeVisible();
 
+    const upload = page.getByLabel("Tải ảnh lên");
+    await upload.setInputFiles({
+      name: "fake.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from("not an image"),
+    });
+    await expect(page.getByText("fake.jpg: Tệp này không phải ảnh JPEG hoặc PNG")).toBeVisible();
+    const photo = { mimeType: "image/png", buffer: await page.screenshot() };
+    await upload.setInputFiles([
+      { name: "a.png", ...photo },
+      { name: "b.png", ...photo },
+    ]);
+    const second = page.getByRole("img", { name: `Ảnh 2 của RAM thử ${mark}` });
+    await expect(second).toBeVisible();
+    await expect(second).toHaveJSProperty("naturalHeight", 400);
+    const source = await second.getAttribute("src");
+    await page.getByRole("button", { name: "Đưa ảnh 2 lên trước" }).click();
+    const first = page.getByRole("img", { name: `Ảnh 1 của RAM thử ${mark}` });
+    await expect(first).toHaveAttribute("src", source!);
+    await page.getByRole("button", { name: "Xóa ảnh 2" }).click();
+    await dialog.getByRole("button", { name: "Đồng ý xóa" }).click();
+    await expect(second).toHaveCount(0);
+
     await page.getByLabel("Hiện trên website").check();
     const published = page.waitForResponse((response) => response.request().method() === "PUT");
     await page.getByRole("button", { name: "Lưu sản phẩm" }).click();
