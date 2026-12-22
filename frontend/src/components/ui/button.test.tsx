@@ -18,10 +18,12 @@ it("does not submit a form by default", () => {
 it("renders the child element with asChild", () => {
   render(
     <Button asChild>
-      <a href="/lien-he">Liên hệ</a>
+      <a href="https://example.com">Liên hệ</a>
     </Button>,
   );
-  expect(screen.getByRole("link", { name: "Liên hệ" }).getAttribute("href")).toBe("/lien-he");
+  expect(screen.getByRole("link", { name: "Liên hệ" }).getAttribute("href")).toBe(
+    "https://example.com",
+  );
   expect(screen.queryByRole("button")).toBeNull();
 });
 

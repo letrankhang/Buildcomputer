@@ -10,6 +10,7 @@ import com.buildpc.catalog.dto.CategoryResponse;
 import com.buildpc.catalog.entity.Category;
 import com.buildpc.catalog.repository.CategoryRepository;
 import com.buildpc.catalog.repository.SpecDefinitionRepository;
+import com.buildpc.common.pages.PageRefresh;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -24,6 +25,7 @@ public class CategoryService {
 
     private final CategoryRepository categories;
     private final SpecDefinitionRepository specs;
+    private final PageRefresh pages;
 
     @Transactional(readOnly = true)
     public List<CategoryNode> tree() {
@@ -66,6 +68,7 @@ public class CategoryService {
         categories.delete(category);
         try {
             categories.flush();
+            pages.afterCommit();
         } catch (DataIntegrityViolationException e) {
             throw inUse();
         }
@@ -96,6 +99,7 @@ public class CategoryService {
         category.setSlug(slug);
         category.setPosition(request.position());
         category.setActive(request.active());
+        pages.afterCommit();
         return toResponse(categories.save(category));
     }
 

@@ -1,0 +1,67 @@
+import { type APIRequestContext, expect } from "@playwright/test";
+
+type Item = { id: number; slug: string; version: number };
+type NewProduct = {
+  sku: string;
+  name: string;
+  brand: string;
+  category: string;
+  specs?: object;
+  listPrice?: number;
+  description?: string;
+  active?: boolean;
+  picture?: Buffer;
+};
+
+export async function adminApi(request: APIRequestContext, baseURL = "") {
+  const origin = { Origin: baseURL };
+  const login = await request.post("/api/v1/auth/login", {
+    data: { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD },
+    headers: origin,
+  });
+  expect(login.ok()).toBe(true);
+  const headers = { ...origin, Authorization: `Bearer ${(await login.json()).accessToken}` };
+
+  async function send(method: string, path: string, options: object = {}): Promise<Item> {
+    const response = await request.fetch(`/api/v1/admin/${path}`, { method, headers, ...options });
+    expect(response.ok(), await response.text()).toBe(true);
+    return response.json();
+  }
+
+  async function createProduct(product: NewProduct) {
+    const list = await request.get("/api/v1/admin/categories", { headers });
+    const category = (await list.json()).find(({ slug }: Item) => slug === product.category);
+    const brand = await send("POST", "brands", { data: { name: product.brand, active: true } });
+    const form = {
+      categoryId: category.id,
+      brandId: brand.id,
+      name: product.name,
+      description: product.description ?? "",
+      warrantyMonths: 24,
+      warrantyPolicy: "",
+      active: false,
+    };
+    const { id } = await send("POST", "products", { data: form });
+    await send("POST", `products/${id}/variants`, {
+      data: {
+        sku: product.sku,
+        name: "",
+        specs: product.specs ?? {},
+        listPrice: product.listPrice ?? 1_000_000,
+        position: 1,
+        active: true,
+      },
+    });
+    if (product.picture) {
+      const file = { name: "anh.png", mimeType: "image/png", buffer: product.picture };
+      await send("POST", `products/${id}/images`, { multipart: { file } });
+    }
+    async function change(values: object): Promise<Item> {
+      const { version } = await send("GET", `products/${id}`);
+      return send("PUT", `products/${id}`, { data: { ...form, ...values, version } });
+    }
+    return { change, saved: product.active ? await change({ active: true }) : undefined };
+  }
+
+  return { createProduct };
+}

@@ -18,6 +18,7 @@ import com.buildpc.catalog.entity.SpecDefinition;
 import com.buildpc.catalog.repository.CategoryRepository;
 import com.buildpc.catalog.repository.SpecDefinitionRepository;
 import com.buildpc.common.exception.FieldErrorItem;
+import com.buildpc.common.pages.PageRefresh;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ public class SpecService {
 
     private final SpecDefinitionRepository specs;
     private final CategoryRepository categories;
+    private final PageRefresh pages;
 
     @Transactional(readOnly = true)
     public List<SpecResponse> ofCategory(long categoryId) {
@@ -49,6 +51,7 @@ public class SpecService {
         spec.setCode(request.code());
         spec.setType(request.type());
         apply(request.details(), spec);
+        pages.afterCommit();
         return toResponse(specs.save(spec));
     }
 
@@ -66,6 +69,7 @@ public class SpecService {
         if (spec.getOptionGroup() != null) {
             specs.findByOptionGroup(spec.getOptionGroup()).forEach(other -> other.setOptions(spec.getOptions()));
         }
+        pages.afterCommit();
         return toResponse(spec);
     }
 
@@ -76,6 +80,7 @@ public class SpecService {
             throw builtIn();
         }
         specs.delete(spec);
+        pages.afterCommit();
     }
 
     @Transactional(readOnly = true)

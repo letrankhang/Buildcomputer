@@ -222,6 +222,24 @@
         "required" : [ "active", "id", "name", "slug" ],
         "type" : "object"
       },
+      "CategoryFilters" : {
+        "properties" : {
+          "brands" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Option"
+            },
+            "type" : "array"
+          },
+          "specs" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SpecFilter"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "brands", "specs" ],
+        "type" : "object"
+      },
       "CategoryNode" : {
         "properties" : {
           "children" : {
@@ -379,6 +397,18 @@
           }
         },
         "required" : [ "email", "fullName", "role" ],
+        "type" : "object"
+      },
+      "Crumb" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "slug" ],
         "type" : "object"
       },
       "DocumentLineRequest" : {
@@ -712,6 +742,22 @@
         "required" : [ "after", "before", "createdAt", "createdBy", "documentCode", "documentId", "id", "quantity", "sku" ],
         "type" : "object"
       },
+      "Option" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "count", "text", "value" ],
+        "type" : "object"
+      },
       "PageResponseAccountSummary" : {
         "properties" : {
           "items" : {
@@ -789,6 +835,30 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/MovementResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "PageResponseProductCard" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProductCard"
             },
             "type" : "array"
           },
@@ -894,6 +964,40 @@
           }
         },
         "required" : [ "code", "detail", "errors", "status", "title" ],
+        "type" : "object"
+      },
+      "ProductCard" : {
+        "properties" : {
+          "availability" : {
+            "enum" : [ "IN_STOCK", "OUT_OF_STOCK", "COMING_SOON" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "imageUrl" : {
+            "type" : "string"
+          },
+          "listPrice" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "severalVariants" : {
+            "type" : "boolean"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "availability", "id", "listPrice", "name", "price", "severalVariants", "slug" ],
         "type" : "object"
       },
       "ProductRequest" : {
@@ -1118,6 +1222,109 @@
         "required" : [ "accessToken" ],
         "type" : "object"
       },
+      "ShopProduct" : {
+        "properties" : {
+          "brandName" : {
+            "type" : "string"
+          },
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Crumb"
+            },
+            "type" : "array"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "imageUrls" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "variants" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ShopVariant"
+            },
+            "type" : "array"
+          },
+          "warrantyMonths" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "warrantyPolicy" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "brandName", "categories", "description", "id", "imageUrls", "name", "slug", "variants", "warrantyMonths", "warrantyPolicy" ],
+        "type" : "object"
+      },
+      "ShopVariant" : {
+        "properties" : {
+          "availability" : {
+            "enum" : [ "IN_STOCK", "OUT_OF_STOCK", "COMING_SOON" ],
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "listPrice" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "saleUntil" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "sku" : {
+            "type" : "string"
+          },
+          "specs" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SpecValue"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "availability", "id", "listPrice", "name", "price", "sku", "specs" ],
+        "type" : "object"
+      },
+      "SpecFilter" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "options" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Option"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "code", "label", "options" ],
+        "type" : "object"
+      },
       "SpecRequest" : {
         "properties" : {
           "filterable" : {
@@ -1212,6 +1419,18 @@
           }
         },
         "required" : [ "builder", "categoryId", "code", "filterable", "id", "label", "options", "position", "required", "sharedOptions", "type" ],
+        "type" : "object"
+      },
+      "SpecValue" : {
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "label", "value" ],
         "type" : "object"
       },
       "StatusResponse" : {
@@ -1375,9 +1594,26 @@
         "required" : [ "fullName" ],
         "type" : "object"
       },
+      "VariantAvailability" : {
+        "properties" : {
+          "availability" : {
+            "enum" : [ "IN_STOCK", "OUT_OF_STOCK", "COMING_SOON" ],
+            "type" : "string"
+          },
+          "variantId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "availability", "variantId" ],
+        "type" : "object"
+      },
       "VariantRequest" : {
         "properties" : {
           "active" : {
+            "type" : "boolean"
+          },
+          "comingSoon" : {
             "type" : "boolean"
           },
           "listPrice" : {
@@ -1432,6 +1668,9 @@
           "active" : {
             "type" : "boolean"
           },
+          "comingSoon" : {
+            "type" : "boolean"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -1475,7 +1714,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "active", "id", "listPrice", "name", "position", "price", "sku", "specs", "version" ],
+        "required" : [ "active", "comingSoon", "id", "listPrice", "name", "position", "price", "sku", "specs", "version" ],
         "type" : "object"
       }
     }
@@ -3677,6 +3916,42 @@
         "tags" : [ "catalog-controller" ]
       }
     },
+    "/api/v1/categories/{slug}/filters" : {
+      "get" : {
+        "operationId" : "filters",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CategoryFilters"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "shop-controller" ]
+      }
+    },
     "/api/v1/images/{name}" : {
       "get" : {
         "operationId" : "read",
@@ -3685,7 +3960,7 @@
           "name" : "name",
           "required" : true,
           "schema" : {
-            "pattern" : "[0-9a-f-]{36}-[ls]\\.jpg",
+            "pattern" : "[0-9a-f-]{36}-[lms]\\.jpg",
             "type" : "string"
           }
         } ],
@@ -3919,6 +4194,256 @@
           }
         },
         "tags" : [ "me-controller" ]
+      }
+    },
+    "/api/v1/products" : {
+      "get" : {
+        "operationId" : "products",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "category",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "brand",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "maxLength" : 120,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minPrice",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "maxPrice",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "spec",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "maxLength" : 120,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "default" : "NEWEST",
+            "enum" : [ "NEWEST", "CHEAPEST", "DEAREST" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 24,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseProductCard"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "shop-controller" ]
+      }
+    },
+    "/api/v1/products/availability" : {
+      "get" : {
+        "operationId" : "availability",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "ids",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VariantAvailability"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "shop-controller" ]
+      }
+    },
+    "/api/v1/products/{slug}" : {
+      "get" : {
+        "operationId" : "product",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShopProduct"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "shop-controller" ]
+      }
+    },
+    "/api/v1/search/suggestions" : {
+      "get" : {
+        "operationId" : "suggestions",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProductCard"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "shop-controller" ]
       }
     },
     "/api/v1/status" : {

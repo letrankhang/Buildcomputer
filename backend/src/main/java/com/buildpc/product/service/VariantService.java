@@ -20,6 +20,7 @@ import com.buildpc.product.dto.VariantResponse;
 import com.buildpc.product.entity.ProductVariant;
 import com.buildpc.product.repository.ProductRepository;
 import com.buildpc.product.repository.ProductVariantRepository;
+import com.buildpc.common.pages.PageRefresh;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -41,6 +42,8 @@ public class VariantService {
     private final ProductRepository products;
     private final ProductVariantRepository variants;
     private final SpecService specs;
+    private final SearchTexts searchTexts;
+    private final PageRefresh pages;
     private final AuditService audit;
     private final Clock clock;
 
@@ -67,6 +70,7 @@ public class VariantService {
         variants.delete(variant);
         try {
             variants.flush();
+            pages.afterCommit();
         } catch (DataIntegrityViolationException e) {
             throw ProductException.conflict("VARIANT_IN_USE", "Biến thể đã phát sinh giao dịch. Hãy ẩn thay vì xóa");
         }
@@ -75,7 +79,8 @@ public class VariantService {
     static VariantResponse toResponse(ProductVariant variant, Instant now) {
         return new VariantResponse(variant.getId(), variant.getSku(), variant.getName(), variant.getSpecs(),
                 variant.priceAt(now), variant.getListPrice(), variant.getSalePrice(), variant.getSaleFrom(),
-                variant.getSaleUntil(), variant.getPosition(), variant.isActive(), variant.getVersion());
+                variant.getSaleUntil(), variant.getPosition(), variant.isActive(),
+                variant.isComingSoon(), variant.getVersion());
     }
 
     private VariantResponse save(Actor actor, ProductVariant variant, VariantRequest request) {
@@ -101,6 +106,9 @@ public class VariantService {
         variant.changePrice(request.listPrice(), request.salePrice(), request.saleFrom(), request.saleUntil());
         variant.setPosition(request.position());
         variant.setActive(request.active());
+        variant.setComingSoon(Boolean.TRUE.equals(request.comingSoon()));
+        searchTexts.write(variant);
+        pages.afterCommit();
         try {
             variants.saveAndFlush(variant);
         } catch (DataIntegrityViolationException e) {

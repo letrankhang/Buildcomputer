@@ -8,6 +8,7 @@ import com.buildpc.product.dto.ImageResponse;
 import com.buildpc.product.entity.ProductImage;
 import com.buildpc.product.repository.ProductImageRepository;
 import com.buildpc.product.repository.ProductRepository;
+import com.buildpc.common.pages.PageRefresh;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ public class ProductImageService {
     private final ProductRepository products;
     private final ProductImageRepository productImages;
     private final ImageService images;
+    private final PageRefresh pages;
     private final TransactionOperations transactions;
 
     public ImageResponse add(long productId, byte[] file) {
@@ -47,6 +49,7 @@ public class ProductImageService {
         }
         current.forEach(image -> image.setPosition(ids.indexOf(image.getId())));
         productImages.flush();
+        pages.afterCommit();
         return of(productId);
     }
 
@@ -55,6 +58,7 @@ public class ProductImageService {
         var image = productImages.findById(id).orElseThrow(() -> ProductException.notFound("ảnh này"));
         productImages.delete(image);
         images.delete(List.of(image.getFileKey()));
+        pages.afterCommit();
     }
 
     void deleteAll(long productId) {
@@ -75,6 +79,7 @@ public class ProductImageService {
         if (current.size() >= MAX_IMAGES) {
             throw ProductException.conflict("TOO_MANY_IMAGES", "Mỗi sản phẩm có tối đa " + MAX_IMAGES + " ảnh");
         }
+        pages.afterCommit();
         var position = current.isEmpty() ? 0 : current.getLast().getPosition() + 1;
         return toResponse(productImages.save(new ProductImage(productId, key, position)));
     }

@@ -20,6 +20,21 @@
   --radius-panel: 0.75rem;
 }
 
+/* The filters are always open next to the products; small screens fold them. */
+@layer components {
+  @media (width >= 64rem) {
+    @supports selector(::details-content) {
+      .shop-filters > summary {
+        display: none;
+      }
+
+      .shop-filters::details-content {
+        content-visibility: visible;
+      }
+    }
+  }
+}
+
 @layer base {
   body {
     @apply bg-surface font-sans text-ink antialiased;

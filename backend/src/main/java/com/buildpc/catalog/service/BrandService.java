@@ -6,7 +6,9 @@ import com.buildpc.catalog.dto.BrandRequest;
 import com.buildpc.catalog.dto.BrandResponse;
 import com.buildpc.catalog.entity.Brand;
 import com.buildpc.catalog.repository.BrandRepository;
+import com.buildpc.common.pages.PageRefresh;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class BrandService {
 
     private final BrandRepository brands;
+    private final PageRefresh pages;
+    private final ApplicationEventPublisher events;
 
     @Transactional(readOnly = true)
     public List<BrandResponse> visible() {
@@ -43,6 +47,7 @@ public class BrandService {
         brands.delete(find(id));
         try {
             brands.flush();
+            pages.afterCommit();
         } catch (DataIntegrityViolationException e) {
             throw CatalogException.conflict("BRAND_IN_USE", "Thương hiệu còn sản phẩm. Hãy ẩn thay vì xóa");
         }
@@ -53,14 +58,20 @@ public class BrandService {
         if (brands.existsBySlugAndIdNot(slug, brand.getId() == null ? 0 : brand.getId())) {
             throw CatalogException.slugTaken();
         }
+        var renamed = brand.getId() != null && !request.name().strip().equals(brand.getName());
         brand.setName(request.name().strip());
         brand.setSlug(slug);
         brand.setActive(request.active());
         try {
-            return toResponse(brands.saveAndFlush(brand));
+            brands.saveAndFlush(brand);
         } catch (DataIntegrityViolationException e) {
             throw CatalogException.slugTaken();
         }
+        if (renamed) {
+            events.publishEvent(new BrandRenamed(brand.getId()));
+        }
+        pages.afterCommit();
+        return toResponse(brand);
     }
 
     private Brand find(long id) {

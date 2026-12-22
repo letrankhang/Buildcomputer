@@ -1,8 +1,14 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { AccountMenu } from "@/features/auth/account-menu";
+import { getCategories } from "@/features/shop/catalog";
+import { SearchBox } from "@/features/shop/search-box";
 
-export default function ShopLayout({ children }: { children: ReactNode }) {
+export default async function ShopLayout({ children }: { children: ReactNode }) {
+  await connection();
+  // Why: a customer can still log in and read a page while the API cannot list categories.
+  const categories = await getCategories().catch(() => []);
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -12,14 +18,30 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
         Đến nội dung chính
       </a>
       <header className="border-b border-line">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5">
           <Link href="/" className="text-lg font-semibold">
             Buildcomputer
           </Link>
-          <AccountMenu />
+          <div className="order-last w-full md:order-0 md:w-auto md:flex-1">
+            <SearchBox />
+          </div>
+          <div className="flex min-h-9 items-center">
+            <AccountMenu />
+          </div>
         </div>
+        <nav aria-label="Danh mục" className="mx-auto max-w-6xl px-4">
+          <ul className="flex flex-wrap gap-x-6">
+            {categories.map(({ id, name, slug }) => (
+              <li key={id}>
+                <Link href={`/${slug}`} className="inline-block py-2 hover:underline">
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
-      <main id="noi-dung" className="mx-auto w-full max-w-6xl flex-1 px-4 py-12">
+      <main id="noi-dung" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         {children}
       </main>
       <footer className="border-t border-line bg-surface-muted">
