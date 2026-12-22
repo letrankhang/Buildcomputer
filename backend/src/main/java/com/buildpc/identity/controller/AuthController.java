@@ -61,8 +61,8 @@ public class AuthController {
 
     @PostMapping("/register/confirm")
     public SessionResponse confirmRegistration(@Valid @RequestBody ConfirmRegistrationRequest body,
-            HttpServletResponse response) {
-        return start(registrationService.confirm(body.form(), body.code()), response);
+            HttpServletRequest request, HttpServletResponse response) {
+        return start(registrationService.confirm(body.form(), body.code(), request.getRemoteAddr()), response);
     }
 
     @PostMapping("/password/forgot")

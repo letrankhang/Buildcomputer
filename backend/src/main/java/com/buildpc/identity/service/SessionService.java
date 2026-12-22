@@ -6,6 +6,9 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.UUID;
 
+import com.buildpc.audit.service.AuditService;
+import com.buildpc.audit.service.AuditTarget;
+import com.buildpc.common.security.Actor;
 import com.buildpc.identity.entity.AppUser;
 import com.buildpc.identity.entity.RefreshToken;
 import com.buildpc.identity.repository.AppUserRepository;
@@ -28,15 +31,23 @@ public class SessionService {
     private final RefreshTokenRepository tokens;
     private final AccessTokenIssuer accessTokens;
     private final TokenVersionService tokenVersions;
+    private final AuditService audit;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     @Transactional
-    public IssuedSession open(AppUser verified) {
+    public IssuedSession open(AppUser verified, String ip) {
         var user = users.lockById(verified.getId()).orElseThrow(InvalidCredentialsException::new);
         if (!user.getPasswordHash().equals(verified.getPasswordHash())) {
             // Why: the password was reset in the meantime, so the old one must not open a session.
             throw new InvalidCredentialsException();
+        }
+        if (user.isLocked()) {
+            throw new AccountLockedException();
+        }
+        if (user.getRole().isStaff()) {
+            audit.record(new Actor(user.getId(), ip), "STAFF_LOGIN",
+                    new AuditTarget("ACCOUNT", user.getId(), user.getEmail()), null, null);
         }
         tokens.deleteExpired(user.getId(), clock.instant());
         return issue(user, UUID.randomUUID());
@@ -72,6 +83,12 @@ public class SessionService {
     public void changePassword(long userId, String passwordHash) {
         users.lockById(userId);
         users.changePassword(userId, passwordHash);
+        endAll(userId);
+    }
+
+    @Transactional
+    public void endAll(long userId) {
+        users.lockById(userId);
         tokens.revokeAll(userId, clock.instant());
         tokenVersions.revokeAccessTokens(userId);
     }

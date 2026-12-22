@@ -5,7 +5,6 @@ import java.time.Duration;
 
 import com.buildpc.common.security.AccessTokenClaims;
 import com.buildpc.identity.entity.AppUser;
-import com.buildpc.identity.entity.Permission;
 import com.nimbusds.jose.jwk.RSAKey;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
@@ -27,14 +26,12 @@ class AccessTokenIssuer {
 
     String issue(AppUser user) {
         var now = clock.instant();
-        var role = user.getRole();
         var claims = JwtClaimsSet.builder()
                 .subject(user.getId().toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(LIFETIME))
-                .claim(AccessTokenClaims.ROLE, role.getCode())
-                .claim(AccessTokenClaims.PERMISSIONS,
-                        role.getPermissions().stream().map(Permission::getCode).sorted().toList())
+                .claim(AccessTokenClaims.ROLE, user.getRole().getCode())
+                .claim(AccessTokenClaims.PERMISSIONS, user.permissionCodes())
                 .claim(AccessTokenClaims.VERSION, user.getTokenVersion())
                 .build();
         var header = JwsHeader.with(SignatureAlgorithm.RS256).keyId(key.getKeyID()).build();

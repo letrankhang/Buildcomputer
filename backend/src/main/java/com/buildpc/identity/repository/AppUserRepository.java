@@ -4,6 +4,9 @@ import java.util.Optional;
 
 import com.buildpc.identity.entity.AppUser;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -16,6 +19,16 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
     boolean existsByEmail(String email);
 
     boolean existsByRoleCode(String roleCode);
+
+    @EntityGraph(attributePaths = "role")
+    @Query("""
+            select u from AppUser u
+             where (u.email like :pattern escape '\\' or lower(u.fullName) like :pattern escape '\\')
+               and (:role = '' or u.role.code = :role)
+               and (:locked is null or :locked = true and u.lockedAt is not null
+                    or :locked = false and u.lockedAt is null)
+            """)
+    Page<AppUser> search(String pattern, String role, Boolean locked, Pageable page);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from AppUser u where u.id = :id")

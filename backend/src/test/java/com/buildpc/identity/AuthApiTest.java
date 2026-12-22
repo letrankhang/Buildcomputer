@@ -308,14 +308,15 @@ class AuthApiTest {
         var admin = session(login(newUser("ADMIN"), PASSWORD));
         assertError(probe("/secret", admin), 403, "FORBIDDEN");
 
-        jdbc.update("insert into permission (code) values ('probe:read')");
+        jdbc.update("insert into permission (code, name) values ('probe:read', 'Probe')");
         jdbc.update("insert into role_permission select r.id, p.id from role r, permission p "
                 + "where r.code = 'CONTENT' and p.code = 'probe:read'");
         try {
             var writer = session(login(newUser("CONTENT"), PASSWORD));
             assertThat(probe("/secret", writer).getStatus()).isEqualTo(200);
         } finally {
-            jdbc.update("delete from role_permission");
+            jdbc.update("delete from role_permission where permission_id = "
+                    + "(select id from permission where code = 'probe:read')");
             jdbc.update("delete from permission where code = 'probe:read'");
         }
     }

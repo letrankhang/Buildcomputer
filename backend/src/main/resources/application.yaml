@@ -72,10 +72,12 @@ identity:
     hmac-secret: ${OTP_HMAC_SECRET:}
     per-recipient-per-hour: ${OTP_PER_RECIPIENT_PER_HOUR:5}
     per-ip-per-hour: ${OTP_PER_IP_PER_HOUR:20}
-  # Used in the prod profile. Elsewhere codes go to the log.
+  # Without a server, mails go to the log.
   mail:
     host: ${MAIL_HOST:}
     from: ${MAIL_FROM:}
+    # Links in mails start with this address.
+    site-url: ${SITE_URL:http://localhost}
   login-failures-per-ip: ${LOGIN_FAILURES_PER_IP:30}
   # The first Admin, created only when there is none.
   admin:

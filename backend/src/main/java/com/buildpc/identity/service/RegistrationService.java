@@ -25,7 +25,7 @@ public class RegistrationService {
     private final PasswordEncoder passwords;
     private final SessionService sessions;
     private final OtpService otp;
-    private final OtpSender sender;
+    private final AccountMailer sender;
     private final Clock clock;
 
     public void start(RegisterRequest form, String ip) {
@@ -42,7 +42,7 @@ public class RegistrationService {
         }
     }
 
-    public IssuedSession confirm(RegisterRequest form, String code) {
+    public IssuedSession confirm(RegisterRequest form, String code, String ip) {
         var email = AppUser.normalizeEmail(form.email());
         // Why: checking the address before the code would let anyone test addresses without limit.
         otp.use(OtpPurpose.REGISTER, email, code);
@@ -50,7 +50,7 @@ public class RegistrationService {
         var user = AppUser.customer(email, passwords.encode(form.password()), form.fullName().strip(),
                 roles.findByCode(Role.CUSTOMER).orElseThrow(), clock.instant());
         try {
-            return sessions.open(users.saveAndFlush(user));
+            return sessions.open(users.saveAndFlush(user), ip);
         } catch (DataIntegrityViolationException e) {
             // Why: someone may finish registering this address after the check.
             requireFree(email);

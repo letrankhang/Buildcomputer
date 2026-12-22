@@ -50,7 +50,7 @@ public class LoginService {
         }
         limiter.giveBack(ipKey, perIp);
         limiter.giveBack(accountKey, PER_ACCOUNT);
-        return sessions.open(user.get());
+        return sessions.open(user.get(), ip);
     }
 
     void forgetFailures(String email) {

@@ -59,7 +59,7 @@ class AccountByEmailTest {
     record Sent(OtpPurpose purpose, String recipient, String code, boolean inTransaction) {
     }
 
-    static class Mailbox implements OtpSender {
+    static class Mailbox implements AccountMailer {
         final BlockingQueue<Sent> messages = new LinkedBlockingQueue<>();
         volatile boolean broken;
 
@@ -70,6 +70,11 @@ class AccountByEmailTest {
             }
             messages.add(new Sent(purpose, recipient, code,
                     TransactionSynchronizationManager.isActualTransactionActive()));
+        }
+
+        @Override
+        public void sendInvitation(String recipient) {
+            throw new UnsupportedOperationException();
         }
     }
 

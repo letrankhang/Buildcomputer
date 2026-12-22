@@ -64,7 +64,7 @@ class FirstAdminCreatorTest {
 
     private void start(String email, String password) {
         var properties = new IdentityProperties(30, new IdentityProperties.Admin(email, password),
-                new IdentityProperties.Otp("", 5, 20), new IdentityProperties.Mail("", ""));
+                new IdentityProperties.Otp("", 5, 20), new IdentityProperties.Mail("", "", ""));
         new FirstAdminCreator(users, roles, passwords, properties, Clock.systemUTC()).run(null);
     }
 }
