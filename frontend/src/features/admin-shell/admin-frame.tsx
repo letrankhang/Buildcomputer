@@ -8,6 +8,7 @@ import { usePermissions } from "@/lib/session";
 import { NoAccess } from "./no-access";
 
 const SECTIONS = [
+  { href: "/admin/bao-cao", label: "Báo cáo", permission: "report:view" },
   { href: "/admin/don-hang", label: "Đơn hàng", permission: "order:read" },
   { href: "/admin/lap-rap", label: "Lắp ráp", permission: "order:read" },
   { href: "/admin/hoa-don", label: "Hóa đơn", permission: "invoice:read" },
