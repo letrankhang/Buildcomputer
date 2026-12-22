@@ -36,6 +36,11 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
         </div>
         <nav aria-label="Danh mục" className="mx-auto max-w-6xl px-4">
           <ul className="flex flex-wrap gap-x-6">
+            <li>
+              <Link href="/build-pc" className="inline-block py-2 font-semibold hover:underline">
+                Build PC
+              </Link>
+            </li>
             {categories.map(({ id, name, slug }) => (
               <li key={id}>
                 <Link href={`/${slug}`} className="inline-block py-2 hover:underline">

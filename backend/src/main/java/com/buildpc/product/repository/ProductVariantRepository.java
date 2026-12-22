@@ -33,5 +33,9 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
     @EntityGraph(attributePaths = "product")
     List<ProductVariant> findByIdIn(Collection<Long> ids);
 
+    @EntityGraph(attributePaths = "product")
+    @Query("select v from ProductVariant v where v.active and v.product.active and v.product.categoryId = :category")
+    List<ProductVariant> findForSaleIn(long category);
+
     boolean existsBySkuAndIdNot(String sku, long id);
 }

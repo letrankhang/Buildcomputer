@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [categories, cards] = await Promise.all([getCategories(), allCards()]);
   const paths = [
     "/",
+    "/build-pc",
     ...categories.flatMap((root) => [root, ...root.children]).map(({ slug }) => `/${slug}`),
     ...cards.map(({ slug }) => `/san-pham/${slug}`),
   ];

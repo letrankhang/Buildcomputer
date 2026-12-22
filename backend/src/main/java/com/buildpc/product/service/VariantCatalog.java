@@ -9,6 +9,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.buildpc.product.dto.VariantPart;
+import com.buildpc.catalog.dto.CategoryResponse;
 import com.buildpc.catalog.dto.CategoryNode;
 import com.buildpc.catalog.service.CategoryService;
 import com.buildpc.common.web.PageResponse;
@@ -48,7 +50,30 @@ public class VariantCatalog {
 
     @Transactional(readOnly = true)
     public Map<Long, VariantOffer> offers(Collection<Long> ids) {
-        var found = variants.findByIdIn(ids);
+        return toOffers(variants.findByIdIn(ids));
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, VariantPart> parts(Collection<Long> ids) {
+        return toParts(variants.findByIdIn(ids)).stream()
+                .collect(Collectors.toMap(part -> part.offer().variantId(), Function.identity()));
+    }
+
+    @Transactional(readOnly = true)
+    public List<VariantPart> partsIn(String builderSlot) {
+        return categories.all().stream().filter(category -> builderSlot.equals(category.builderSlot())).findFirst()
+                .map(category -> toParts(variants.findForSaleIn(category.id()))).orElse(List.of());
+    }
+
+    private List<VariantPart> toParts(List<ProductVariant> found) {
+        var slots = categories.all().stream().filter(category -> category.builderSlot() != null)
+                .collect(Collectors.toMap(CategoryResponse::id, CategoryResponse::builderSlot));
+        var offers = toOffers(found);
+        return found.stream().map(variant -> new VariantPart(offers.get(variant.getId()),
+                slots.get(variant.getProduct().getCategoryId()), variant.getSpecs())).toList();
+    }
+
+    private Map<Long, VariantOffer> toOffers(List<ProductVariant> found) {
         var visible = categories.tree().stream()
                 .flatMap(root -> Stream.concat(Stream.of(root), root.children().stream())).map(CategoryNode::id)
                 .collect(Collectors.toSet());
