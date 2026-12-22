@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { textField } from "@/lib/fields";
+import { slugField, textField, wholeNumberField } from "@/lib/fields";
 import type { SpecType } from "./api";
 
 export const SPEC_TYPES: Record<SpecType, string> = {
@@ -12,19 +12,11 @@ export const SPEC_TYPES: Record<SpecType, string> = {
 
 export const hasOptions = (type: string) => type === "CHOICE" || type === "MULTI_CHOICE";
 
-const slug = z
-  .string()
-  .trim()
-  .max(120, "Tối đa 120 ký tự")
-  .regex(/^(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$/, "Chỉ gồm chữ thường không dấu, số và dấu gạch ngang");
-const position = z
-  .string()
-  .regex(/^\d{1,4}$/, "Nhập số từ 0 đến 9999")
-  .transform(Number);
+const position = wholeNumberField(0, 9999);
 
 export const categorySchema = z.object({
   name: textField("Nhập tên danh mục", 100),
-  slug,
+  slug: slugField(120),
   parentId: z.string().transform((id) => (id ? Number(id) : undefined)),
   position,
   active: z.boolean(),
@@ -32,7 +24,7 @@ export const categorySchema = z.object({
 
 export const brandSchema = z.object({
   name: textField("Nhập tên thương hiệu", 100),
-  slug,
+  slug: slugField(120),
   active: z.boolean(),
 });
 

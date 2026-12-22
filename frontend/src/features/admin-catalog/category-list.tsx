@@ -11,6 +11,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { LoadError } from "@/components/ui/load-error";
 import { Select } from "@/components/ui/select";
+import { inTreeOrder } from "@/lib/categories";
 import { showApiError } from "@/lib/form-error";
 import { cn } from "@/lib/utils";
 import { categoriesKey, type Category, getCategories, remove, saveCategory } from "./api";
@@ -28,7 +29,7 @@ export function CategoryList() {
   }
   const all = categories.data;
   const roots = all.filter(({ parentId }) => !parentId);
-  const ordered = roots.flatMap((root) => [root, ...all.filter((c) => c.parentId === root.id)]);
+  const ordered = inTreeOrder(all);
 
   return (
     <>

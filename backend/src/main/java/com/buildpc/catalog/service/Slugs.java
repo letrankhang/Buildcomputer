@@ -3,12 +3,12 @@ package com.buildpc.catalog.service;
 import java.text.Normalizer;
 import java.util.Locale;
 
-final class Slugs {
+public final class Slugs {
 
     private Slugs() {
     }
 
-    static String choose(String wanted, String name) {
+    public static String choose(String wanted, String name) {
         if (wanted != null && !wanted.isBlank()) {
             return wanted;
         }

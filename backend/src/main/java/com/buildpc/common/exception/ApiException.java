@@ -1,5 +1,7 @@
 package com.buildpc.common.exception;
 
+import java.util.List;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 
@@ -26,6 +28,10 @@ public abstract class ApiException extends RuntimeException {
 
     public String title() {
         return title;
+    }
+
+    public List<FieldErrorItem> errors() {
+        return List.of();
     }
 
     public HttpHeaders headers() {
