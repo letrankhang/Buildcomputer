@@ -5,12 +5,11 @@ import type { components } from "./api-types";
 import { throwApiError } from "./axios-error";
 
 type LoginRequest = components["schemas"]["LoginRequest"];
+type ConfirmRegistrationRequest = components["schemas"]["ConfirmRegistrationRequest"];
 type SessionResponse = components["schemas"]["SessionResponse"];
 
 type Session = {
-  /** "loading" until the first refresh tells whether this browser has a session. */
   status: "loading" | "anonymous" | "authenticated";
-  /** Kept in memory only: never write it to localStorage. */
   accessToken: string | null;
   userId: string | null;
 };
@@ -32,7 +31,7 @@ function end() {
   useSession.setState({ status: "anonymous", accessToken: null, userId: null });
 }
 
-/** The user id inside a JWT. Not a security check: the API verifies the signature. */
+// Why: this is no security check; the API verifies the signature.
 function subject(jwt: string): string {
   const [, payload = ""] = jwt.split(".");
   const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
@@ -41,7 +40,6 @@ function subject(jwt: string): string {
 
 let otherTabs: BroadcastChannel | null = null;
 
-/** Keeps this tab in step when the user logs in or out in another one. Returns how to stop. */
 export function followOtherTabs(): () => void {
   const channel = new BroadcastChannel("session");
   channel.onmessage = ({ data }: MessageEvent<"login" | "logout">) => {
@@ -58,18 +56,23 @@ export function followOtherTabs(): () => void {
   };
 }
 
-/**
- * Tabs share one refresh cookie, and the API ends a session whose token is used twice.
- * So only one tab at a time may touch the cookie.
- */
+// Why: tabs share one cookie, and the API ends a session whose token is used twice.
 async function oneTabAtATime<T>(action: () => Promise<T>): Promise<Awaited<T>> {
-  // Missing on plain HTTP addresses other than localhost.
+  // Why: locks are missing on plain HTTP addresses other than localhost.
   return navigator.locks ? await navigator.locks.request("session", action) : await action();
 }
 
 export function login(credentials: LoginRequest): Promise<void> {
+  return openSession("/login", credentials);
+}
+
+export function confirmRegistration(body: ConfirmRegistrationRequest): Promise<void> {
+  return openSession("/register/confirm", body);
+}
+
+function openSession(path: string, body: unknown): Promise<void> {
   return oneTabAtATime(async () => {
-    const { data } = await auth.post<SessionResponse>("/login", credentials);
+    const { data } = await auth.post<SessionResponse>(path, body);
     start(data.accessToken);
     otherTabs?.postMessage("login");
   });
@@ -85,7 +88,6 @@ export function logout(): Promise<void> {
 
 let refreshing: Promise<string | null> | null = null;
 
-/** Returns a new access token, or null when the user has to log in. Concurrent callers share one request. */
 export function refreshSession(): Promise<string | null> {
   refreshing ??= oneTabAtATime(requestNewToken).finally(() => {
     refreshing = null;
@@ -111,12 +113,11 @@ async function requestNewToken(): Promise<string | null> {
   }
 }
 
-/** Picks up the session this browser has, if any. */
 export async function restoreSession(): Promise<void> {
   try {
     await refreshSession();
   } catch {
-    // The API is unreachable. The cookie is still there, so a later request can restore the session.
+    // Why: the API is unreachable but the cookie remains, so a later request can restore the session.
     if (useSession.getState().status === "loading") {
       end();
     }

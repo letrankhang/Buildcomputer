@@ -42,7 +42,7 @@ test("unknown page shows Vietnamese 404", async ({ page }) => {
 for (const width of [360, 1280]) {
   test(`no horizontal scroll at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/", "/dang-nhap", "/admin"]) {
+    for (const path of ["/", "/dang-nhap", "/dang-ky", "/quen-mat-khau", "/admin"]) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

@@ -37,7 +37,6 @@ test("session survives reloads in two tabs and ends on logout", async ({ page, c
 
   await logoutButton(page).click();
   await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
-  // The other tab follows without a reload, in both directions.
   await expect(second.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
   await logIn(page);
   await expect(logoutButton(second)).toBeVisible();

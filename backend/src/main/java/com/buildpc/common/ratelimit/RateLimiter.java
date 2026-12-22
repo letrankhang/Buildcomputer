@@ -17,10 +17,12 @@ import io.lettuce.core.codec.RedisCodec;
 import io.lettuce.core.codec.StringCodec;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.event.ApplicationStartedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.stereotype.Component;
 
-/** Counts attempts in Redis. When Redis is down nothing is limited, so that people can still log in. */
+// Why: when Redis is down nothing is limited, so that people can still log in.
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -32,7 +34,12 @@ public class RateLimiter {
     private final Clock clock;
     private final BackgroundConnection<ProxyManager<String>> buckets = new BackgroundConnection<>(this::connect);
 
-    /** Takes one attempt, or throws when none is left. */
+    // Why: the first connection of a fresh JVM is too slow for the first customer to wait for.
+    @EventListener(ApplicationStartedEvent.class)
+    void connectEarly() {
+        buckets.start();
+    }
+
     public void take(String key, Limit limit) {
         var probe = onBucket(key, limit, bucket -> bucket.tryConsumeAndReturnRemaining(1));
         if (probe != null && !probe.isConsumed()) {
@@ -40,7 +47,6 @@ public class RateLimiter {
         }
     }
 
-    /** Returns one attempt taken earlier. */
     public void giveBack(String key, Limit limit) {
         onBucket(key, limit, bucket -> {
             bucket.addTokens(1);
@@ -48,9 +54,20 @@ public class RateLimiter {
         });
     }
 
+    public void clear(String key) {
+        withRedis(buckets -> {
+            buckets.removeProxy("rate:" + key);
+            return true;
+        });
+    }
+
     private <T> T onBucket(String key, Limit limit, Function<Bucket, T> action) {
+        return withRedis(buckets -> action.apply(buckets.getProxy("rate:" + key, () -> configuration(limit))));
+    }
+
+    private <T> T withRedis(Function<ProxyManager<String>, T> action) {
         try {
-            return action.apply(buckets.get().getProxy("rate:" + key, () -> configuration(limit)));
+            return action.apply(buckets.get());
         } catch (RuntimeException e) {
             log.error("Rate limiting is off because Redis failed", e);
             return null;

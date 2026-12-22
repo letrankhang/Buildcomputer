@@ -9,10 +9,7 @@ import java.util.function.Supplier;
 
 import org.springframework.data.redis.RedisConnectionFailureException;
 
-/**
- * Opens the first connection without holding requests: looking up an unknown host alone can take seconds.
- * After that, Lettuce reconnects by itself and fails fast while disconnected.
- */
+// Why: looking up an unknown host can block for seconds, so requests must not wait for it.
 public class BackgroundConnection<T> {
 
     private static final Duration MAX_WAIT = Duration.ofMillis(500);
@@ -22,20 +19,28 @@ public class BackgroundConnection<T> {
     private CompletableFuture<T> attempt;
     private long startedAt;
 
-    /** {@code connect} may block. It must throw when Redis cannot be reached. */
     public BackgroundConnection(Supplier<T> connect) {
         this.connect = connect;
     }
 
-    /** Waits only during the first moments of an attempt; otherwise answers or fails at once. */
+    public synchronized void start() {
+        if (attempt == null) {
+            connect();
+        }
+    }
+
+    private void connect() {
+        attempt = CompletableFuture.supplyAsync(connect, task -> Thread.ofVirtual().start(task));
+        startedAt = System.nanoTime();
+    }
+
     public T get() {
         CompletableFuture<T> current;
         long waitNanos;
         synchronized (this) {
             var age = System.nanoTime() - startedAt;
             if (attempt == null || attempt.isCompletedExceptionally() && age > RETRY_AFTER.toNanos()) {
-                attempt = CompletableFuture.supplyAsync(connect, task -> Thread.ofVirtual().start(task));
-                startedAt = System.nanoTime();
+                connect();
                 age = 0;
             }
             current = attempt;

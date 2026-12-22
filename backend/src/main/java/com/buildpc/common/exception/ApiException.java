@@ -3,7 +3,6 @@ package com.buildpc.common.exception;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 
-/** Base of every error a module raises on purpose. The message is shown to users as {@code detail}. */
 public abstract class ApiException extends RuntimeException {
 
     private final HttpStatus status;
@@ -29,7 +28,6 @@ public abstract class ApiException extends RuntimeException {
         return title;
     }
 
-    /** Extra response headers. */
     public HttpHeaders headers() {
         return HttpHeaders.EMPTY;
     }

@@ -11,7 +11,6 @@ import {
   useSession,
 } from "./session";
 
-/** Unsigned tokens in the shape the API sends. `name` keeps tokens of one user apart. */
 const token = (name: string, sub = "1") => `h.${btoa(JSON.stringify({ sub, name }))}.s`;
 const OLD = token("old");
 const NEW = token("new");
@@ -31,7 +30,6 @@ const PROBE = "*/api/v1/probe";
 const unauthorized = () =>
   HttpResponse.json({ code: "UNAUTHENTICATED", detail: "Vui lòng đăng nhập" }, { status: 401 });
 
-/** An API that accepts only `valid`. Returns how often a new token was requested. */
 function api(
   valid: string,
   refresh: () => Response = () => HttpResponse.json({ accessToken: valid }),

@@ -9,7 +9,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @TestConfiguration(proxyBeanMethods = false)
 public class ContainersTestConfig {
 
-    // One container each for the whole JVM, even when Spring starts several contexts.
+    // Why: one container each for the whole JVM, even when Spring starts several contexts.
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18-alpine");
     private static final GenericContainer<?> REDIS = new GenericContainer<>("redis:8-alpine").withExposedPorts(6379);
 
@@ -25,7 +25,6 @@ public class ContainersTestConfig {
         return REDIS;
     }
 
-    /** Runs the action while Redis does not answer. */
     public static void withoutRedis(ThrowingAction action) throws Exception {
         var docker = REDIS.getDockerClient();
         docker.pauseContainerCmd(REDIS.getContainerId()).exec();

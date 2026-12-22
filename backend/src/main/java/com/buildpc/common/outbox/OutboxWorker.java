@@ -15,13 +15,11 @@ public class OutboxWorker {
     private final OutboxStore store;
     private final Map<String, OutboxHandler> handlers;
 
-    // Two handlers for one event type fail at startup.
     OutboxWorker(OutboxStore store, List<OutboxHandler> handlers) {
         this.store = store;
         this.handlers = handlers.stream().collect(Collectors.toMap(OutboxHandler::eventType, Function.identity()));
     }
 
-    /** Processes due events one by one and returns how many were claimed. */
     public int runOnce() {
         for (int claimed = 0; claimed < MAX_EVENTS_PER_RUN; claimed++) {
             var claim = store.claimNext();

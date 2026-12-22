@@ -4,7 +4,20 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("identity")
-record IdentityProperties(@DefaultValue("30") int loginFailuresPerIp, @DefaultValue Admin admin) {
+record IdentityProperties(@DefaultValue("30") int loginFailuresPerIp, @DefaultValue Admin admin,
+        @DefaultValue Otp otp, @DefaultValue Mail mail) {
+
+    record Otp(@DefaultValue("") String hmacSecret, @DefaultValue("5") int perRecipientPerHour,
+            @DefaultValue("20") int perIpPerHour) {
+
+        @Override
+        public String toString() {
+            return "Otp[]";
+        }
+    }
+
+    record Mail(@DefaultValue("") String host, @DefaultValue("") String from) {
+    }
 
     record Admin(@DefaultValue("") String email, @DefaultValue("") String password) {
 

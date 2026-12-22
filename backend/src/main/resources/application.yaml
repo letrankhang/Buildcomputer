@@ -12,6 +12,19 @@ spring:
       # Redis is optional: fail fast and fall back instead of holding requests.
       connect-timeout: 500ms
       timeout: 500ms
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      # Never send codes or the password over a connection without TLS.
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
   jpa:
     open-in-view: false
     hibernate:
@@ -40,6 +53,9 @@ management:
   health:
     redis:
       enabled: false
+    # A mail outage must not restart the API.
+    mail:
+      enabled: false
 
 security:
   web-origins: ${WEB_ORIGINS:http://localhost,http://localhost:3000}
@@ -48,6 +64,14 @@ security:
     key-id: ${JWT_KEY_ID:default}
 
 identity:
+  otp:
+    hmac-secret: ${OTP_HMAC_SECRET:}
+    per-recipient-per-hour: ${OTP_PER_RECIPIENT_PER_HOUR:5}
+    per-ip-per-hour: ${OTP_PER_IP_PER_HOUR:20}
+  # Used in the prod profile. Elsewhere codes go to the log.
+  mail:
+    host: ${MAIL_HOST:}
+    from: ${MAIL_FROM:}
   login-failures-per-ip: ${LOGIN_FAILURES_PER_IP:30}
   # The first Admin, created only when there is none.
   admin:

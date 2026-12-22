@@ -15,10 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * A session is a chain of refresh tokens, each usable once.
- * Every change locks the user first: otherwise a refresh in progress could add a token to a session being revoked.
- */
+// Why: every change locks the user first, or a refresh in progress could revive a revoked session.
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -30,17 +27,22 @@ public class SessionService {
     private final AppUserRepository users;
     private final RefreshTokenRepository tokens;
     private final AccessTokenIssuer accessTokens;
+    private final TokenVersionService tokenVersions;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     @Transactional
-    public IssuedSession open(long userId) {
-        var user = users.lockById(userId).orElseThrow(InvalidSessionException::new);
-        tokens.deleteExpired(userId, clock.instant());
+    public IssuedSession open(AppUser verified) {
+        var user = users.lockById(verified.getId()).orElseThrow(InvalidCredentialsException::new);
+        if (!user.getPasswordHash().equals(verified.getPasswordHash())) {
+            // Why: the password was reset in the meantime, so the old one must not open a session.
+            throw new InvalidCredentialsException();
+        }
+        tokens.deleteExpired(user.getId(), clock.instant());
         return issue(user, UUID.randomUUID());
     }
 
-    /** Commits even when it throws: a reused token must end its session. */
+    // Why: a reused token must end its session even though this throws.
     @Transactional(noRollbackFor = InvalidSessionException.class)
     public IssuedSession refresh(String refreshToken) {
         var token = tokens.findByTokenHash(SecretHash.sha256(refreshToken)).orElseThrow(InvalidSessionException::new);
@@ -64,6 +66,14 @@ public class SessionService {
             users.lockById(token.getUserId());
             tokens.revokeSession(token.getSessionId(), clock.instant());
         });
+    }
+
+    @Transactional
+    public void changePassword(long userId, String passwordHash) {
+        users.lockById(userId);
+        users.changePassword(userId, passwordHash);
+        tokens.revokeAll(userId, clock.instant());
+        tokenVersions.revokeAccessTokens(userId);
     }
 
     private IssuedSession issue(AppUser user, UUID sessionId) {

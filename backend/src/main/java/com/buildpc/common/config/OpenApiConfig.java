@@ -20,7 +20,6 @@ public class OpenApiConfig {
         return new OpenAPI().info(new Info().title("Buildcomputer API").version("v1"));
     }
 
-    /** Documents the one error shape on every operation. */
     @Bean
     OpenApiCustomizer problemResponses() {
         return api -> {

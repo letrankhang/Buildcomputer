@@ -50,7 +50,6 @@ class ErrorResponseTest {
         }
     }
 
-    /** This test is about error bodies; access rules are tested with the real configuration. */
     @TestConfiguration(proxyBeanMethods = false)
     static class OpenAccess {
         @Bean
@@ -59,7 +58,6 @@ class ErrorResponseTest {
         }
     }
 
-    // Nested in a test class so component scanning never picks it up elsewhere.
     @RestController
     static class ProbeController {
         @PostMapping("/probe")

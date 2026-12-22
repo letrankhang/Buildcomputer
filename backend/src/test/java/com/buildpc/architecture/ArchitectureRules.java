@@ -13,7 +13,6 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 
-/** A module is the first package below the root; layers are packages inside it. */
 final class ArchitectureRules {
 
     private ArchitectureRules() {
@@ -36,25 +35,30 @@ final class ArchitectureRules {
                 .whereLayer("Controller").mayNotBeAccessedByAnyLayer()
                 .whereLayer("Service").mayOnlyBeAccessedByLayers("Controller")
                 .whereLayer("Repository").mayOnlyBeAccessedByLayers("Service")
-                .as("calls go Controller -> Service -> Repository");
+                .as("[layers] calls go Controller -> Service -> Repository. "
+                        + "FIX: move only the reported call into a service, or call the existing service method");
     }
 
     private static ArchRule controllersDoNotUseEntities() {
         return noClasses().that().resideInAPackage("..controller..")
                 .should().dependOnClassesThat().resideInAPackage("..entity..")
                 .allowEmptyShould(true)
-                .as("controllers do not use entities");
+                .as("[controller-entity] controllers do not use entities. "
+                        + "FIX: return a record from the dto package here, mapped inside the service");
     }
 
     private static ArchRule modulesKeepTheirDataPrivate(String rootPackage) {
         return classes().should(notUseDataOfOtherModules(rootPackage))
-                .as("modules do not use repositories or entities of other modules");
+                .as("[module-data] modules do not use repositories or entities of other modules. "
+                        + "FIX: call a service of that module at the reported line instead");
     }
 
     private static ArchRule modulesHaveNoCycles(String rootPackage) {
         return slices().matching(rootPackage + ".(*)..").should().beFreeOfCycles()
                 .allowEmptyShould(true)
-                .as("modules do not depend on each other in cycles");
+                .as("[module-cycle] modules do not depend on each other in cycles. "
+                        + "FIX: publish an event, or declare an interface in the lower module that the higher one "
+                        + "implements. Do not move other classes");
     }
 
     private static ArchCondition<JavaClass> notUseDataOfOtherModules(String rootPackage) {

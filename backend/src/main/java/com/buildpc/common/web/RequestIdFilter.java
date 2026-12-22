@@ -14,7 +14,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Gives every request an id that appears in its logs, response header and error body. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class RequestIdFilter extends OncePerRequestFilter {
@@ -22,7 +21,7 @@ public class RequestIdFilter extends OncePerRequestFilter {
     public static final String HEADER = "X-Request-Id";
     public static final String MDC_KEY = "requestId";
 
-    // Anything else is replaced, so callers cannot forge log lines.
+    // Why: callers must not be able to forge log lines.
     private static final Pattern SAFE_ID = Pattern.compile("[A-Za-z0-9-]{8,64}");
 
     @Override

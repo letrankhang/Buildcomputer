@@ -19,21 +19,18 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @EnableMethodSecurity
 class SecurityConfig {
 
-    /** Everything needs a login unless it is listed here. */
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http,
             @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        // Served on the management port, which Nginx never exposes.
                         .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
-                        // These answer 404 in the prod profile.
                         .requestMatchers("/api/docs/**", "/api/openapi/**", "/api/swagger-ui/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/status").permitAll()
-                        // Listed one by one, so that a new endpoint is not public by accident.
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh",
-                                "/api/v1/auth/logout").permitAll()
+                                "/api/v1/auth/logout", "/api/v1/auth/register", "/api/v1/auth/register/confirm",
+                                "/api/v1/auth/password/forgot", "/api/v1/auth/password/reset").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(server -> server
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(authorities()))
@@ -45,7 +42,7 @@ class SecurityConfig {
                         .accessDeniedHandler((request, response, ex) ->
                                 errors.resolveException(request, response, null, ex)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Access tokens travel in a header. The two endpoints that read a cookie check Origin.
+                // Why: access tokens travel in a header; endpoints that read a cookie use WebOriginGuard.
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)

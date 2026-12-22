@@ -43,6 +43,8 @@ public class AppUser {
     @Column(nullable = false)
     private Instant createdAt;
 
+    private Instant privacyAcceptedAt;
+
     public AppUser(String email, String passwordHash, String fullName, Role role, Instant now) {
         this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
@@ -51,7 +53,12 @@ public class AppUser {
         this.createdAt = now;
     }
 
-    /** The one form in which addresses are stored and looked up. */
+    public static AppUser customer(String email, String passwordHash, String fullName, Role role, Instant now) {
+        var user = new AppUser(email, passwordHash, fullName, role, now);
+        user.privacyAcceptedAt = now;
+        return user;
+    }
+
     public static String normalizeEmail(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
     }

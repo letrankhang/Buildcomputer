@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
-/** CSRF protection for endpoints that authenticate with a cookie. */
 @Component
 @RequiredArgsConstructor
 public class WebOriginGuard {

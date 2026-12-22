@@ -26,7 +26,6 @@ const buttonVariants = cva(
 type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     loading?: boolean;
-    /** Styles the single child element, such as a link, instead of a button. */
     asChild?: boolean;
   };
 

@@ -3,11 +3,17 @@ package com.buildpc.identity.controller;
 import java.time.Duration;
 
 import com.buildpc.common.security.WebOriginGuard;
+import com.buildpc.identity.dto.ConfirmRegistrationRequest;
+import com.buildpc.identity.dto.ForgotPasswordRequest;
 import com.buildpc.identity.dto.LoginRequest;
+import com.buildpc.identity.dto.RegisterRequest;
+import com.buildpc.identity.dto.ResetPasswordRequest;
 import com.buildpc.identity.dto.SessionResponse;
 import com.buildpc.identity.service.InvalidSessionException;
 import com.buildpc.identity.service.IssuedSession;
 import com.buildpc.identity.service.LoginService;
+import com.buildpc.identity.service.PasswordResetService;
+import com.buildpc.identity.service.RegistrationService;
 import com.buildpc.identity.service.SessionService;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -37,6 +43,8 @@ public class AuthController {
 
     private final LoginService loginService;
     private final SessionService sessionService;
+    private final RegistrationService registrationService;
+    private final PasswordResetService passwordResetService;
     private final WebOriginGuard originGuard;
 
     @PostMapping("/login")
@@ -45,7 +53,30 @@ public class AuthController {
         return start(loginService.login(body.email(), body.password(), request.getRemoteAddr()), response);
     }
 
-    /** Answers 204 when the browser has no session, so visitors who never logged in cause no errors. */
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request) {
+        registrationService.start(body, request.getRemoteAddr());
+    }
+
+    @PostMapping("/register/confirm")
+    public SessionResponse confirmRegistration(@Valid @RequestBody ConfirmRegistrationRequest body,
+            HttpServletResponse response) {
+        return start(registrationService.confirm(body.form(), body.code()), response);
+    }
+
+    @PostMapping("/password/forgot")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest body, HttpServletRequest request) {
+        passwordResetService.start(body.email(), request.getRemoteAddr());
+    }
+
+    @PostMapping("/password/reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@Valid @RequestBody ResetPasswordRequest body) {
+        passwordResetService.finish(body.email(), body.code(), body.password());
+    }
+
     @PostMapping("/refresh")
     @ApiResponse(responseCode = "200", description = "New access token")
     @ApiResponse(responseCode = "204", description = "The browser has no session", content = @Content)

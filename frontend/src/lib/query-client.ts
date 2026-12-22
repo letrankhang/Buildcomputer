@@ -3,7 +3,7 @@ import { ApiError } from "./api-error";
 
 const MAX_RETRIES = 2;
 
-/** Retrying helps when the server or network is down, never when the request itself is wrong. */
+// Why: retrying helps when the server or network is down, never when the request is wrong.
 function shouldRetry(failureCount: number, error: Error): boolean {
   const isClientError = error instanceof ApiError && error.status >= 400 && error.status < 500;
   return !isClientError && failureCount < MAX_RETRIES;

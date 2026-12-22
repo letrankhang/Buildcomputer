@@ -12,9 +12,16 @@ public class TooManyRequestsException extends ApiException {
 
     public TooManyRequestsException(Duration wait) {
         super(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS", "Thử lại quá nhiều lần",
-                "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau " + Math.max(1, wait.plusSeconds(59).toMinutes())
-                        + " phút");
-        this.seconds = Math.max(1, wait.plusMillis(999).toSeconds());
+                "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau " + describe(seconds(wait)));
+        this.seconds = seconds(wait);
+    }
+
+    private static long seconds(Duration wait) {
+        return Math.max(1, wait.plusMillis(999).toSeconds());
+    }
+
+    private static String describe(long seconds) {
+        return seconds <= 60 ? seconds + " giây" : (seconds + 59) / 60 + " phút";
     }
 
     @Override

@@ -206,7 +206,7 @@ class AuthApiTest {
     @Test
     void revoked_access_token_fails_on_the_next_request() throws Exception {
         var old = session(login(email, PASSWORD));
-        assertThat(probe("", old).getStatus()).isEqualTo(200); // Also fills the cache.
+        assertThat(probe("", old).getStatus()).isEqualTo(200);
 
         tokenVersions.revokeAccessTokens(userId);
 
@@ -318,7 +318,7 @@ class AuthApiTest {
     @Test
     void expired_access_token_is_rejected() throws Exception {
         var session = session(login(email, PASSWORD));
-        clock.advance(Duration.ofMinutes(17)); // Includes the 1 minute allowed for clock differences.
+        clock.advance(Duration.ofMinutes(17));
         assertError(probe("", session), 401, "UNAUTHENTICATED");
     }
 

@@ -81,7 +81,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException ex,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        if (status.is5xxServerError()) { // An invalid return value is our bug, not the caller's.
+        if (status.is5xxServerError()) {
             return respond(ex, status, INTERNAL, List.of(), headers);
         }
         var errors = ex.getParameterValidationResults().stream()
@@ -92,7 +92,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return respond(ex, status, VALIDATION, errors, headers);
     }
 
-    /** Every other Spring MVC error ends here. */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
             HttpStatusCode status, WebRequest request) {
@@ -103,7 +102,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (!(error instanceof FieldError field)) {
             return new FieldErrorItem(error.getObjectName(), error.getDefaultMessage());
         }
-        // The default message of a failed conversion names Java classes.
+        // Why: the default message names Java classes.
         return new FieldErrorItem(field.getField(),
                 field.isBindingFailure() ? "Sai kiểu dữ liệu" : field.getDefaultMessage());
     }

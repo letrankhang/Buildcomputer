@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 public class Role {
 
     public static final String ADMIN = "ADMIN";
+    public static final String CUSTOMER = "CUSTOMER";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
