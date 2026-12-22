@@ -1,7 +1,6 @@
 package com.buildpc.identity.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
 @RequiredArgsConstructor
@@ -36,11 +35,6 @@ class SmtpAccountMailer implements AccountMailer {
     }
 
     private void deliver(String recipient, String subject, String text) {
-        var message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(recipient);
-        message.setSubject(subject);
-        message.setText(text);
-        mail.send(message);
+        new SmtpMailer(mail, from).send(recipient, subject, text);
     }
 }

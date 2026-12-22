@@ -28,6 +28,8 @@ Mở http://localhost. Tài liệu API ở http://localhost/api/docs.
 
 Khi chưa có Admin nào, API tạo một tài khoản từ `ADMIN_EMAIL` và `ADMIN_PASSWORD` (10 đến 128 ký tự) lúc khởi động. Đăng nhập ở http://localhost/dang-nhap. Có `MAIL_HOST` và `MAIL_FROM` thì mã OTP được gửi qua email. Bỏ trống cả hai thì mã nằm trong log: `docker compose logs api | grep OTP`. Kiểm thử E2E đọc mã từ log nên cần bỏ trống.
 
+Khách chỉ chọn được chuyển khoản khi `infra/.env` có đủ `BANK_NAME`, `BANK_ACCOUNT` và `BANK_OWNER`. Đơn chưa thanh toán tự hủy sau `ORDER_TRANSFER_TIME`, mặc định `24h`.
+
 Các biến khác được giải thích trong `infra/.env.example`.
 
 Dừng bằng `docker compose down`. Dữ liệu vẫn được giữ. Thêm `-v` sẽ **xóa hết dữ liệu**.

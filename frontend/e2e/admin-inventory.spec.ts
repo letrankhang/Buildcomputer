@@ -47,7 +47,7 @@ test(
     await page.getByRole("button", { name: "Lưu phiếu" }).click();
     await expect(page.getByText("Chờ duyệt")).toBeVisible();
     await approve(page);
-    await expect(page.getByText("Đã duyệt")).toBeVisible();
+    await expect(page.getByText("Đã duyệt", { exact: true })).toBeVisible();
 
     await page.goto("/admin/phieu-kho/moi?type=ISSUE");
     await page.getByLabel("Lý do xuất").fill("Hàng trưng bày");
@@ -62,7 +62,7 @@ test(
     await page.getByLabel("Serial").fill("sn-1\nsn-2");
     await page.getByRole("button", { name: "Lưu phiếu" }).click();
     await approve(page);
-    await expect(page.getByText("Đã duyệt")).toBeVisible();
+    await expect(page.getByText("Đã duyệt", { exact: true })).toBeVisible();
 
     await page.goto("/admin/phieu-kho/moi?type=STOCKTAKE");
     await addLine(page, sku);
@@ -73,7 +73,7 @@ test(
     await page.getByLabel("Lý do chênh lệch").fill("Mất 1 cái");
     await page.getByRole("button", { name: "Lưu phiếu" }).click();
     await approve(page);
-    await expect(page.getByText("Đã duyệt")).toBeVisible();
+    await expect(page.getByText("Đã duyệt", { exact: true })).toBeVisible();
 
     await page.goto(`/admin/kho?q=${sku}`);
     await expect(page.getByRole("row").filter({ hasText: sku })).toContainText("707");

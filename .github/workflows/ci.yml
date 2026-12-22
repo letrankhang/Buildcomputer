@@ -66,6 +66,9 @@ jobs:
     env:
       ADMIN_EMAIL: admin@example.com
       ADMIN_PASSWORD: ci-only-password
+      BANK_NAME: CI-Bank
+      BANK_ACCOUNT: "0123456789"
+      BANK_OWNER: CUA HANG CI
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

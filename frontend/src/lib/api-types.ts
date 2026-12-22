@@ -756,6 +756,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["place"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["one"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products": {
         parameters: {
             query?: never;
@@ -1115,6 +1163,13 @@ export interface components {
             smallUrl: string;
             url: string;
         };
+        InvoiceInfo: {
+            address: string;
+            /** Format: email */
+            email: string;
+            name: string;
+            taxCode: string;
+        };
         LockRequest: {
             locked: boolean;
         };
@@ -1150,6 +1205,57 @@ export interface components {
             count: number;
             text: string;
             value: string;
+        };
+        OrderLine: {
+            name: string;
+            /** Format: int32 */
+            quantity: number;
+            sku: string;
+            /** Format: int64 */
+            unitPrice: number;
+            /** Format: int64 */
+            variantId: number;
+            /** Format: int32 */
+            warrantyMonths: number;
+        };
+        OrderLineRequest: {
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int64 */
+            variantId: number;
+        };
+        OrderPreview: {
+            lines: components["schemas"]["OrderLine"][];
+            paymentMethods: ("COD" | "BANK_TRANSFER")[];
+            /** Format: int64 */
+            shippingFee: number;
+            /** Format: int64 */
+            subtotal: number;
+            /** Format: int64 */
+            total: number;
+        };
+        OrderResponse: {
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            invoice?: components["schemas"]["InvoiceInfo"];
+            lines: components["schemas"]["OrderLine"][];
+            note: string;
+            /** @enum {string} */
+            paymentMethod: "COD" | "BANK_TRANSFER";
+            /** @enum {string} */
+            paymentStatus: "UNPAID" | "PAID" | "REFUNDED";
+            shipTo: components["schemas"]["ShipTo"];
+            /** Format: int64 */
+            shippingFee: number;
+            /** @enum {string} */
+            status: "PENDING" | "PROCESSING" | "SHIPPING" | "DELIVERY_FAILED" | "COMPLETED" | "CANCELLED";
+            /** Format: int64 */
+            subtotal: number;
+            /** Format: int64 */
+            total: number;
+            /** @description Only while a bank transfer is awaited */
+            transfer?: components["schemas"]["TransferInfo"];
         };
         PageResponseAccountSummary: {
             items: components["schemas"]["AccountSummary"][];
@@ -1217,6 +1323,25 @@ export interface components {
         PermissionOption: {
             code: string;
             name: string;
+        };
+        PlaceOrderRequest: {
+            /** Format: int64 */
+            addressId: number;
+            /**
+             * Format: int64
+             * @description The total the customer saw
+             */
+            expectedTotal: number;
+            invoice?: components["schemas"]["InvoiceInfo"];
+            lines: components["schemas"]["OrderLineRequest"][];
+            note: string;
+            /** @enum {string} */
+            paymentMethod: "COD" | "BANK_TRANSFER";
+        };
+        PreviewRequest: {
+            lines: components["schemas"]["OrderLineRequest"][];
+            /** @enum {string} */
+            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
         };
         ProblemResponse: {
             code: string;
@@ -1323,6 +1448,14 @@ export interface components {
         };
         SessionResponse: {
             accessToken: string;
+        };
+        ShipTo: {
+            phone: string;
+            /** @enum {string} */
+            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+            recipient: string;
+            street: string;
+            ward: string;
         };
         ShippingQuote: {
             /** Format: int64 */
@@ -1442,6 +1575,16 @@ export interface components {
         ThresholdRequest: {
             /** Format: int32 */
             lowThreshold: number;
+        };
+        TransferInfo: {
+            account: string;
+            /** Format: int64 */
+            amount: number;
+            bank: string;
+            content: string;
+            /** Format: date-time */
+            deadline: string;
+            owner: string;
         };
         UpdateAccountRequest: {
             fullName: string;
@@ -3710,6 +3853,105 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    place: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderPreview"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    one: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
             };
             /** @description Error */
             default: {

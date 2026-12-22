@@ -1,0 +1,53 @@
+package com.buildpc.order.controller;
+
+import java.time.Duration;
+import java.util.UUID;
+
+import com.buildpc.common.ratelimit.RateLimiter.Limit;
+import com.buildpc.common.ratelimit.RateLimiter;
+import com.buildpc.common.security.CurrentUserId;
+import com.buildpc.order.dto.OrderPreview;
+import com.buildpc.order.dto.OrderResponse;
+import com.buildpc.order.dto.PlaceOrderRequest;
+import com.buildpc.order.dto.PreviewRequest;
+import com.buildpc.order.service.OrderService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/orders")
+@RequiredArgsConstructor
+public class OrderController {
+
+    private static final Limit PER_USER = new Limit(20, Duration.ofHours(1));
+
+    private final OrderService orders;
+    private final RateLimiter limiter;
+
+    @PostMapping("/preview")
+    public OrderPreview preview(@Valid @RequestBody PreviewRequest body) {
+        return orders.preview(body);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse place(@CurrentUserId Long userId, @RequestHeader("Idempotency-Key") UUID key,
+            @Valid @RequestBody PlaceOrderRequest body) {
+        limiter.take("order:" + userId, PER_USER);
+        return orders.place(userId, key, body);
+    }
+
+    @GetMapping("/{code}")
+    public OrderResponse one(@CurrentUserId Long userId, @PathVariable String code) {
+        return orders.ofUser(userId, code);
+    }
+}

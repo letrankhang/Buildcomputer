@@ -88,6 +88,15 @@ identity:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
 
+# Without a bank account customers can only pay on delivery.
+orders:
+  site-url: ${SITE_URL:http://localhost}
+  transfer-time: ${ORDER_TRANSFER_TIME:24h}
+  bank:
+    name: ${BANK_NAME:}
+    account: ${BANK_ACCOUNT:}
+    owner: ${BANK_OWNER:}
+
 # The website drops its cached pages when products change. Empty: pages renew after a minute.
 pages:
   web-url: ${WEB_INTERNAL_URL:}

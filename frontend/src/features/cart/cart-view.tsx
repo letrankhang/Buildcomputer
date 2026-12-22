@@ -42,6 +42,11 @@ export function CartView() {
           <span>Tiền hàng</span>
           <span>{formatMoney(subtotal)}</span>
         </p>
+        {ready && (
+          <Button asChild className="mt-4 w-full">
+            <Link href="/dat-hang">Đặt hàng</Link>
+          </Button>
+        )}
         {!ready && (
           <p role="alert" className="mt-3 text-sm text-danger">
             Hãy sửa hoặc xóa sản phẩm được đánh dấu trước khi đặt hàng.

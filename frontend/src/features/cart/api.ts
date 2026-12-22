@@ -1,5 +1,6 @@
 import type { components } from "@/lib/api-types";
 import { http } from "@/lib/http";
+import type { Order } from "@/lib/orders";
 
 type Schemas = components["schemas"];
 export type Cart = Schemas["CartResponse"];
@@ -28,4 +29,15 @@ export async function removeFromCart(variantId: number): Promise<Cart> {
 export async function getQuote(province: string): Promise<Schemas["ShippingQuote"]> {
   return (await http.get<Schemas["ShippingQuote"]>("/shipping/quote", { params: { province } }))
     .data;
+}
+
+export async function previewOrder(
+  body: Schemas["PreviewRequest"],
+): Promise<Schemas["OrderPreview"]> {
+  return (await http.post<Schemas["OrderPreview"]>("/orders/preview", body)).data;
+}
+
+export async function placeOrder(key: string, body: Schemas["PlaceOrderRequest"]): Promise<Order> {
+  const headers = { "Idempotency-Key": key };
+  return (await http.post<Order>("/orders", body, { headers })).data;
 }
