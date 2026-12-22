@@ -145,7 +145,7 @@ class ReviewApiTest {
         var document = jdbc.queryForObject("insert into stock_document (type, status, warehouse_id, reason, created_by, "
                 + "created_at, version) select 'ISSUE', 'DRAFT', id, '', 'a', now(), 0 from warehouse "
                 + "order by id limit 1 returning id", Long.class);
-        return new OrderCompleted(code, buyer, "0912345678", document, Instant.now(),
+        return new OrderCompleted(code, buyer, "0912345678", document, Instant.now(), 1L,
                 List.of(new OrderLine(parts.cpu, "CPU", "CPU", 1L, 1, 0L, 0)));
     }
 

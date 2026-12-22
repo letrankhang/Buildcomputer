@@ -143,7 +143,7 @@ class WarrantyApiTest {
         var document = jdbc.queryForObject("select document_id from warranty_item where order_code = ? limit 1",
                 Long.class, code);
         var computer = new OrderLine(parts.board, "PC", "PC", 9_000_000L, 1, 0L, 36);
-        events.publishEvent(new OrderCompleted("DHPC", customer, "1", document, clock.instant(), List.of(computer)));
+        events.publishEvent(new OrderCompleted("DHPC", customer, "1", document, clock.instant(), 1L, List.of(computer)));
         assertThat(jdbc.queryForList("select warranty_until::text from warranty_item where order_code = 'DHPC' "
                 + "and serial is not null and unit_paid is null", String.class)).containsExactly("2032-01-01",
                 "2032-01-01");

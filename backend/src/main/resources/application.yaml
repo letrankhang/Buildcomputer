@@ -101,6 +101,10 @@ payments:
   # A gateway for development that takes no money. The API refuses to start with it on a real site.
   fake: ${PAYMENT_FAKE:false}
 
+invoices:
+  # Makes invoices without legal value, for development. The API refuses to start with it on a real site.
+  fake: ${INVOICE_FAKE:false}
+
 # The website drops its cached pages when products change. Empty: pages renew after a minute.
 pages:
   web-url: ${WEB_INTERNAL_URL:}

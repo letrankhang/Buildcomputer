@@ -7,5 +7,5 @@ import com.buildpc.order.dto.OrderSummary;
 import jakarta.validation.constraints.NotNull;
 
 public record Dashboard(@NotNull Long revenueToday, @NotNull Long revenueThisMonth, @NotNull Long ordersToday,
-        @NotNull OrderQueues queues, @NotNull Long lowStock, @NotNull List<OrderSummary> latestOrders) {
+        @NotNull OrderQueues queues, @NotNull Long lowStock, @NotNull Long failedInvoices, @NotNull List<OrderSummary> latestOrders) {
 }

@@ -1,21 +1,15 @@
 package com.buildpc.order.service;
 
-import java.util.stream.Stream;
-import java.io.InputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import com.buildpc.common.pdf.PdfRenderer;
+import com.buildpc.order.dto.OrderResponse;
 import com.buildpc.setting.dto.ShopInfo;
 import com.buildpc.setting.service.StoreSettingService;
-import com.buildpc.order.dto.OrderResponse;
-import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
-import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.HtmlUtils;
 
@@ -23,7 +17,6 @@ import org.springframework.web.util.HtmlUtils;
 @RequiredArgsConstructor
 public class OrderReceipt {
 
-    private static final String FONT = "Be Vietnam Pro";
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy")
             .withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
 
@@ -31,25 +24,7 @@ public class OrderReceipt {
     private final StoreSettingService settings;
 
     public byte[] pdf(String code) {
-        try (var out = new ByteArrayOutputStream()) {
-            new PdfRendererBuilder()
-                    .useFont(() -> font("Regular"), FONT, 400, BaseRendererBuilder.FontStyle.NORMAL, true)
-                    .useFont(() -> font("SemiBold"), FONT, 600, BaseRendererBuilder.FontStyle.NORMAL, true)
-                    .withHtmlContent(html(settings.info(), orders.get(code).order()), null)
-                    .toStream(out)
-                    .run();
-            return out.toByteArray();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    private static InputStream font(String weight) {
-        try {
-            return new ClassPathResource("fonts/BeVietnamPro-" + weight + ".ttf").getInputStream();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return PdfRenderer.render(html(settings.info(), orders.get(code).order()));
     }
 
     private static String html(ShopInfo shop, OrderResponse order) {
@@ -88,7 +63,7 @@ public class OrderReceipt {
                 %s<tr class="t"><td colspan="3" class="n">Tổng cộng</td><td class="n">%s</td></tr></tbody></table>
                 <p>Phiếu này không thay cho hóa đơn điện tử.</p>
                 </body></html>
-                """.formatted(FONT, text(shop.name()), contact, order.code(), DAY.format(order.createdAt()), text(to.recipient()),
+                """.formatted(PdfRenderer.FONT, text(shop.name()), contact, order.code(), DAY.format(order.createdAt()), text(to.recipient()),
                 text(to.phone()), text(to.street()), text(to.ward()), text(to.province().label()), lines, discounts,
                 MoneyText.of(order.shippingFee()), assembly, MoneyText.of(order.total()));
     }

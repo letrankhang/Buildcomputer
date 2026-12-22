@@ -26,6 +26,7 @@ import com.buildpc.order.repository.PaymentRepository;
 import com.buildpc.order.repository.RefundRepository;
 import com.buildpc.order.repository.ShipmentRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,6 +51,7 @@ public class OrderProcessing {
     private final OrderViews views;
     private final ActorDirectory accounts;
     private final AuditService audit;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -174,6 +176,9 @@ public class OrderProcessing {
         var paidBack = all.stream().filter(due -> due.getApprovedAt() != null).mapToLong(Refund::getAmount).sum();
         order.setPaymentStatus(order.getStatus() == OrderStatus.CANCELLED || paidBack >= order.getTotal()
                 ? PaymentStatus.REFUNDED : PaymentStatus.PARTLY_REFUNDED);
+        if (order.getStatus() == OrderStatus.COMPLETED) {
+            events.publishEvent(new RefundApproved(code, refund.getId(), refund.getAmount()));
+        }
         audit.record(actor, "REFUND_APPROVED", target(order), null, new Money(refund.getAmount(), ""));
         return views.forStaff(order);
     }
