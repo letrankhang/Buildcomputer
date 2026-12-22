@@ -32,6 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class OrderProcessing {
 
+    private record Status(OrderStatus status) {
+    }
+
     private record Money(long amount, String note) {
     }
 
@@ -59,12 +62,12 @@ public class OrderProcessing {
     }
 
     @Transactional
-    public AdminOrderResponse confirm(long userId, String code) {
+    public AdminOrderResponse confirm(Actor actor, String code) {
         var order = lock(code);
         if (order.getPaymentMethod() != PaymentMethod.COD && order.getPaymentStatus() != PaymentStatus.PAID) {
             throw OrderException.conflict("NOT_PAID", "Đơn trả trước chỉ được xác nhận sau khi đã nhận tiền");
         }
-        workflow.move(order, OrderStatus.PROCESSING, accounts.email(userId), "");
+        move(actor, order, OrderStatus.PROCESSING, "");
         return views.forStaff(order);
     }
 
@@ -88,53 +91,54 @@ public class OrderProcessing {
     }
 
     @Transactional
-    public AdminOrderResponse ship(long userId, String code, ShipRequest request) {
+    public AdminOrderResponse ship(Actor actor, String code, ShipRequest request) {
         var order = lock(code);
         if (order.getCancelRequest() != null) {
             throw OrderException.conflict("CANCEL_REQUESTED", "Khách đang xin hủy đơn. Hãy trả lời khách trước khi giao");
         }
         var before = order.getStatus();
-        var by = accounts.email(userId);
-        workflow.move(order, OrderStatus.SHIPPING, by, "");
-        var document = before == OrderStatus.PROCESSING ? documents.issueReserved(userId, code, request.serials())
+        move(actor, order, OrderStatus.SHIPPING, "");
+        var document = before == OrderStatus.PROCESSING ? documents.issueReserved(actor.userId(), code, request.serials())
                 : withCarrier(order).getDocumentId();
         shipments.save(new Shipment(order.getId(), request.carrier().strip(), request.trackingCode().strip(),
-                document, by, clock.instant()));
+                document, accounts.email(actor.userId()), clock.instant()));
         return views.forStaff(order);
     }
 
     @Transactional
-    public AdminOrderResponse deliveryFailed(long userId, String code, String reason) {
+    public AdminOrderResponse deliveryFailed(Actor actor, String code, String reason) {
         var order = lock(code);
-        workflow.move(order, OrderStatus.DELIVERY_FAILED, accounts.email(userId), reason.strip());
+        move(actor, order, OrderStatus.DELIVERY_FAILED, reason.strip());
         return views.forStaff(order);
     }
 
     @Transactional
-    public AdminOrderResponse takeBack(long userId, String code) {
+    public AdminOrderResponse takeBack(Actor actor, String code) {
         var order = lock(code);
         if (order.getStatus() != OrderStatus.DELIVERY_FAILED) {
             throw OrderException.wrongStatus();
         }
         var shipment = withCarrier(order);
-        shipment.takenBack(documents.takeBack(userId, code, shipment.getDocumentId()));
+        shipment.takenBack(documents.takeBack(actor.userId(), code, shipment.getDocumentId()));
         return views.forStaff(order);
     }
 
     @Transactional
-    public AdminOrderResponse complete(long userId, String code) {
+    public AdminOrderResponse complete(Actor actor, String code) {
         var order = lock(code);
         if (order.getPaymentStatus() != PaymentStatus.PAID) {
             throw OrderException.conflict("NOT_PAID", "Hãy xác nhận đã thu đủ tiền trước khi hoàn thành đơn");
         }
-        workflow.move(order, OrderStatus.COMPLETED, accounts.email(userId), "");
+        move(actor, order, OrderStatus.COMPLETED, "");
         return views.forStaff(order);
     }
 
     @Transactional
-    public AdminOrderResponse cancel(long userId, String code, String reason) {
+    public AdminOrderResponse cancel(Actor actor, String code, String reason) {
         var order = lock(code);
-        workflow.cancel(order, accounts.email(userId), reason.strip());
+        var before = order.getStatus();
+        workflow.cancel(order, accounts.email(actor.userId()), reason.strip());
+        recordStatus(actor, order, before);
         return views.forStaff(order);
     }
 
@@ -154,6 +158,16 @@ public class OrderProcessing {
         order.setPaymentStatus(PaymentStatus.REFUNDED);
         audit.record(actor, "REFUND_APPROVED", target(order), null, new Money(refund.getAmount(), ""));
         return views.forStaff(order);
+    }
+
+    private void move(Actor actor, Order order, OrderStatus next, String note) {
+        var before = order.getStatus();
+        workflow.move(order, next, accounts.email(actor.userId()), note);
+        recordStatus(actor, order, before);
+    }
+
+    private void recordStatus(Actor actor, Order order, OrderStatus before) {
+        audit.record(actor, "ORDER_STATUS_CHANGED", target(order), new Status(before), new Status(order.getStatus()));
     }
 
     private Order lock(String code) {

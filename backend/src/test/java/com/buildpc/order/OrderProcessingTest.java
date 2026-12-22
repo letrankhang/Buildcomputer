@@ -125,6 +125,9 @@ class OrderProcessingTest {
         assertThat(call(staff, "POST", "/admin/orders/" + code + "/refund/approve", null, "order:process")
                 .getStatus()).isEqualTo(403);
         var refunded = ok(act(code, "refund/approve", null));
+        assertThat(jdbc.queryForList("select action from audit_log where target_label = ? order by id", String.class,
+                code)).containsExactly("ORDER_STATUS_CHANGED", "ORDER_STATUS_CHANGED", "PAYMENT_CONFIRMED",
+                "ORDER_STATUS_CHANGED", "ORDER_STATUS_CHANGED", "REFUND_APPROVED");
         assertThat(JsonPath.<String>read(refunded, "$.order.paymentStatus")).isEqualTo("REFUNDED");
         entities.flush();
         entities.clear();

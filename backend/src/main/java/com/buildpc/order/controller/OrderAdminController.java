@@ -62,48 +62,51 @@ public class OrderAdminController {
 
     @PostMapping("/{code}/confirm")
     @PreAuthorize(PROCESS)
-    public AdminOrderResponse confirm(@CurrentUserId Long me, @PathVariable String code) {
-        return orders.confirm(me, code);
+    public AdminOrderResponse confirm(@CurrentUserId Long me, HttpServletRequest http,
+            @PathVariable String code) {
+        return orders.confirm(actor(me, http), code);
     }
 
     @PostMapping("/{code}/payment")
     @PreAuthorize("hasAuthority('payment:confirm')")
-    public AdminOrderResponse payment(@CurrentUserId Long me, HttpServletRequest http, @PathVariable String code,
-            @Valid @RequestBody PaymentRequest body) {
-        return orders.confirmPayment(new Actor(me, http.getRemoteAddr()), code, body.note());
+    public AdminOrderResponse payment(@CurrentUserId Long me, HttpServletRequest http,
+            @PathVariable String code, @Valid @RequestBody PaymentRequest body) {
+        return orders.confirmPayment(actor(me, http), code, body.note());
     }
 
     @PostMapping("/{code}/ship")
     @PreAuthorize(STOCK)
-    public AdminOrderResponse ship(@CurrentUserId Long me, @PathVariable String code,
-            @Valid @RequestBody ShipRequest body) {
-        return orders.ship(me, code, body);
+    public AdminOrderResponse ship(@CurrentUserId Long me, HttpServletRequest http,
+            @PathVariable String code, @Valid @RequestBody ShipRequest body) {
+        return orders.ship(actor(me, http), code, body);
     }
 
     @PostMapping("/{code}/delivery-failed")
     @PreAuthorize(PROCESS)
-    public AdminOrderResponse deliveryFailed(@CurrentUserId Long me, @PathVariable String code,
-            @Valid @RequestBody ReasonRequest body) {
-        return orders.deliveryFailed(me, code, body.reason());
+    public AdminOrderResponse deliveryFailed(@CurrentUserId Long me, HttpServletRequest http,
+            @PathVariable String code, @Valid @RequestBody ReasonRequest body) {
+        return orders.deliveryFailed(actor(me, http), code, body.reason());
     }
 
     @PostMapping("/{code}/take-back")
     @PreAuthorize(STOCK)
-    public AdminOrderResponse takeBack(@CurrentUserId Long me, @PathVariable String code) {
-        return orders.takeBack(me, code);
+    public AdminOrderResponse takeBack(@CurrentUserId Long me, HttpServletRequest http,
+            @PathVariable String code) {
+        return orders.takeBack(actor(me, http), code);
     }
 
     @PostMapping("/{code}/complete")
     @PreAuthorize(PROCESS)
-    public AdminOrderResponse complete(@CurrentUserId Long me, @PathVariable String code) {
-        return orders.complete(me, code);
+    public AdminOrderResponse complete(@CurrentUserId Long me, HttpServletRequest http,
+            @PathVariable String code) {
+        return orders.complete(actor(me, http), code);
     }
 
     @PostMapping("/{code}/cancel")
     @PreAuthorize(PROCESS)
-    public AdminOrderResponse cancel(@CurrentUserId Long me, @PathVariable String code,
-            @Valid @RequestBody ReasonRequest body) {
-        return orders.cancel(me, code, body.reason());
+    public AdminOrderResponse cancel(@CurrentUserId Long me, HttpServletRequest http,
+            @PathVariable String code, @Valid @RequestBody ReasonRequest body) {
+        return orders.cancel(actor(me, http), code, body.reason());
     }
 
     @PostMapping("/{code}/decline-cancel")
@@ -116,6 +119,10 @@ public class OrderAdminController {
     @PreAuthorize("hasAuthority('refund:approve')")
     public AdminOrderResponse approveRefund(@CurrentUserId Long me, HttpServletRequest http,
             @PathVariable String code) {
-        return orders.approveRefund(new Actor(me, http.getRemoteAddr()), code);
+        return orders.approveRefund(actor(me, http), code);
+    }
+
+    private static Actor actor(long userId, HttpServletRequest http) {
+        return new Actor(userId, http.getRemoteAddr());
     }
 }

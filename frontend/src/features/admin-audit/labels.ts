@@ -1,3 +1,4 @@
+import { ORDER_STATUSES } from "@/lib/orders";
 import { PROVINCES } from "@/lib/provinces";
 
 export const ACTIONS: Record<string, string> = {
@@ -10,6 +11,7 @@ export const ACTIONS: Record<string, string> = {
   PRICE_CHANGED: "Đổi giá",
   STOCK_APPROVED: "Duyệt phiếu kho",
   SHIPPING_CHANGED: "Đổi phí giao hàng",
+  ORDER_STATUS_CHANGED: "Đổi trạng thái đơn",
   PAYMENT_CONFIRMED: "Xác nhận đã nhận tiền",
   REFUND_APPROVED: "Duyệt hoàn tiền",
 };
@@ -23,6 +25,7 @@ export const FIELDS: Record<string, string> = {
   locked: "Bị khóa",
   type: "Loại phiếu",
   reason: "Lý do",
+  status: "Trạng thái",
   amount: "Số tiền",
   note: "Ghi chú",
   listPrice: "Giá niêm yết",
@@ -32,6 +35,7 @@ export const FIELDS: Record<string, string> = {
 };
 
 const VALUES: Record<string, string> = {
+  ...ORDER_STATUSES,
   true: "có",
   false: "không",
   RECEIPT: "Phiếu nhập",
