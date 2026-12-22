@@ -66,11 +66,6 @@ Khách tự đăng ký, đăng nhập và lấy lại mật khẩu; nhân viên 
 - **E02-REQ-32 — Đặt lại mật khẩu:** WHEN khách nhập đúng OTP và mật khẩu mới hợp lệ, API phải thay mật khẩu.
 - **E02-REQ-33 — Hủy phiên sau khi đặt lại:** WHEN mật khẩu được đặt lại, API phải hủy mọi phiên và access token cũ của tài khoản.
 - **E02-REQ-34 — Lỗi trên form:** IF API trả lỗi theo trường, THEN form phải hiện câu lỗi cạnh trường đó.
-- **E02-REQ-35 — Đăng ký bằng số điện thoại:** WHEN khách đăng ký bằng số điện thoại, API phải gửi OTP qua Zalo.
-- **E02-REQ-36 — Số không dùng Zalo:** IF số điện thoại không dùng Zalo, THEN web phải mời khách đăng ký bằng email.
-- **E02-REQ-37 — Đăng nhập bằng số điện thoại:** WHEN khách gửi đúng số điện thoại và mật khẩu, API phải mở một phiên mới.
-- **E02-REQ-38 — Đặt lại qua Zalo:** WHEN khách quên mật khẩu bằng số điện thoại, API phải gửi OTP qua Zalo.
-- **E02-REQ-39 — Chưa cấu hình Zalo:** WHILE Zalo chưa được cấu hình, web phải chỉ hiện lựa chọn email.
 - **E02-REQ-40 — Đồng ý chính sách:** WHEN khách đăng ký, API phải bắt buộc khách đồng ý chính sách bảo mật và lưu thời điểm đồng ý.
 
 ## Story Coverage Matrix
@@ -79,7 +74,6 @@ Khách tự đăng ký, đăng nhập và lấy lại mật khẩu; nhân viên 
 | --- | --- | --- | --- | --- |
 | **S1** | Người dùng đăng nhập và giữ phiên an toàn | E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-09, E02-REQ-10, E02-REQ-11, E02-REQ-12, E02-REQ-13, E02-REQ-14, E02-REQ-15, E02-REQ-16, E02-REQ-17, E02-REQ-18, E02-REQ-19, E02-REQ-20, E02-REQ-21 | INV-1, INV-7, INV-8, INV-10 | - |
 | **S2** | Khách đăng ký và lấy lại mật khẩu bằng email | E02-REQ-22, E02-REQ-23, E02-REQ-24, E02-REQ-25, E02-REQ-26, E02-REQ-27, E02-REQ-28, E02-REQ-29, E02-REQ-30, E02-REQ-31, E02-REQ-32, E02-REQ-33, E02-REQ-34, E02-REQ-40 | INV-6, INV-7, INV-8, INV-10 | - |
-| **S3** | Khách dùng số điện thoại với OTP qua Zalo | E02-REQ-35, E02-REQ-36, E02-REQ-37, E02-REQ-38, E02-REQ-39 | INV-6, INV-7, INV-8, INV-10 | - |
 
 ## Done when
 
@@ -87,12 +81,11 @@ Khách tự đăng ký, đăng nhập và lấy lại mật khẩu; nhân viên 
 - Hai tab cùng làm mới phiên không bị đăng xuất.
 - Đăng nhập và quên mật khẩu không để lộ email đã tồn tại hay chưa; đăng ký thì báo ngay.
 - Khách đăng ký, đăng nhập, đăng xuất và đặt lại mật khẩu bằng email trên Docker Compose.
-- Khách đăng ký được bằng số điện thoại khi tài khoản Zalo đã sẵn sàng.
 
 ## Boundaries
 
 - Ngoài phạm vi: hồ sơ, sổ địa chỉ, khóa tài khoản, cấp thêm quyền, màn quản lý nhân viên; thuộc epic-s03-phan-quyen.
-- Ngoài phạm vi: OTP qua SMS, đăng nhập bằng Google hay Facebook.
+- Ngoài phạm vi: số điện thoại, OTP qua Zalo hay SMS, đăng nhập bằng Google hay Facebook.
 - Bàn giao: vai trò, quyền, kiểm tra `token_version` và Admin đầu tiên cho epic-s03-phan-quyen, epic-s04-danh-muc.
 - Touch point: mẫu lỗi, outbox và lớp gọi API; chủ quản: S01.
 
@@ -106,7 +99,7 @@ Khách tự đăng ký, đăng nhập và lấy lại mật khẩu; nhân viên 
 
 - Decision: 2026-12-22, chủ repo. Đăng ký bằng email đã có tài khoản thì báo 409 ngay khi gửi form, không gửi thư. Chấp nhận việc người khác dò được email nào có tài khoản; giới hạn theo IP chỉ làm chậm việc này.
 - Decision: 2026-12-22, chủ repo. Form đăng ký có ô đồng ý chính sách bảo mật và lưu thời điểm đồng ý. Nội dung chính sách do chủ repo chuẩn bị trước khi mở bán.
-- Decision: 2026-12-22, chủ repo. Chưa có tài khoản doanh nghiệp Zalo và mẫu tin OTP, nên mở đăng ký bằng email trước; story 3 chờ đến khi có.
+- Decision: 2026-12-22, chủ repo. Bỏ OTP qua Zalo, kèm đăng ký và đăng nhập bằng số điện thoại (E02-REQ-35 đến E02-REQ-39, story 3). Tài khoản chỉ dùng email.
 - Decision: 2026-12-22, chủ repo duyệt. Admin đầu tiên được tạo từ biến môi trường. Spec chưa nói tài khoản này từ đâu ra.
 - Assumption: Form đăng ký gồm họ tên, email và mật khẩu.
 - Decision: 2026-12-22, chủ repo duyệt. Mỗi lần làm mới, refresh token mới có lại đủ hạn 14 ngày hoặc 12 giờ.

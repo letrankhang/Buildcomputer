@@ -26,7 +26,7 @@ docker compose up -d --build --wait
 
 Mở http://localhost. Tài liệu API ở http://localhost/api/docs.
 
-Khi chưa có Admin nào, API tạo một tài khoản từ `ADMIN_EMAIL` và `ADMIN_PASSWORD` (10 đến 128 ký tự) lúc khởi động. Đăng nhập ở http://localhost/dang-nhap. Trên máy phát triển, mã OTP không được gửi qua email mà nằm trong log: `docker compose logs api | grep OTP`.
+Khi chưa có Admin nào, API tạo một tài khoản từ `ADMIN_EMAIL` và `ADMIN_PASSWORD` (10 đến 128 ký tự) lúc khởi động. Đăng nhập ở http://localhost/dang-nhap. Có `MAIL_HOST` và `MAIL_FROM` thì mã OTP được gửi qua email. Bỏ trống cả hai thì mã nằm trong log: `docker compose logs api | grep OTP`. Kiểm thử E2E đọc mã từ log nên cần bỏ trống.
 
 Các biến khác được giải thích trong `infra/.env.example`.
 

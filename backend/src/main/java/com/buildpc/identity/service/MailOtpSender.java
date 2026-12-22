@@ -1,24 +1,14 @@
 package com.buildpc.identity.service;
 
-import org.springframework.context.annotation.Profile;
+import lombok.RequiredArgsConstructor;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.stereotype.Component;
 
-@Component
-@Profile("prod")
+@RequiredArgsConstructor
 class MailOtpSender implements OtpSender {
 
     private final JavaMailSender mail;
-    private final IdentityProperties.Mail settings;
-
-    MailOtpSender(JavaMailSender mail, IdentityProperties properties) {
-        this.mail = mail;
-        this.settings = properties.mail();
-        if (settings.host().isBlank() || settings.from().isBlank()) {
-            throw new IllegalStateException("MAIL_HOST and MAIL_FROM are required in the prod profile");
-        }
-    }
+    private final String from;
 
     @Override
     public void send(OtpPurpose purpose, String recipient, String code) {
@@ -27,7 +17,7 @@ class MailOtpSender implements OtpSender {
             case RESET_PASSWORD -> "đặt lại mật khẩu";
         };
         var message = new SimpleMailMessage();
-        message.setFrom(settings.from());
+        message.setFrom(from);
         message.setTo(recipient);
         message.setSubject("Mã xác nhận " + action);
         message.setText("""

@@ -17,7 +17,7 @@ class MailOtpSenderTest {
 
     @Test
     void mail_carries_the_code_and_its_purpose() {
-        new MailOtpSender(mail, properties("smtp.example.com", "shop@example.com", ""))
+        new MailOtpSender(mail, "shop@example.com")
                 .send(OtpPurpose.RESET_PASSWORD, "khach@example.com", "012345");
 
         var message = ArgumentCaptor.forClass(SimpleMailMessage.class);
@@ -30,14 +30,25 @@ class MailOtpSenderTest {
 
     @Test
     void prod_needs_a_mail_server_and_a_secret() {
-        assertThatThrownBy(() -> new MailOtpSender(mail, properties("", "shop@example.com", "")))
-                .hasMessageContaining("MAIL_HOST");
         var prod = new MockEnvironment();
         prod.setActiveProfiles("prod");
+        assertThatThrownBy(() -> sender("", "shop@example.com", prod)).hasMessageContaining("MAIL_HOST");
         assertThatThrownBy(() -> new OtpService(null, null, properties("", "", ""), prod))
                 .hasMessageContaining("OTP_HMAC_SECRET");
         assertThatThrownBy(() -> new OtpService(null, null, properties("", "", "short"), new MockEnvironment()))
                 .hasMessageContaining("OTP_HMAC_SECRET");
+    }
+
+    @Test
+    void codes_are_mailed_when_a_server_is_set_and_logged_otherwise() {
+        var dev = new MockEnvironment();
+        assertThat(sender("smtp.example.com", "shop@example.com", dev)).isInstanceOf(MailOtpSender.class);
+        assertThat(sender("", "", dev)).isInstanceOf(LogOtpSender.class);
+        assertThatThrownBy(() -> sender("smtp.example.com", "", dev)).hasMessageContaining("MAIL_FROM");
+    }
+
+    private OtpSender sender(String host, String from, MockEnvironment environment) {
+        return new OtpSenderConfig().otpSender(mail, properties(host, from, ""), environment);
     }
 
     private static IdentityProperties properties(String host, String from, String secret) {
