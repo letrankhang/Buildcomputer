@@ -9,7 +9,7 @@ import { Select } from "@/components/ui/select";
 import { FormAlert } from "@/components/ui/form-alert";
 import { showApiError } from "@/lib/form-error";
 import { type Address, saveAddress } from "./api";
-import { PROVINCES } from "./provinces";
+import { PROVINCES } from "@/lib/provinces";
 import { addressSchema } from "./schema";
 
 type AddressFormProps = {

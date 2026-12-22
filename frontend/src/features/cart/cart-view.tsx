@@ -1,0 +1,142 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { LoadError } from "@/components/ui/load-error";
+import { formatMoney } from "@/lib/format";
+import { type CartLine, removeFromCart, setQuantity } from "./api";
+import { ShippingEstimate } from "./shipping-estimate";
+import { useCart, useCartChange } from "./use-cart";
+
+const MAX_QUANTITY = 99;
+
+export function CartView() {
+  const cart = useCart();
+  if (cart.error) {
+    return <LoadError error={cart.error} retry={() => void cart.refetch()} />;
+  }
+  if (!cart.data) {
+    return <p className="mt-6 text-ink-muted">Đang tải…</p>;
+  }
+  const { lines, subtotal, ready } = cart.data;
+  if (lines.length === 0) {
+    return (
+      <>
+        <p className="mt-6">Giỏ hàng đang trống.</p>
+        <Button asChild className="mt-4">
+          <Link href="/">Xem sản phẩm</Link>
+        </Button>
+      </>
+    );
+  }
+  return (
+    <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <ul aria-label="Sản phẩm trong giỏ" className="flex flex-col">
+        {lines.map((line) => (
+          <Line key={line.variantId} line={line} />
+        ))}
+      </ul>
+      <section aria-label="Tạm tính" className="h-fit rounded-panel border border-line p-4">
+        <p className="flex justify-between gap-4 text-lg font-semibold">
+          <span>Tiền hàng</span>
+          <span>{formatMoney(subtotal)}</span>
+        </p>
+        {!ready && (
+          <p role="alert" className="mt-3 text-sm text-danger">
+            Hãy sửa hoặc xóa sản phẩm được đánh dấu trước khi đặt hàng.
+          </p>
+        )}
+        <ShippingEstimate subtotal={subtotal} />
+      </section>
+    </div>
+  );
+}
+
+function problemOf({ problem, available }: CartLine): string | undefined {
+  switch (problem) {
+    case "NOT_SOLD":
+      return "Sản phẩm này không còn bán nữa";
+    case "OUT_OF_STOCK":
+      return "Đã hết hàng";
+    case "NOT_ENOUGH":
+      return `Chỉ còn ${available} sản phẩm`;
+    default:
+      return undefined;
+  }
+}
+
+function Line({ line }: { line: CartLine }) {
+  const { variantId, name, slug, sku, imageUrl, price, listPrice, quantity } = line;
+  const change = useCartChange((next: number) => setQuantity(variantId, next));
+  const remove = useCartChange(() => removeFromCart(variantId));
+  const busy = change.isPending || remove.isPending;
+  const problem = problemOf(line);
+  return (
+    <li className="grid grid-cols-[5rem_1fr] gap-4 border-b border-line py-4">
+      <div className="relative aspect-square overflow-hidden rounded-control border border-line">
+        {imageUrl && <Image src={imageUrl} alt="" fill sizes="5rem" className="object-contain" />}
+      </div>
+      <div className="min-w-0">
+        <div className="flex flex-wrap justify-between gap-x-4">
+          <Link href={`/san-pham/${slug}`} className="font-medium wrap-anywhere hover:underline">
+            {name}
+          </Link>
+          <span className="font-semibold">{formatMoney(price * quantity)}</span>
+        </div>
+        <p className="text-sm wrap-anywhere text-ink-muted">
+          {sku}, {formatMoney(price)}
+          {price < listPrice && (
+            <>
+              {" "}
+              <del>{formatMoney(listPrice)}</del>
+            </>
+          )}
+        </p>
+        {problem && <p className="mt-1 text-sm text-danger">{problem}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label={`Bớt một ${name}`}
+            disabled={busy || quantity <= 1}
+            onClick={() => change.mutate(quantity - 1)}
+          >
+            −
+          </Button>
+          <output aria-label={`Số lượng ${name}`} className="min-w-8 text-center">
+            {quantity}
+          </output>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-label={`Thêm một ${name}`}
+            disabled={busy || quantity >= MAX_QUANTITY}
+            onClick={() => change.mutate(quantity + 1)}
+          >
+            +
+          </Button>
+          {line.problem === "NOT_ENOUGH" && line.available !== undefined && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={() => change.mutate(line.available ?? 1)}
+            >
+              Lấy {line.available} cái còn lại
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`Xóa ${name}`}
+            disabled={busy}
+            onClick={() => remove.mutate(undefined)}
+          >
+            Xóa
+          </Button>
+        </div>
+      </div>
+    </li>
+  );
+}

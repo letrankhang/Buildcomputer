@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/shipping-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["all"];
+        put: operations["replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/spec-definitions": {
         parameters: {
             query?: never;
@@ -347,7 +363,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["all"];
+        get: operations["all_1"];
         put?: never;
         post: operations["create_1"];
         delete?: never;
@@ -580,6 +596,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/items/{variantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["change"];
+        post?: never;
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cart/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["merge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -740,6 +820,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shipping/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["quote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/status": {
         parameters: {
             query?: never;
@@ -786,6 +882,12 @@ export interface components {
             locked: boolean;
             roleName: string;
         };
+        AddToCartRequest: {
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int64 */
+            variantId: number;
+        };
         AddressRequest: {
             makeDefault: boolean;
             phone: string;
@@ -830,6 +932,35 @@ export interface components {
             id: number;
             name: string;
             slug: string;
+        };
+        CartLine: {
+            /**
+             * Format: int32
+             * @description Only when fewer are left than wanted
+             */
+            available?: number;
+            imageUrl?: string;
+            /** Format: int64 */
+            listPrice: number;
+            name: string;
+            /** Format: int64 */
+            price: number;
+            /** @enum {string} */
+            problem?: "NOT_SOLD" | "OUT_OF_STOCK" | "NOT_ENOUGH";
+            /** Format: int32 */
+            quantity: number;
+            sku: string;
+            slug: string;
+            /** Format: int64 */
+            variantId: number;
+        };
+        CartResponse: {
+            /** Format: int32 */
+            count: number;
+            lines: components["schemas"]["CartLine"][];
+            ready: boolean;
+            /** Format: int64 */
+            subtotal: number;
         };
         CategoryFilters: {
             brands: components["schemas"]["Option"][];
@@ -990,6 +1121,12 @@ export interface components {
         LoginRequest: {
             email: string;
             password: string;
+        };
+        MergeResponse: {
+            /** Format: int32 */
+            added: number;
+            /** @description Some goods were left out or reduced */
+            reduced: boolean;
         };
         MovementResponse: {
             /** Format: int32 */
@@ -1155,6 +1292,16 @@ export interface components {
             fullName: string;
             phone?: string;
         };
+        QuantityRequest: {
+            /** Format: int32 */
+            quantity: number;
+        };
+        Rate: {
+            /** Format: int64 */
+            fee: number;
+            /** @enum {string} */
+            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+        };
         RegisterRequest: {
             acceptPrivacy: boolean;
             /** Format: email */
@@ -1176,6 +1323,15 @@ export interface components {
         };
         SessionResponse: {
             accessToken: string;
+        };
+        ShippingQuote: {
+            /** Format: int64 */
+            fee: number;
+            /** @enum {string} */
+            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+        };
+        ShippingRates: {
+            rates: components["schemas"]["Rate"][];
         };
         ShopProduct: {
             brandName: string;
@@ -1974,6 +2130,68 @@ export interface operations {
             };
         };
     };
+    all: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingRates"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShippingRates"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingRates"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     specList: {
         parameters: {
             query: {
@@ -2405,7 +2623,7 @@ export interface operations {
             };
         };
     };
-    all: {
+    all_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3050,6 +3268,181 @@ export interface operations {
             };
         };
     };
+    view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                guest_cart?: string;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    add: {
+        parameters: {
+            query?: never;
+            header?: {
+                Origin?: string;
+            };
+            path?: never;
+            cookie?: {
+                guest_cart?: string;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddToCartRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    change: {
+        parameters: {
+            query?: never;
+            header?: {
+                Origin?: string;
+            };
+            path: {
+                variantId: number;
+            };
+            cookie?: {
+                guest_cart?: string;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuantityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: {
+                Origin?: string;
+            };
+            path: {
+                variantId: number;
+            };
+            cookie?: {
+                guest_cart?: string;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    merge: {
+        parameters: {
+            query?: never;
+            header?: {
+                Origin?: string;
+            };
+            path?: never;
+            cookie?: {
+                guest_cart?: string;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergeResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     categories: {
         parameters: {
             query?: never;
@@ -3448,6 +3841,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductCard"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    quote: {
+        parameters: {
+            query: {
+                province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingQuote"];
                 };
             };
             /** @description Error */

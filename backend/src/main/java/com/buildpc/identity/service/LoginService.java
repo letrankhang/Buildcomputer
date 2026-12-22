@@ -4,6 +4,7 @@ import java.time.Duration;
 
 import com.buildpc.common.ratelimit.RateLimiter;
 import com.buildpc.common.ratelimit.RateLimiter.Limit;
+import com.buildpc.common.security.SecretHash;
 import com.buildpc.identity.entity.AppUser;
 import com.buildpc.identity.repository.AppUserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;

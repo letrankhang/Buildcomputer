@@ -1,3 +1,5 @@
+import { PROVINCES } from "@/lib/provinces";
+
 export const ACTIONS: Record<string, string> = {
   STAFF_LOGIN: "Nhân viên đăng nhập",
   ACCOUNT_CREATED: "Tạo tài khoản",
@@ -7,9 +9,11 @@ export const ACTIONS: Record<string, string> = {
   PERMISSIONS_CHANGED: "Đổi quyền cấp thêm",
   PRICE_CHANGED: "Đổi giá",
   STOCK_APPROVED: "Duyệt phiếu kho",
+  SHIPPING_CHANGED: "Đổi phí giao hàng",
 };
 
 export const FIELDS: Record<string, string> = {
+  ...PROVINCES,
   fullName: "Họ tên",
   phone: "Số điện thoại",
   role: "Vai trò",
