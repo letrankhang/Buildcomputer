@@ -183,6 +183,12 @@
             },
             "type" : "array"
           },
+          "onlinePayments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PaymentEvent"
+            },
+            "type" : "array"
+          },
           "order" : {
             "$ref" : "#/components/schemas/OrderResponse"
           },
@@ -193,7 +199,7 @@
             "$ref" : "#/components/schemas/RefundInfo"
           }
         },
-        "required" : [ "customerEmail", "goods", "goodsReturned", "history", "order" ],
+        "required" : [ "customerEmail", "goods", "goodsReturned", "history", "onlinePayments", "order" ],
         "type" : "object"
       },
       "AuditEntryResponse" : {
@@ -1047,6 +1053,18 @@
         "required" : [ "email" ],
         "type" : "object"
       },
+      "GatewayInfo" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "name" ],
+        "type" : "object"
+      },
       "GoodsLine" : {
         "properties" : {
           "name" : {
@@ -1355,7 +1373,7 @@
           },
           "paymentMethods" : {
             "items" : {
-              "enum" : [ "COD", "BANK_TRANSFER" ],
+              "enum" : [ "COD", "BANK_TRANSFER", "ONLINE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -1437,8 +1455,13 @@
           "note" : {
             "type" : "string"
           },
+          "payBefore" : {
+            "description" : "Only while an online payment is awaited",
+            "format" : "date-time",
+            "type" : "string"
+          },
           "paymentMethod" : {
-            "enum" : [ "COD", "BANK_TRANSFER" ],
+            "enum" : [ "COD", "BANK_TRANSFER", "ONLINE" ],
             "type" : "string"
           },
           "paymentStatus" : {
@@ -1512,7 +1535,7 @@
             "type" : "integer"
           },
           "paymentMethod" : {
-            "enum" : [ "COD", "BANK_TRANSFER" ],
+            "enum" : [ "COD", "BANK_TRANSFER", "ONLINE" ],
             "type" : "string"
           },
           "paymentStatus" : {
@@ -1854,6 +1877,30 @@
         "required" : [ "fits", "inStock", "listPrice", "name", "price", "results", "slug", "variantId" ],
         "type" : "object"
       },
+      "PaymentEvent" : {
+        "properties" : {
+          "amount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "outcome" : {
+            "enum" : [ "ACCEPTED", "FAILED", "WRONG_AMOUNT", "EXTRA", "UNKNOWN_ORDER" ],
+            "type" : "string"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "transactionId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "outcome", "provider", "receivedAt", "transactionId" ],
+        "type" : "object"
+      },
       "PaymentRequest" : {
         "properties" : {
           "note" : {
@@ -1864,6 +1911,27 @@
           }
         },
         "required" : [ "note" ],
+        "type" : "object"
+      },
+      "PaymentSession" : {
+        "properties" : {
+          "url" : {
+            "format" : "uri",
+            "type" : "string"
+          }
+        },
+        "required" : [ "url" ],
+        "type" : "object"
+      },
+      "PaymentSessionRequest" : {
+        "properties" : {
+          "provider" : {
+            "maxLength" : 32,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "provider" ],
         "type" : "object"
       },
       "PermissionOption" : {
@@ -1917,7 +1985,7 @@
             "type" : "string"
           },
           "paymentMethod" : {
-            "enum" : [ "COD", "BANK_TRANSFER" ],
+            "enum" : [ "COD", "BANK_TRANSFER", "ONLINE" ],
             "type" : "string"
           }
         },
@@ -8066,6 +8134,83 @@
           }
         },
         "tags" : [ "order-controller" ]
+      }
+    },
+    "/api/v1/payments/gateways" : {
+      "get" : {
+        "operationId" : "gateways",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/GatewayInfo"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "online-payment-controller" ]
+      }
+    },
+    "/api/v1/payments/{code}/session" : {
+      "post" : {
+        "operationId" : "open",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentSessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaymentSession"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "online-payment-controller" ]
       }
     },
     "/api/v1/products" : {

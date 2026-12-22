@@ -3,6 +3,7 @@ package com.buildpc.order.entity;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.buildpc.assembly.dto.Machine;
 import com.buildpc.order.dto.InvoiceInfo;
@@ -117,6 +118,11 @@ public class Order {
     @JoinColumn(name = "order_id", nullable = false, updatable = false)
     @OrderBy("id")
     private List<OrderStatusChange> history = new ArrayList<>();
+
+    public Optional<Instant> payableOnlineUntil() {
+        return paymentMethod == PaymentMethod.ONLINE && status == OrderStatus.PENDING
+                && paymentStatus == PaymentStatus.UNPAID ? Optional.of(expiresAt) : Optional.empty();
+    }
 
     public void moveTo(OrderStatus next, String changedBy, String reason, Instant time) {
         if (status == null ? next != OrderStatus.PENDING : !status.canMoveTo(next)) {

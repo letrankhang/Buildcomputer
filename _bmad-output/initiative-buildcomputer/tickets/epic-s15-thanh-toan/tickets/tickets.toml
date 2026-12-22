@@ -1,0 +1,16 @@
+# Story của epic-s15-thanh-toan. Thứ tự bảng là thứ tự làm.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Khách trả tiền qua cổng và đơn tự ghi nhận"
+description = "Lớp kết nối cổng, cổng thử nghiệm, webhook, đối soát, trang chờ và kết quả, giao dịch trong màn đơn của nhân viên."
+verify = "OnlinePaymentTest qua; infra/verify-feature.sh thanh-toan qua."
+covers = ["E15-REQ-01", "E15-REQ-02", "E15-REQ-03", "E15-REQ-04", "E15-REQ-05", "E15-REQ-06", "E15-REQ-07"]
+invariants = ["INV-2", "INV-3", "INV-6", "INV-8", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S15, dulieu, luong", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã KH-14"]
+after = []
+hitl = false
+risk = "medium"
+refine = true

@@ -8,6 +8,7 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 import { http } from "@/lib/http";
 import {
   ASSEMBLY_STATUSES,
+  getOrder,
   type Order,
   ORDER_STATUSES,
   orderKey,
@@ -15,12 +16,10 @@ import {
   PAYMENT_STATUSES,
 } from "@/lib/orders";
 import { PROVINCES } from "@/lib/provinces";
+import { PayOnline } from "./pay-online";
 
 export function OrderView({ code }: { code: string }) {
-  const order = useQuery({
-    queryKey: orderKey(code),
-    queryFn: async () => (await http.get<Order>(`/orders/${code}`)).data,
-  });
+  const order = useQuery({ queryKey: orderKey(code), queryFn: () => getOrder(code) });
   if (order.error) {
     return <LoadError error={order.error} retry={() => void order.refetch()} />;
   }
@@ -49,6 +48,8 @@ function OrderContent({ order }: { order: Order }) {
         </p>
       )}
       <CancelOrder order={order} />
+
+      {order.payBefore && <PayOnline order={order} payBefore={order.payBefore} />}
 
       {transfer && (
         <section className="mt-6 rounded-panel border border-primary p-4">

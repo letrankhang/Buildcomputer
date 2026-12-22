@@ -2,6 +2,7 @@ package com.buildpc.order.service;
 
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -42,6 +43,7 @@ public class OrderService {
     static final String PLACED = "order.placed";
     private static final String CODE_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
     private static final int CODE_LENGTH = 8;
+    private static final Duration ONLINE_TIME = Duration.ofMinutes(15);
 
     record OrderEvent(String code) {
     }
@@ -107,9 +109,11 @@ public class OrderService {
         order.setInvoiceInfo(request.invoice());
         order.setNote(request.note().strip());
         order.setCreatedAt(now);
-        if (request.paymentMethod() == PaymentMethod.BANK_TRANSFER) {
-            order.setExpiresAt(now.plus(settings.bank().transferTime()));
-        }
+        order.setExpiresAt(switch (request.paymentMethod()) {
+            case COD -> null;
+            case BANK_TRANSFER -> now.plus(settings.bank().transferTime());
+            case ONLINE -> now.plus(ONLINE_TIME);
+        });
         price.lines().forEach(line -> order.getItems().add(new OrderItem(line)));
         order.moveTo(OrderStatus.PENDING, accounts.email(userId), "", now);
         orders.save(order);
@@ -148,7 +152,7 @@ public class OrderService {
     public int cancelExpired(int size) {
         var expired = orders.lockExpired(clock.instant(), size);
         for (var order : expired) {
-            workflow.cancel(order, null, "Quá hạn chuyển khoản");
+            workflow.cancel(order, null, "Quá hạn thanh toán");
         }
         return expired.size();
     }

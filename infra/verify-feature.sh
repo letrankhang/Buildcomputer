@@ -14,6 +14,7 @@ fi
 export COMPOSE_PROJECT_NAME=buildpc-e2e HTTP_PORT=8088 DB_PORT=5455 REDIS_PORT=6390 S3_PORT=8343 APP_PROFILE=dev
 export DB_PASSWORD=e2e-only ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=e2e-only-password
 export E2E_BASE_URL=http://localhost:8088
+export PAYMENT_FAKE=true
 export S3_ACCESS_KEY=e2e S3_SECRET_KEY=e2e-only
 # Codes must reach the log, and no real mail may be sent.
 export BACKUP_DIR=./backups/e2e

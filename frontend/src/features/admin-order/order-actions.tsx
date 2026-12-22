@@ -21,7 +21,10 @@ export function OrderActions({ data }: { data: AdminOrder }) {
   const mayMoveGoods = permissions.includes("stock:write");
   const paymentDue =
     paymentStatus === "UNPAID" &&
-    (cod ? status === "SHIPPING" : status === "PENDING" || status === "CANCELLED");
+    (cod
+      ? status === "SHIPPING"
+      : order.paymentMethod === "BANK_TRANSFER" &&
+        (status === "PENDING" || status === "CANCELLED"));
 
   async function change(step: string, body?: unknown) {
     try {

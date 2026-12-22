@@ -10,6 +10,14 @@ import { type AdminOrder, adminOrderKey, getOrder } from "./api";
 import { AssemblyTicket } from "./assembly-ticket";
 import { OrderActions } from "./order-actions";
 
+const ONLINE_OUTCOMES: Record<AdminOrder["onlinePayments"][number]["outcome"], string> = {
+  ACCEPTED: "đã ghi nhận",
+  FAILED: "không thành công",
+  WRONG_AMOUNT: "sai số tiền, cần kiểm tra và hoàn lại",
+  EXTRA: "trả thừa, cần hoàn lại",
+  UNKNOWN_ORDER: "không rõ đơn",
+};
+
 export function OrderDetail({ code }: { code: string }) {
   const order = useQuery({ queryKey: adminOrderKey(code), queryFn: () => getOrder(code) });
   if (order.error) {
@@ -88,6 +96,21 @@ function Content({ data }: { data: AdminOrder }) {
         {order.assemblyFee > 0 && `phí lắp ráp ${formatMoney(order.assemblyFee)}, `}tổng{" "}
         <span className="font-semibold">{formatMoney(order.total)}</span>
       </p>
+      {data.onlinePayments.length > 0 && (
+        <>
+          <h2 className="mt-8 text-xl font-semibold">Giao dịch online</h2>
+          <ul className="mt-2">
+            {data.onlinePayments.map(({ provider, transactionId, amount, outcome, receivedAt }) => (
+              <li key={`${provider}-${transactionId}`} className="wrap-anywhere">
+                {formatMoney(amount)}, {ONLINE_OUTCOMES[outcome]}
+                <span className="block text-sm text-ink-muted">
+                  {provider}, {transactionId}, {formatDateTime(receivedAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {data.goods.some(({ serials }) => serials.length > 0) && (
         <>
           <h2 className="mt-8 text-xl font-semibold">Serial đã xuất</h2>

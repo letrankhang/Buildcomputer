@@ -36,6 +36,9 @@ class OrderMails {
                 + MoneyText.of(line.unitPrice() * line.quantity())).collect(Collectors.joining("\n"));
         var transfer = view.transfer();
         var payment = order.getPaymentMethod() == PaymentMethod.COD ? "Bạn trả tiền khi nhận hàng."
+                : view.payBefore() != null ? "Vui lòng thanh toán trước %s, nếu không đơn sẽ tự hủy: %s/thanh-toan"
+                        .formatted(TIME.format(view.payBefore()), link(code))
+                : order.getPaymentMethod() == PaymentMethod.ONLINE ? "Trạng thái thanh toán có trong trang đơn hàng."
                 : transfer == null ? "Trạng thái chuyển khoản có trong trang đơn hàng." : """
                 Vui lòng chuyển khoản trước %s, nếu không đơn sẽ tự hủy.
                 Ngân hàng: %s

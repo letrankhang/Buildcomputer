@@ -15,7 +15,7 @@ type InvoiceInput = z.input<typeof invoice>;
 
 export const checkoutSchema = (withInvoice: boolean) =>
   z.object({
-    paymentMethod: z.enum(["COD", "BANK_TRANSFER"], "Chọn cách thanh toán"),
+    paymentMethod: z.enum(["COD", "BANK_TRANSFER", "ONLINE"], "Chọn cách thanh toán"),
     note: z.string().trim().max(500, "Tối đa 500 ký tự"),
     invoice: withInvoice ? invoice : z.custom<InvoiceInput>().transform(() => undefined),
   });

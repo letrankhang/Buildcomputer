@@ -1,5 +1,5 @@
 package com.buildpc.order.dto;
 
 public enum PaymentMethod {
-    COD, BANK_TRANSFER
+    COD, BANK_TRANSFER, ONLINE
 }
