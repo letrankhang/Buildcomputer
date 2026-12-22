@@ -106,11 +106,12 @@ Khách tự đăng ký, đăng nhập và lấy lại mật khẩu; nhân viên 
 - Open question: Khi đăng ký bằng email đã có tài khoản, chủ email nhận được gì? Cách 1: vẫn nhận OTP, nhập đúng thì được báo đã có tài khoản. Cách 2: nhận email báo đã có tài khoản.
 - Open question: Form đăng ký có cần khách đồng ý chính sách bảo mật và lưu lại không? Đặc tả chức năng yêu cầu lưu sự đồng ý nhưng không spec nào nhận.
 - Open question: Đã có tài khoản doanh nghiệp Zalo và mẫu tin OTP chưa? Phương án tạm trong spec: mở đăng ký bằng email trước.
-- Assumption: Admin đầu tiên được tạo từ biến môi trường. Spec chưa nói tài khoản này từ đâu ra.
+- Decision: 2026-12-22, chủ repo duyệt. Admin đầu tiên được tạo từ biến môi trường. Spec chưa nói tài khoản này từ đâu ra.
 - Assumption: Form đăng ký gồm họ tên, email và mật khẩu.
-- Assumption: Mỗi lần làm mới, refresh token mới có lại đủ hạn 14 ngày hoặc 12 giờ.
-- Assumption: Theo đúng spec, không có thời gian ân hạn. Mất mạng đúng lúc làm mới phiên có thể khiến khách phải đăng nhập lại.
-- Assumption: Giới hạn khởi điểm, sửa được bằng cấu hình: 30 lần đăng nhập sai mỗi 15 phút theo IP; gửi OTP 5 lần mỗi giờ theo người nhận và 20 lần mỗi giờ theo IP.
-- Assumption: Khi Redis lỗi, đăng nhập vẫn chạy nhưng tạm không đếm được số lần sai.
+- Decision: 2026-12-22, chủ repo duyệt. Mỗi lần làm mới, refresh token mới có lại đủ hạn 14 ngày hoặc 12 giờ.
+- Decision: 2026-12-22, chủ repo duyệt. Theo đúng spec, không có thời gian ân hạn. Mất mạng đúng lúc làm mới phiên có thể khiến khách phải đăng nhập lại.
+- Decision: 2026-12-22, chủ repo duyệt. Giới hạn khởi điểm theo IP là 30 lần đăng nhập sai mỗi 15 phút, sửa được bằng cấu hình.
+- Assumption: Giới hạn gửi OTP khởi điểm, sửa được bằng cấu hình: 5 lần mỗi giờ theo người nhận và 20 lần mỗi giờ theo IP.
+- Decision: 2026-12-22, chủ repo duyệt. Khi Redis lỗi, đăng nhập vẫn chạy nhưng tạm không đếm được số lần sai.
 - Assumption: Đặt lại mật khẩu sẽ đăng xuất mọi thiết bị. Spec chỉ nói điều này cho khóa tài khoản và đổi quyền.
 - Assumption: Ở máy phát triển, OTP được ghi ra log thay cho gửi thật. Profile `prod` không bao giờ ghi.
