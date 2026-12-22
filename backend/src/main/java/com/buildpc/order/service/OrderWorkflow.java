@@ -2,7 +2,9 @@ package com.buildpc.order.service;
 
 import java.time.Clock;
 
+import com.buildpc.assembly.service.AssemblyService;
 import com.buildpc.common.outbox.OutboxService;
+import com.buildpc.inventory.service.StockDocumentService;
 import com.buildpc.inventory.service.StockService;
 import com.buildpc.order.dto.OrderStatus;
 import com.buildpc.order.dto.PaymentStatus;
@@ -23,6 +25,8 @@ class OrderWorkflow {
     }
 
     private final StockService stocks;
+    private final StockDocumentService documents;
+    private final AssemblyService assembly;
     private final ShipmentRepository shipments;
     private final RefundRepository refunds;
     private final OutboxService outbox;
@@ -33,6 +37,9 @@ class OrderWorkflow {
             throw OrderException.wrongStatus();
         }
         order.moveTo(next, by, note, clock.instant());
+        if (next == OrderStatus.COMPLETED || next == OrderStatus.CANCELLED) {
+            stocks.close(order.getCode());
+        }
         outbox.publish(CHANGED, new OrderChanged(order.getCode(), next));
     }
 
@@ -43,16 +50,18 @@ class OrderWorkflow {
             throw OrderException.conflict("GOODS_NOT_BACK", "Kho cần nhận lại hàng trước khi hủy đơn");
         }
         move(order, OrderStatus.CANCELLED, by, reason);
+        var issued = assembly.cancel(order.getCode());
         if (!sent) {
-            stocks.release(order.getCode());
+            issued.ifPresentOrElse(document -> documents.takeBack(by, order.getCode(), document),
+                    () -> stocks.release(order.getCode()));
         }
         order.setCancelRequest(null);
         if (order.getPaymentStatus() == PaymentStatus.PAID) {
-            requestRefund(order);
+            requestRefund(order, order.getTotal() - (issued.isPresent() ? order.getAssemblyFee() : 0));
         }
     }
 
-    void requestRefund(Order order) {
-        refunds.save(new Refund(order.getId(), order.getTotal(), clock.instant()));
+    void requestRefund(Order order, long amount) {
+        refunds.save(new Refund(order.getId(), amount, clock.instant()));
     }
 }

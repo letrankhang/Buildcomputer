@@ -78,9 +78,10 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
     addresses.find(({ isDefault }) => isDefault) ??
     addresses[0];
   const lines = cart.lines.map(({ variantId, quantity }) => ({ variantId, quantity }));
+  const assemblyIds = cart.assemblies.map(({ id }) => id);
   const preview = useQuery({
-    queryKey: ["order-preview", address?.province, lines],
-    queryFn: () => previewOrder({ province: address?.province ?? "HA_NOI", lines }),
+    queryKey: ["order-preview", address?.province, lines, assemblyIds],
+    queryFn: () => previewOrder({ province: address?.province ?? "HA_NOI", lines, assemblyIds }),
     enabled: address !== undefined,
     placeholderData: keepPreviousData,
   });
@@ -108,6 +109,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
         ...values,
         addressId: address.id,
         lines,
+        assemblyIds,
         expectedTotal: price.total,
       });
       onPlaced();
@@ -240,8 +242,14 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
           <dl aria-live="polite" className="mt-4 border-t border-line pt-3">
             <Amount label="Tiền hàng" value={price.subtotal} />
             <Amount label="Phí giao hàng" value={price.shippingFee} />
+            {price.assemblyFee > 0 && <Amount label="Phí lắp ráp" value={price.assemblyFee} />}
             <Amount label="Tổng cộng" value={price.total} strong />
           </dl>
+        )}
+        {price && price.assemblyFee > 0 && (
+          <p className="mt-2 text-sm text-ink-muted">
+            Phí lắp ráp không được hoàn khi máy đã bắt đầu lắp.
+          </p>
         )}
         <div className="mt-3">
           <FormAlert

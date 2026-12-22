@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.buildpc.assembly.dto.Machine;
 import com.buildpc.order.dto.InvoiceInfo;
 import com.buildpc.order.dto.OrderStatus;
 import com.buildpc.order.dto.PaymentMethod;
@@ -88,6 +89,10 @@ public class Order {
 
     @Column(nullable = false, updatable = false, length = 500)
     private String note;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false, updatable = false)
+    private List<Machine> machines = List.of();
 
     private Instant expiresAt;
 

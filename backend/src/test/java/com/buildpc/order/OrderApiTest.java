@@ -80,6 +80,7 @@ class OrderApiTest {
             jdbc.update("delete from user_address where user_id = ?", user);
             jdbc.update("delete from app_user where id = ?", user);
         }
+        jdbc.update("delete from open_sale");
         jdbc.update("delete from product_variant where sku like ?", "%" + mark);
         jdbc.update("delete from product where slug like ?", "%" + mark);
         jdbc.update("delete from brand where slug like ?", "%" + mark);
@@ -197,13 +198,14 @@ class OrderApiTest {
     void the_mail_has_what_the_customer_needs_to_pay() throws Exception {
         String code = JsonPath.read(created(place(customer, UUID.randomUUID(),
                 form(130_000, "BANK_TRANSFER", line(mouse, 1)))), "$.code");
+        jdbc.update("update orders set assembly_fee = 20000, total = total + 20000 where code = ?", code);
         var payload = jdbc.queryForObject("select payload::text from outbox_event where event_type = 'order.placed'",
                 String.class);
         handlers.stream().filter(handler -> handler.eventType().equals("order.placed")).findFirst().orElseThrow()
                 .handle(new OutboxMessage(1, "order.placed", payload));
         var mail = ArgumentCaptor.forClass(String.class);
         Mockito.verify(mailer).send(Mockito.eq("a" + mark + "@example.com"), Mockito.contains(code), mail.capture());
-        assertThat(mail.getValue()).contains("130.000đ", "0123456789", "Nội dung: " + code,
+        assertThat(mail.getValue()).contains("Phí lắp ráp: 20.000đ", "Tổng cộng: 150.000đ", "0123456789", "Nội dung: " + code,
                 "https://shop.example/don-hang/" + code);
     }
 

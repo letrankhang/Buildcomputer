@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.buildpc.assembly.service.AssemblyService;
 import com.buildpc.setting.service.StoreSettingService;
 import org.springframework.data.domain.PageRequest;
 import com.buildpc.common.web.PageResponse;
@@ -48,6 +49,8 @@ public class OrderService {
     private final OrderRepository orders;
     private final IdempotencyKeys keys;
     private final OrderPricing pricing;
+    private final OrderMachines machines;
+    private final AssemblyService assembly;
     private final AddressService addresses;
     private final StockService stocks;
     private final CartService carts;
@@ -61,8 +64,9 @@ public class OrderService {
     private final SecureRandom random = new SecureRandom();
 
     @Transactional(readOnly = true)
-    public OrderPreview preview(PreviewRequest request) {
-        return pricing.price(request.province(), request.lines());
+    public OrderPreview preview(long userId, PreviewRequest request) {
+        return pricing.price(request.province(), request.lines(),
+                machines.chosen(userId, request.assemblyIds(), request.lines()));
     }
 
     @Transactional
@@ -78,7 +82,8 @@ public class OrderService {
             return ofUser(userId, used.get().orderCode());
         }
         var shipTo = shipTo(userId, request.addressId());
-        var price = pricing.price(shipTo.province(), request.lines());
+        var assemblies = machines.chosen(userId, request.assemblyIds(), request.lines());
+        var price = pricing.price(shipTo.province(), request.lines(), assemblies);
         if (!price.total().equals(request.expectedTotal())) {
             throw OrderException.conflict("PRICE_CHANGED",
                     "Giá hoặc phí giao hàng vừa thay đổi. Vui lòng xem lại tổng tiền rồi đặt lại");
@@ -95,7 +100,9 @@ public class OrderService {
         order.setPaymentMethod(request.paymentMethod());
         order.setSubtotal(price.subtotal());
         order.setShippingFee(price.shippingFee());
+        order.setAssemblyFee(price.assemblyFee());
         order.setTotal(price.total());
+        order.setMachines(machines.of(price.lines(), assemblies));
         order.setShipTo(shipTo);
         order.setInvoiceInfo(request.invoice());
         order.setNote(request.note().strip());
@@ -128,7 +135,10 @@ public class OrderService {
         var order = orders.lockOwn(code, userId).orElseThrow(() -> OrderException.notFound("đơn hàng này"));
         switch (order.getStatus()) {
             case PENDING -> workflow.cancel(order, accounts.email(userId), reason.strip());
-            case PROCESSING -> order.setCancelRequest(reason.strip());
+            case PROCESSING -> {
+                order.setCancelRequest(reason.strip());
+                assembly.hold(code, true);
+            }
             default -> throw OrderException.wrongStatus();
         }
         return views.full(order);

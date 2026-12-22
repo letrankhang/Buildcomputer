@@ -14,4 +14,6 @@ public interface StockReservationRepository extends JpaRepository<StockReservati
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from StockReservation r where r.id.reference = :reference order by r.id.variantId")
     List<StockReservation> lockByReference(String reference);
+
+    List<StockReservation> findByIdReference(String reference);
 }

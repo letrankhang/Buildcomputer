@@ -18,5 +18,6 @@ public record StoreSettings(
         String bankAccount,
         @NotNull @Size(max = 100) @Pattern(regexp = "\\P{Cc}*") String bankOwner,
         @NotNull @Min(1) @Max(168) Integer transferHours,
+        @Min(0) @Max(100_000_000) Long assemblyFee,
         @NotNull Integer version) {
 }

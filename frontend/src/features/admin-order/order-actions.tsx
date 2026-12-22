@@ -14,7 +14,7 @@ import { ShipOrder } from "./ship-order";
 export function OrderActions({ data }: { data: AdminOrder }) {
   const queryClient = useQueryClient();
   const permissions = usePermissions();
-  const { order, cancelReason, goodsReturned, refund } = data;
+  const { order, cancelReason, goods, goodsReturned, refund } = data;
   const { code, status, paymentStatus } = order;
   const cod = order.paymentMethod === "COD";
   const mayProcess = permissions.includes("order:process");
@@ -78,8 +78,9 @@ export function OrderActions({ data }: { data: AdminOrder }) {
         )}
         {mayMoveGoods &&
           cancelReason === undefined &&
+          (order.assembly === undefined || order.assembly === "PASSED") &&
           (status === "PROCESSING" || (status === "DELIVERY_FAILED" && !goodsReturned)) && (
-            <ShipOrder order={order} onShip={(request) => change("ship", request)} />
+            <ShipOrder order={order} goods={goods} onShip={(request) => change("ship", request)} />
           )}
         {status === "SHIPPING" && mayProcess && (
           <>
@@ -117,7 +118,7 @@ export function OrderActions({ data }: { data: AdminOrder }) {
             <ReasonAction
               trigger={{ variant: "ghost", children: "Hủy đơn" }}
               title={`Hủy đơn ${code}?`}
-              description="Khách sẽ thấy lý do này. Đơn đã trả tiền sẽ chờ Admin duyệt hoàn tiền."
+              description="Khách sẽ thấy lý do này. Đơn đã trả tiền sẽ chờ Admin duyệt hoàn tiền. Phí lắp ráp không hoàn khi máy đã bắt đầu lắp."
               confirm="Đồng ý hủy"
               danger
               onConfirm={(reason) => change("cancel", { reason })}

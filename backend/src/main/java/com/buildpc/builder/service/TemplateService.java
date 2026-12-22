@@ -70,7 +70,7 @@ public class TemplateService {
         builds.delete(id);
     }
 
-    private BuildTemplate get(long id) {
+    BuildTemplate get(long id) {
         return toResponse(builds.template(id).orElseThrow(BuilderException::notFound),
                 builds.items(List.of(id)).getOrDefault(id, List.of()));
     }

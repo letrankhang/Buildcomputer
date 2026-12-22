@@ -82,6 +82,6 @@ public class SavedBuildController {
     @PostMapping("/{id}/add-to-cart")
     public CartResponse addToCart(@CurrentUserId Long me, @PathVariable long id,
             @Valid @RequestBody BuyBuildRequest body) {
-        return builds.addToCart(me, id, body.acceptWarnings());
+        return builds.addToCart(me, id, body.acceptWarnings(), body.assemble());
     }
 }

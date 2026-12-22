@@ -7,32 +7,40 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { showApiError } from "@/lib/form-error";
 import type { Order } from "@/lib/orders";
-import type { ShipRequest } from "./api";
-import { shipSchema } from "./ship-schema";
+import type { AdminOrder, ShipRequest } from "./api";
+import { SerialFields } from "./serial-fields";
+import { shipSchema, toLines, toSerials } from "./ship-schema";
 
-type ShipOrderProps = { order: Order; onShip: (request: ShipRequest) => Promise<unknown> };
+type Goods = AdminOrder["goods"];
+type ShipOrderProps = {
+  order: Order;
+  goods: Goods;
+  onShip: (request: ShipRequest) => Promise<unknown>;
+};
 
-export function ShipOrder({ order, onShip }: ShipOrderProps) {
+export function ShipOrder({ order, goods, onShip }: ShipOrderProps) {
   const [open, setOpen] = useState(false);
   const again = order.status === "DELIVERY_FAILED";
+  const assembled = order.assembly !== undefined;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>{again ? "Giao lại" : "Xuất kho và giao"}</Button>
+        <Button>{again ? "Giao lại" : assembled ? "Giao máy" : "Xuất kho và giao"}</Button>
       </DialogTrigger>
       <DialogContent
         title={`${again ? "Giao lại" : "Giao"} đơn ${order.code}`}
         description={
           again
             ? "Hàng vẫn ở đơn vị vận chuyển nên tồn kho không đổi."
-            : "Hệ thống lập phiếu xuất và trừ tồn kho ngay."
+            : assembled
+              ? "Linh kiện đã xuất kho khi giao cho kỹ thuật viên."
+              : "Hệ thống lập phiếu xuất và trừ tồn kho ngay."
         }
       >
         <ShipForm
-          lines={again ? [] : order.lines}
+          goods={again || assembled ? [] : goods}
           onShip={async (request) => {
             await onShip(request);
             setOpen(false);
@@ -43,7 +51,7 @@ export function ShipOrder({ order, onShip }: ShipOrderProps) {
   );
 }
 
-function ShipForm({ lines, onShip }: { lines: Order["lines"]; onShip: ShipOrderProps["onShip"] }) {
+function ShipForm({ goods, onShip }: Omit<ShipOrderProps, "order">) {
   const {
     register,
     handleSubmit,
@@ -54,19 +62,13 @@ function ShipForm({ lines, onShip }: { lines: Order["lines"]; onShip: ShipOrderP
     defaultValues: {
       carrier: "",
       trackingCode: "",
-      lines: lines.map(({ variantId, quantity, warrantyMonths }) => ({
-        variantId,
-        needed: quantity,
-        required: warrantyMonths > 0,
-        serials: "",
-      })),
+      lines: toLines(goods),
     },
   });
 
   const submit = handleSubmit(async ({ lines: filled, ...values }) => {
-    const serials = Object.fromEntries(filled.map((line) => [line.variantId, line.serials]));
     try {
-      await onShip({ ...values, serials });
+      await onShip({ ...values, serials: toSerials(filled) });
     } catch (error) {
       showApiError(error, setError, ["carrier", "trackingCode"]);
     }
@@ -80,16 +82,13 @@ function ShipForm({ lines, onShip }: { lines: Order["lines"]; onShip: ShipOrderP
         error={errors.trackingCode?.message}
         {...register("trackingCode")}
       />
-      {lines.map(({ variantId, name, quantity, warrantyMonths }, index) => (
-        <Textarea
-          key={variantId}
-          label={`Serial ${name} (${quantity} cái${warrantyMonths > 0 ? "" : ", không bắt buộc"})`}
-          rows={Math.min(quantity, 4)}
-          autoCapitalize="characters"
-          error={errors.lines?.[index]?.serials?.message}
-          {...register(`lines.${index}.serials`)}
-        />
-      ))}
+      <SerialFields
+        goods={goods}
+        field={(index) => ({
+          error: errors.lines?.[index]?.serials?.message,
+          ...register(`lines.${index}.serials`),
+        })}
+      />
       <FormAlert message={errors.root?.message} />
       <Button type="submit" loading={isSubmitting} className="self-start">
         Xác nhận giao

@@ -3,6 +3,7 @@ package com.buildpc.order.service;
 import java.time.Clock;
 import java.util.Set;
 
+import com.buildpc.assembly.service.AssemblyService;
 import com.buildpc.audit.service.ActorDirectory;
 import com.buildpc.audit.service.AuditService;
 import com.buildpc.audit.service.AuditTarget;
@@ -43,6 +44,7 @@ public class OrderProcessing {
     private final PaymentRepository payments;
     private final RefundRepository refunds;
     private final StockDocumentService documents;
+    private final AssemblyService assembly;
     private final OrderWorkflow workflow;
     private final OrderViews views;
     private final ActorDirectory accounts;
@@ -68,6 +70,9 @@ public class OrderProcessing {
             throw OrderException.conflict("NOT_PAID", "Đơn trả trước chỉ được xác nhận sau khi đã nhận tiền");
         }
         move(actor, order, OrderStatus.PROCESSING, "");
+        if (!order.getMachines().isEmpty()) {
+            assembly.open(code, order.getMachines());
+        }
         return views.forStaff(order);
     }
 
@@ -84,7 +89,7 @@ public class OrderProcessing {
         payments.save(new Payment(order.getId(), order.getPaymentMethod(), order.getTotal(), note.strip(),
                 accounts.email(actor.userId()), clock.instant()));
         if (order.getStatus() == OrderStatus.CANCELLED) {
-            workflow.requestRefund(order);
+            workflow.requestRefund(order, order.getTotal());
         }
         audit.record(actor, "PAYMENT_CONFIRMED", target(order), null, new Money(order.getTotal(), note.strip()));
         return views.forStaff(order);
@@ -98,10 +103,12 @@ public class OrderProcessing {
         }
         var before = order.getStatus();
         move(actor, order, OrderStatus.SHIPPING, "");
-        var document = before == OrderStatus.PROCESSING ? documents.issueReserved(actor.userId(), code, request.serials())
+        var by = accounts.email(actor.userId());
+        var document = before == OrderStatus.PROCESSING
+                ? assembly.finishedGoods(code).orElseGet(() -> documents.issueReserved(by, code, request.serials()))
                 : withCarrier(order).getDocumentId();
         shipments.save(new Shipment(order.getId(), request.carrier().strip(), request.trackingCode().strip(),
-                document, accounts.email(actor.userId()), clock.instant()));
+                document, by, clock.instant()));
         return views.forStaff(order);
     }
 
@@ -119,7 +126,7 @@ public class OrderProcessing {
             throw OrderException.wrongStatus();
         }
         var shipment = withCarrier(order);
-        shipment.takenBack(documents.takeBack(actor.userId(), code, shipment.getDocumentId()));
+        shipment.takenBack(documents.takeBack(accounts.email(actor.userId()), code, shipment.getDocumentId()));
         return views.forStaff(order);
     }
 
@@ -146,6 +153,7 @@ public class OrderProcessing {
     public AdminOrderResponse declineCancel(String code) {
         var order = lock(code);
         order.setCancelRequest(null);
+        assembly.hold(code, false);
         return views.forStaff(order);
     }
 

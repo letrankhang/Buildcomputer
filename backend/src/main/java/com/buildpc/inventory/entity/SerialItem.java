@@ -34,4 +34,8 @@ public class SerialItem {
         this.serial = serial;
         this.documentId = documentId;
     }
+
+    public void moveTo(long otherDocumentId) {
+        documentId = otherDocumentId;
+    }
 }

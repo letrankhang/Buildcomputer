@@ -10,10 +10,19 @@ const form = {
   bankAccount: "",
   bankOwner: "",
   transferHours: "24",
+  assemblyFee: "",
 };
 
 it("accepts a shop without contact details and bank account", () => {
   expect(settingsSchema.parse(form).transferHours).toBe(24);
+});
+
+it.each([
+  ["", undefined],
+  ["0", 0],
+  ["500.000", 500_000],
+])("reads the assembly fee %j as %s", (assemblyFee, fee) => {
+  expect(settingsSchema.parse({ ...form, assemblyFee }).assemblyFee).toBe(fee);
 });
 
 it("names the missing parts of a bank account", () => {
@@ -26,6 +35,7 @@ it.each([
   ["email", "x"],
   ["bankAccount", "12 34"],
   ["transferHours", "0"],
+  ["assemblyFee", "100.000.001"],
 ])("refuses %s %s", (field, value) => {
   const result = settingsSchema.safeParse({ ...form, [field]: value });
   expect(result.error?.issues.map(({ path }) => path[0])).toContain(field);

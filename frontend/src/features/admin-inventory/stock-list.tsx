@@ -98,7 +98,10 @@ export function StockList() {
                     >
                       {stock.sku}
                     </Link>
-                    <p className="text-sm text-ink-muted">{stock.name}</p>
+                    <p className="text-sm text-ink-muted">
+                      {stock.name}
+                      {stock.assembledFromParts && ", ghép từ linh kiện"}
+                    </p>
                   </td>
                   <td className="py-3 pr-4">{stock.onHand}</td>
                   <td className="py-3 pr-4">{stock.reserved}</td>
@@ -107,7 +110,11 @@ export function StockList() {
                     {stock.low && <span className="ml-2 text-sm text-danger">Sắp hết</span>}
                   </td>
                   <td className="py-3 pr-4">
-                    {mayWrite ? <ThresholdDialog stock={stock} /> : stock.lowThreshold}
+                    {mayWrite && !stock.assembledFromParts ? (
+                      <ThresholdDialog stock={stock} />
+                    ) : (
+                      stock.lowThreshold
+                    )}
                   </td>
                 </tr>
               ))}

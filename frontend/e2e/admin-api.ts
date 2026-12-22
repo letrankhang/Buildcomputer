@@ -86,11 +86,13 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
     expect(saved.ok()).toBe(true);
   }
 
-  async function setBankAccount() {
+  async function openShop() {
     const { version } = await send("GET", "settings");
     const bank = { bankName: "E2E-Bank", bankAccount: "0123456789", bankOwner: "CUA HANG E2E" };
     const contact = { name: "Buildcomputer", hotline: "", email: "", address: "" };
-    await send("PUT", "settings", { data: { ...contact, ...bank, transferHours: 24, version } });
+    await send("PUT", "settings", {
+      data: { ...contact, ...bank, transferHours: 24, assemblyFee: 500_000, version },
+    });
   }
 
   async function revenueToday(): Promise<number> {
@@ -103,7 +105,7 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
   return {
     createTemplate,
     revenueToday,
-    setBankAccount,
+    openShop,
     createProduct,
     deliverEverywhereButCaoBang,
   };

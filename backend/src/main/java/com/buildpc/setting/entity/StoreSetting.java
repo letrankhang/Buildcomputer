@@ -47,6 +47,8 @@ public class StoreSetting {
     @Column(nullable = false)
     private int transferHours;
 
+    private Long assemblyFee;
+
     @Version
     @Setter(AccessLevel.NONE)
     private int version;

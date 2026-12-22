@@ -30,6 +30,16 @@ class CartException extends ApiException {
                 "Mỗi sản phẩm mua tối đa " + max + " cái. Cần nhiều hơn, vui lòng liên hệ cửa hàng");
     }
 
+    static CartException noAssembly() {
+        return new CartException(HttpStatus.CONFLICT, "ASSEMBLY_CLOSED", "Chưa thực hiện được",
+                "Cửa hàng hiện không nhận lắp ráp. Bạn vẫn mua được linh kiện");
+    }
+
+    static CartException tooManyAssemblies(int max) {
+        return new CartException(HttpStatus.CONFLICT, "CART_FULL", "Giỏ đã đầy",
+                "Mỗi đơn lắp ráp tối đa " + max + " bộ. Cần nhiều hơn, vui lòng liên hệ cửa hàng");
+    }
+
     static CartException tooManyLines(int max) {
         return new CartException(HttpStatus.CONFLICT, "CART_FULL", "Giỏ đã đầy",
                 "Giỏ chứa tối đa " + max + " loại sản phẩm");

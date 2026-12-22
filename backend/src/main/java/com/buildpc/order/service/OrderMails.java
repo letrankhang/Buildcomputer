@@ -44,18 +44,20 @@ class OrderMails {
                 Số tiền: %s
                 Nội dung: %s""".formatted(TIME.format(transfer.deadline()), transfer.bank(), transfer.account(),
                 transfer.owner(), MoneyText.of(transfer.amount()), transfer.content());
+        var assembly = view.assemblyFee() == 0 ? "" : "\nPhí lắp ráp: " + MoneyText.of(view.assemblyFee());
         return new Mail(accounts.email(order.getUserId()), "Đã nhận đơn hàng " + code, """
                 Cửa hàng đã nhận đơn %s.
 
                 %s
 
-                Phí giao hàng: %s
+                Phí giao hàng: %s%s
                 Tổng cộng: %s
 
                 %s
 
                 Xem đơn hàng: %s
-                """.formatted(code, lines, MoneyText.of(view.shippingFee()), MoneyText.of(view.total()), payment, link(code)));
+                """.formatted(code, lines, MoneyText.of(view.shippingFee()), assembly, MoneyText.of(view.total()), payment,
+                link(code)));
     }
 
     @Transactional(readOnly = true)

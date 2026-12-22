@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { adminApi } from "./admin-api";
-import { register } from "./register";
+import { addAddress, register } from "./register";
 
 test(
   "customer confirms a new price, orders by transfer and gets one order on a 360px screen",
@@ -38,14 +38,7 @@ test(
     await page.getByRole("link", { name: "Đặt hàng" }).click();
     await expect(page).toHaveURL("/dat-hang");
 
-    await page.getByRole("button", { name: "Thêm địa chỉ" }).click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Người nhận").fill("Lê An");
-    await dialog.getByLabel("Số điện thoại").fill("0912345678");
-    await dialog.getByLabel("Tỉnh, thành phố").selectOption("Hà Nội");
-    await dialog.getByLabel("Phường, xã").fill("Hoàn Kiếm");
-    await dialog.getByLabel("Số nhà, tên đường").fill("1 Tràng Tiền");
-    await dialog.getByRole("button", { name: "Lưu địa chỉ" }).click();
+    await addAddress(page);
     const summary = page.getByRole("region", { name: "Đơn hàng" });
     await expect(summary).toContainText("430.000đ");
 

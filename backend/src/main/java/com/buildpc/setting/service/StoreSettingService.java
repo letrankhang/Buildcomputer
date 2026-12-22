@@ -2,6 +2,7 @@ package com.buildpc.setting.service;
 
 import java.time.Duration;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import com.buildpc.audit.service.AuditService;
@@ -29,7 +30,8 @@ public class StoreSettingService {
     @Transactional(readOnly = true)
     public ShopInfo info() {
         var current = current();
-        return new ShopInfo(current.getName(), current.getHotline(), current.getEmail(), current.getAddress());
+        return new ShopInfo(current.getName(), current.getHotline(), current.getEmail(), current.getAddress(),
+                current.getAssemblyFee());
     }
 
     @Transactional(readOnly = true)
@@ -37,6 +39,11 @@ public class StoreSettingService {
         var current = current();
         return new BankAccount(current.getBankName(), current.getBankAccount(), current.getBankOwner(),
                 Duration.ofHours(current.getTransferHours()));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Long> assemblyFee() {
+        return Optional.ofNullable(current().getAssemblyFee());
     }
 
     @Transactional(readOnly = true)
@@ -64,6 +71,7 @@ public class StoreSettingService {
         current.setBankAccount(request.bankAccount().strip());
         current.setBankOwner(request.bankOwner().strip());
         current.setTransferHours(request.transferHours());
+        current.setAssemblyFee(request.assemblyFee());
         settings.flush();
         var after = toResponse(current);
         audit.record(actor, "SETTINGS_CHANGED", new AuditTarget("STORE", StoreSetting.ONLY, after.name()), before,
@@ -79,6 +87,6 @@ public class StoreSettingService {
     private static StoreSettings toResponse(StoreSetting current) {
         return new StoreSettings(current.getName(), current.getHotline(), current.getEmail(),
                 current.getAddress(), current.getBankName(), current.getBankAccount(),
-                current.getBankOwner(), current.getTransferHours(), current.getVersion());
+                current.getBankOwner(), current.getTransferHours(), current.getAssemblyFee(), current.getVersion());
     }
 }

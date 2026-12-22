@@ -56,6 +56,10 @@ test(
     );
     expect(overflow).toBe(0);
     await page.getByRole("button", { name: "Thêm cả bộ vào giỏ" }).click();
+    await page.getByRole("button", { name: "Thêm vào giỏ", exact: true }).click();
+    await expect(page.getByText("Chọn có lắp ráp hay không")).toBeVisible();
+    await page.getByLabel("Chỉ mua linh kiện").check();
+    await page.getByRole("button", { name: "Thêm vào giỏ", exact: true }).click();
     await expect(page).toHaveURL("/gio-hang");
     await expect(
       page.getByRole("list", { name: "Sản phẩm trong giỏ" }).getByRole("listitem"),

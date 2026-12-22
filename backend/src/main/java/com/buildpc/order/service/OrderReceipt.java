@@ -62,6 +62,9 @@ public class OrderReceipt {
                 """.formatted(text(line.name()), text(line.sku()), line.warrantyMonths(), line.quantity(),
                 MoneyText.of(line.unitPrice()), MoneyText.of(line.unitPrice() * line.quantity())))
                 .collect(Collectors.joining());
+        var assembly = order.assemblyFee() == 0 ? "" : """
+                <tr><td colspan="3" class="n">Phí lắp ráp</td><td class="n">%s</td></tr>
+                """.formatted(MoneyText.of(order.assemblyFee()));
         return """
                 <html><head><style>
                 @page { size: A4; margin: 18mm; }
@@ -79,12 +82,12 @@ public class OrderReceipt {
                 <table><thead><tr><th>Sản phẩm</th><th class="n">Số lượng</th><th class="n">Đơn giá</th>
                 <th class="n">Thành tiền</th></tr></thead><tbody>%s
                 <tr><td colspan="3" class="n">Phí giao hàng</td><td class="n">%s</td></tr>
-                <tr class="t"><td colspan="3" class="n">Tổng cộng</td><td class="n">%s</td></tr></tbody></table>
+                %s<tr class="t"><td colspan="3" class="n">Tổng cộng</td><td class="n">%s</td></tr></tbody></table>
                 <p>Phiếu này không thay cho hóa đơn điện tử.</p>
                 </body></html>
                 """.formatted(FONT, text(shop.name()), contact, order.code(), DAY.format(order.createdAt()), text(to.recipient()),
                 text(to.phone()), text(to.street()), text(to.ward()), text(to.province().label()), lines,
-                MoneyText.of(order.shippingFee()), MoneyText.of(order.total()));
+                MoneyText.of(order.shippingFee()), assembly, MoneyText.of(order.total()));
     }
 
     private static String text(String value) {

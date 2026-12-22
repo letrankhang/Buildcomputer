@@ -87,6 +87,11 @@ public class CartController {
         return carts.view(owner(user, guestKey));
     }
 
+    @DeleteMapping("/assemblies/{id}")
+    public CartResponse removeAssembly(@CurrentUserId Long userId, @PathVariable long id) {
+        return carts.removeAssembly(userId, id);
+    }
+
     @PostMapping("/merge")
     public MergeResponse merge(@CurrentUserId Long userId,
             @CookieValue(name = COOKIE, required = false) String guestKey,

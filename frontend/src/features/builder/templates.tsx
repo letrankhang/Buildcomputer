@@ -8,6 +8,7 @@ import { LoadError } from "@/components/ui/load-error";
 import { formatMoney } from "@/lib/format";
 import { http } from "@/lib/http";
 import { BuildLines } from "./build-lines";
+import { Bundles, UseForBundle } from "./bundles";
 import { type BuildTemplate, PURPOSES, templatesKey, useBuildChange } from "./saved";
 
 const PATH = "/admin/build-templates";
@@ -36,6 +37,7 @@ export function Templates() {
           <TemplateRow key={template.id} template={template} />
         ))}
       </ul>
+      <Bundles />
     </>
   );
 }
@@ -65,6 +67,7 @@ function TemplateRow({ template }: { template: BuildTemplate }) {
         >
           {active ? "Ẩn" : "Hiện"} mẫu
         </Button>
+        <UseForBundle template={template} />
         <ConfirmDelete name={name} onDelete={() => http.delete(`${PATH}/${id}`).then(reload)} />
       </div>
     </li>

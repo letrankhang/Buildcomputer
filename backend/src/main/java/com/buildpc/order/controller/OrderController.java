@@ -40,8 +40,8 @@ public class OrderController {
     private final RateLimiter limiter;
 
     @PostMapping("/preview")
-    public OrderPreview preview(@Valid @RequestBody PreviewRequest body) {
-        return orders.preview(body);
+    public OrderPreview preview(@CurrentUserId Long userId, @Valid @RequestBody PreviewRequest body) {
+        return orders.preview(userId, body);
     }
 
     @PostMapping

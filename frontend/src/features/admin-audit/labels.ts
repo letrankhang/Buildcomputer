@@ -1,4 +1,4 @@
-import { ORDER_STATUSES } from "@/lib/orders";
+import { ASSEMBLY_STATUSES, ORDER_STATUSES } from "@/lib/orders";
 import { PROVINCES } from "@/lib/provinces";
 
 export const ACTIONS: Record<string, string> = {
@@ -14,6 +14,8 @@ export const ACTIONS: Record<string, string> = {
   ORDER_STATUS_CHANGED: "Đổi trạng thái đơn",
   PAYMENT_CONFIRMED: "Xác nhận đã nhận tiền",
   REFUND_APPROVED: "Duyệt hoàn tiền",
+  ASSEMBLY_CHANGED: "Cập nhật phiếu lắp ráp",
+  PART_REPLACED: "Thay linh kiện lỗi",
   SETTINGS_CHANGED: "Đổi cấu hình cửa hàng",
 };
 
@@ -36,6 +38,12 @@ export const FIELDS: Record<string, string> = {
   bankAccount: "Số tài khoản",
   bankOwner: "Chủ tài khoản",
   transferHours: "Số giờ chờ chuyển khoản",
+  assemblyFee: "Phí lắp ráp",
+  technician: "Kỹ thuật viên",
+  result: "Kết quả",
+  variantId: "Mã biến thể",
+  faultySerial: "Serial món lỗi",
+  newSerial: "Serial món thay",
   version: "Lần sửa",
   note: "Ghi chú",
   listPrice: "Giá niêm yết",
@@ -45,6 +53,7 @@ export const FIELDS: Record<string, string> = {
 };
 
 const VALUES: Record<string, string> = {
+  ...ASSEMBLY_STATUSES,
   ...ORDER_STATUSES,
   true: "có",
   false: "không",

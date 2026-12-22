@@ -34,3 +34,22 @@ export async function register(page: Page, email: string) {
   await page.getByRole("button", { name: "Hoàn tất đăng ký" }).click();
   await expect(page.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
 }
+
+export async function addAddress(page: Page) {
+  await page.getByRole("button", { name: "Thêm địa chỉ" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Người nhận").fill("Lê An");
+  await dialog.getByLabel("Số điện thoại").fill("0912345678");
+  await dialog.getByLabel("Tỉnh, thành phố").selectOption("Hà Nội");
+  await dialog.getByLabel("Phường, xã").fill("Hoàn Kiếm");
+  await dialog.getByLabel("Số nhà, tên đường").fill("1 Tràng Tiền");
+  await dialog.getByRole("button", { name: "Lưu địa chỉ" }).click();
+  await expect(dialog).toBeHidden();
+}
+
+export async function loginStaff(page: Page, path: string) {
+  await page.goto(path);
+  await page.getByLabel("Email").fill(process.env.ADMIN_EMAIL ?? "");
+  await page.getByLabel("Mật khẩu").fill(process.env.ADMIN_PASSWORD ?? "");
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+}
