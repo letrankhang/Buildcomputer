@@ -44,15 +44,17 @@ public class RegistrationService {
 
     public IssuedSession confirm(RegisterRequest form, String code) {
         var email = AppUser.normalizeEmail(form.email());
-        requireFree(email);
+        // Why: checking the address before the code would let anyone test addresses without limit.
         otp.use(OtpPurpose.REGISTER, email, code);
+        requireFree(email);
         var user = AppUser.customer(email, passwords.encode(form.password()), form.fullName().strip(),
                 roles.findByCode(Role.CUSTOMER).orElseThrow(), clock.instant());
         try {
             return sessions.open(users.saveAndFlush(user));
         } catch (DataIntegrityViolationException e) {
             // Why: someone may finish registering this address after the check.
-            throw new EmailTakenException();
+            requireFree(email);
+            throw e;
         }
     }
 

@@ -32,6 +32,7 @@
             "format" : "email",
             "maxLength" : 254,
             "minLength" : 0,
+            "pattern" : "[!-~]+",
             "type" : "string"
           }
         },
@@ -43,6 +44,7 @@
           "email" : {
             "maxLength" : 254,
             "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
             "type" : "string"
           },
           "password" : {
@@ -91,11 +93,13 @@
             "format" : "email",
             "maxLength" : 254,
             "minLength" : 0,
+            "pattern" : "[!-~]+",
             "type" : "string"
           },
           "fullName" : {
             "maxLength" : 100,
             "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
             "type" : "string"
           },
           "password" : {
@@ -112,8 +116,10 @@
             "type" : "string"
           },
           "email" : {
+            "format" : "email",
             "maxLength" : 254,
             "minLength" : 0,
+            "pattern" : "[!-~]+",
             "type" : "string"
           },
           "password" : {

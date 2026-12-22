@@ -3,6 +3,11 @@ set -euo pipefail
 base=${1:-origin/main}
 failed=0
 
+git rev-parse --verify --quiet "$base^{commit}" >/dev/null || {
+  echo "$base [missing-base] Cannot compare with $base. FIX: run 'git fetch origin main'."
+  exit 1
+}
+
 while read -r file; do
   [ -z "$file" ] && continue
   echo "$file [applied-migration] This migration is already on main and Flyway checks its content, comments included."

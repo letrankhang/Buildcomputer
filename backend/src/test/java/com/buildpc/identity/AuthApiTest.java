@@ -268,6 +268,11 @@ class AuthApiTest {
     }
 
     @Test
+    void control_characters_in_the_email_are_refused() throws Exception {
+        assertError(login("a\u0000@example.com", PASSWORD), 400, "VALIDATION_FAILED");
+    }
+
+    @Test
     void successful_logins_do_not_use_up_attempts() throws Exception {
         for (int i = 0; i < 8; i++) {
             assertThat(login(email, PASSWORD).getStatus()).isEqualTo(200);

@@ -5,6 +5,10 @@ spring:
     url: jdbc:postgresql://localhost:5435/buildpc
     username: buildpc
     password: ${DB_PASSWORD:}
+    hikari:
+      data-source-properties:
+        # Error details contain customer data, such as the email of a duplicate account.
+        logServerErrorDetail: false
   data:
     redis:
       host: localhost

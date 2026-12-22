@@ -170,6 +170,7 @@ export interface components {
         };
         ResetPasswordRequest: {
             code: string;
+            /** Format: email */
             email: string;
             password: string;
         };
