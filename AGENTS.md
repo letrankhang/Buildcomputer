@@ -3,7 +3,7 @@
 
 ## Buildcomputer
 
-Website bán PC, laptop, linh kiện và PC Builder. Backend Java 21, Spring Boot 4, PostgreSQL, Redis; frontend Next.js 16, TypeScript. Hiện chưa có code: `backend/`, `frontend/`, `infra/` được tạo ở spec S01.
+Website bán PC, laptop, linh kiện và PC Builder. Backend Java 21, Spring Boot 4, PostgreSQL, Redis; frontend Next.js 16, TypeScript. Cách chạy và kiểm tra: `README.md`.
 
 ## Quy định
 
@@ -23,7 +23,11 @@ Website bán PC, laptop, linh kiện và PC Builder. Backend Java 21, Spring Boo
 
 ## Chạy và kiểm tra
 
-- TODO (S01): ghi lệnh chạy, test và build thật sau khi có code.
+- Backend: `cd backend && ./mvnw verify`, một test: `./mvnw test -Dtest=TenTest`. Không dùng `mvn` cài trên máy.
+- Frontend: trong `frontend/`, chạy `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`. Cài gói bằng `npm ci`.
+- Cả hệ thống: `cd infra && docker compose up -d --build --wait`, rồi `npm run test:e2e` trong `frontend/`.
+- Đổi API thì cập nhật cả hai file sinh tự động, không sửa tay: `./mvnw test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true`, rồi `npm run api:types`.
+- Trường luôn có giá trị trong record trả về cần `@NotNull`, nếu không kiểu TypeScript sinh ra sẽ là tùy chọn.
 - Node từ 24.15 trở lên; Java 21.
 - Integration test dùng Testcontainers với PostgreSQL thật nên cần bật Docker. Không dùng H2, vì JSONB và khóa dòng khác PostgreSQL.
 

@@ -1,0 +1,73 @@
+# Buildcomputer
+
+Website bán PC, laptop, linh kiện và công cụ tự xây dựng cấu hình PC.
+
+- Đặc tả chức năng: `docs/Dac_ta_he_thong_ban_PC_Laptop.html`
+- Đặc tả kỹ thuật: `docs/Dac_ta_ky_thuat_ban_PC_Laptop.html`
+- Spec và kế hoạch từng phần: `docs/specs/`
+
+## Cần cài trước
+
+| Công cụ | Phiên bản |
+|---|---|
+| Docker Desktop | Bản có Docker Compose v2 |
+| Java | 21 |
+| Node.js | 24, từ 24.15 |
+
+Maven không cần cài, dùng `mvnw` có sẵn trong `backend/`.
+
+## Chạy cả hệ thống bằng Docker
+
+```bash
+cd infra
+cp .env.example .env        # rồi đặt DB_PASSWORD trong file .env
+docker compose up -d --build --wait
+```
+
+Mở http://localhost. Tài liệu API ở http://localhost/api/docs.
+
+Dừng bằng `docker compose down`. Dữ liệu vẫn được giữ. Thêm `-v` sẽ **xóa hết dữ liệu**.
+
+Nếu cổng 80, 5435 hoặc 6380 đã có chương trình khác dùng, đổi `HTTP_PORT`, `DB_PORT`, `REDIS_PORT` trong `.env`.
+
+## Chạy từng phần khi viết code
+
+Chỉ bật cơ sở dữ liệu và Redis bằng Docker:
+
+```bash
+cd infra && docker compose up -d --wait postgres redis
+```
+
+Backend, chạy ở cổng 8080 (`DB_PASSWORD` giống trong `infra/.env`):
+
+```bash
+cd backend && DB_PASSWORD=... ./mvnw spring-boot:run
+```
+
+Trên PowerShell: `$env:DB_PASSWORD="..."; .\mvnw.cmd spring-boot:run`
+
+Frontend, chạy ở cổng 3000. Ở chế độ này, `/api` được chuyển tới backend cổng 8080:
+
+```bash
+cd frontend && npm ci && npm run dev
+```
+
+## Kiểm tra
+
+| Lệnh | Kiểm tra gì |
+|---|---|
+| `cd backend && ./mvnw verify` | Toàn bộ test backend. Cần bật Docker. |
+| `cd frontend && npm test` | Component và lớp gọi API |
+| `cd frontend && npm run lint && npm run format:check && npm run typecheck` | Quy tắc code, định dạng, kiểu dữ liệu |
+| `cd frontend && npm run test:e2e` | Mở trình duyệt thật. Cần chạy cả hệ thống bằng Docker trước. |
+
+Lần đầu chạy E2E cần tải trình duyệt: `npx playwright install chromium-headless-shell`.
+
+## Khi đổi API
+
+```bash
+cd backend && ./mvnw test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true
+cd ../frontend && npm run api:types
+```
+
+Commit cả `backend/openapi.json` và `frontend/src/lib/api-types.ts`. Quên bước này thì CI báo lỗi.
