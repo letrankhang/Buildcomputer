@@ -1,0 +1,13 @@
+# Bản đồ tính năng
+
+Mỗi tính năng nhìn từ phía người dùng. Chạy test của một tính năng: `/verify-feature <mã>`, hoặc `bash infra/verify-feature.sh <mã>`.
+
+Thêm tính năng mới thì thêm một dòng ở đây và gắn tag `@<mã>` cho test. `npm test` báo lỗi khi bảng này và các test không khớp nhau.
+
+| Mã | Tính năng | Đường đi | Kết quả mong đợi | File test |
+|---|---|---|---|---|
+| `nen-tang` | Mở website | Vào `/`, một trang không tồn tại, `/admin` | Trang hiện đúng ở 360px và 1280px, trang lạ báo 404 tiếng Việt, cổng nội bộ bị chặn | `smoke.spec.ts` |
+| `dang-ky` | Đăng ký tài khoản | `/dang-ky` → điền form → nhập mã 6 số từ email | Đăng nhập luôn và về trang chủ; email đã có tài khoản thì được báo ngay | `account.spec.ts` |
+| `quen-mat-khau` | Đặt lại mật khẩu | `/dang-nhap` → "Quên mật khẩu?" → nhập email, mã và mật khẩu mới | Đăng nhập được bằng mật khẩu mới; mọi thiết bị cũ bị đăng xuất | `account.spec.ts` |
+| `dang-nhap` | Đăng nhập, đăng xuất | `/dang-nhap` → email, mật khẩu | Phiên còn sau khi tải lại ở nhiều tab; đăng xuất ở một tab thì mọi tab thoát; sai 5 lần phải chờ 15 phút | `auth.spec.ts` |
+| `tai-khoan` | Hồ sơ và sổ địa chỉ | `/tai-khoan` → sửa hồ sơ, thêm, sửa, xóa địa chỉ | Chưa đăng nhập thì được đưa tới trang đăng nhập rồi quay lại; luôn có đúng một địa chỉ mặc định; không mất địa chỉ nào | `profile.spec.ts`, `address-book.spec.ts` |

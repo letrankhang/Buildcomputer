@@ -17,39 +17,43 @@ async function addAddress(page: Page, recipient: string, makeDefault: boolean) {
   await expect(page.getByRole("listitem").filter({ hasText: recipient })).toBeVisible();
 }
 
-test("customer keeps a profile and an address book on a 360px screen", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  const email = `ho-so-${Date.now()}@example.com`;
-  await fillRegistration(page, email);
-  await page.getByLabel("Mã xác nhận").fill(await latestCode("REGISTER", email));
-  await page.getByRole("button", { name: "Hoàn tất đăng ký" }).click();
-  await page.getByRole("button", { name: "Đăng xuất" }).click();
-  await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+test(
+  "customer keeps a profile and an address book on a 360px screen",
+  { tag: "@tai-khoan" },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    const email = `ho-so-${Date.now()}@example.com`;
+    await fillRegistration(page, email);
+    await page.getByLabel("Mã xác nhận").fill(await latestCode("REGISTER", email));
+    await page.getByRole("button", { name: "Hoàn tất đăng ký" }).click();
+    await page.getByRole("button", { name: "Đăng xuất" }).click();
+    await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
 
-  await page.goto("/tai-khoan");
-  await expect(page).toHaveURL("/dang-nhap?tiep=%2Ftai-khoan");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Mật khẩu").fill(PASSWORD);
-  await page.getByRole("button", { name: "Đăng nhập" }).click();
-  await expect(page).toHaveURL("/tai-khoan");
+    await page.goto("/tai-khoan");
+    await expect(page).toHaveURL("/dang-nhap?tiep=%2Ftai-khoan");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Mật khẩu").fill(PASSWORD);
+    await page.getByRole("button", { name: "Đăng nhập" }).click();
+    await expect(page).toHaveURL("/tai-khoan");
 
-  await page.getByLabel("Họ tên").fill("Tên Mới");
-  await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
-  await expect(page.getByText("Đã lưu hồ sơ")).toBeVisible();
+    await page.getByLabel("Họ tên").fill("Tên Mới");
+    await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+    await expect(page.getByText("Đã lưu hồ sơ")).toBeVisible();
 
-  await addAddress(page, "Nhà riêng", false);
-  await addAddress(page, "Cơ quan", true);
-  await page.reload();
-  await expect(page.getByLabel("Họ tên")).toHaveValue("Tên Mới");
-  const defaults = page.getByRole("listitem").filter({ hasText: "Mặc định" });
-  await expect(defaults).toHaveCount(1);
-  await expect(defaults).toContainText("Cơ quan");
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBe(0);
+    await addAddress(page, "Nhà riêng", false);
+    await addAddress(page, "Cơ quan", true);
+    await page.reload();
+    await expect(page.getByLabel("Họ tên")).toHaveValue("Tên Mới");
+    const defaults = page.getByRole("listitem").filter({ hasText: "Mặc định" });
+    await expect(defaults).toHaveCount(1);
+    await expect(defaults).toContainText("Cơ quan");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
 
-  await page.getByRole("button", { name: "Xóa địa chỉ của Cơ quan" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Xóa địa chỉ" }).click();
-  await expect(defaults).toContainText("Nhà riêng");
-});
+    await page.getByRole("button", { name: "Xóa địa chỉ của Cơ quan" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Xóa địa chỉ" }).click();
+    await expect(defaults).toContainText("Nhà riêng");
+  },
+);

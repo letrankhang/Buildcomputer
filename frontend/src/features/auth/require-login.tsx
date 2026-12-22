@@ -1,23 +1,14 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { Fragment, type ReactNode, useEffect } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useSession } from "@/lib/session";
-import { loginPath } from "./next-path";
+import { useLoginRequired } from "./use-login-required";
 
 export function RequireLogin({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const status = useSession((session) => session.status);
+  const loggedIn = useLoginRequired();
   const userId = useSession((session) => session.userId);
 
-  useEffect(() => {
-    if (status === "anonymous") {
-      router.replace(loginPath(pathname));
-    }
-  }, [status, pathname, router]);
-
-  if (status !== "authenticated") {
+  if (!loggedIn) {
     return (
       <p role="status" className="text-ink-muted">
         Đang tải…
