@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 
 import com.buildpc.audit.service.ActorDirectory;
 import com.buildpc.common.web.PageResponse;
+import com.buildpc.order.dto.OrderLine;
 import com.buildpc.order.service.OrderCompleted;
 import com.buildpc.product.service.ProductService;
 import com.buildpc.product.service.VariantCatalog;
@@ -38,7 +39,7 @@ public class ReviewService {
     @EventListener
     @Transactional(propagation = Propagation.MANDATORY)
     public void allow(OrderCompleted order) {
-        catalog.offers(order.variantIds()).values().forEach(offer ->
+        catalog.offers(order.lines().stream().map(OrderLine::variantId).toList()).values().forEach(offer ->
                 reviews.allow(order.code(), order.userId(), offer.variantId(), offer.productId()));
     }
 

@@ -23,8 +23,9 @@ public class OrderNumbers {
     public List<RevenuePoint> revenue(Instant from, Instant to, RevenuePeriod period) {
         return jdbc.sql("""
                 select date_trunc(:unit, completed_at %s)::date as "from", count(*) as orders,
-                       sum(subtotal - discount)::bigint as revenue
-                  from orders
+                       sum(subtotal - discount - coalesce((select sum(r.amount) from refund r
+                            where r.order_id = o.id and r.approved_at is not null), 0))::bigint as revenue
+                  from orders o
                  where status = 'COMPLETED' and completed_at >= :from and completed_at < :to
                  group by 1 order by 1
                 """.formatted(SHOP_TIME)).param("unit", period.name().toLowerCase(Locale.ROOT))

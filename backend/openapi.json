@@ -195,11 +195,14 @@
           "payment" : {
             "$ref" : "#/components/schemas/Handled"
           },
-          "refund" : {
-            "$ref" : "#/components/schemas/RefundInfo"
+          "refunds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RefundInfo"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "customerEmail", "goods", "goodsReturned", "history", "onlinePayments", "order" ],
+        "required" : [ "customerEmail", "goods", "goodsReturned", "history", "onlinePayments", "order", "refunds" ],
         "type" : "object"
       },
       "AdminReview" : {
@@ -222,6 +225,41 @@
           }
         },
         "required" : [ "orderCode", "productName", "productSlug", "review", "status" ],
+        "type" : "object"
+      },
+      "AdminWarrantyTicket" : {
+        "properties" : {
+          "customerEmail" : {
+            "type" : "string"
+          },
+          "earlier" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarrantyTicketSummary"
+            },
+            "type" : "array"
+          },
+          "goodsBack" : {
+            "type" : "boolean"
+          },
+          "logs" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RepairLog"
+            },
+            "type" : "array"
+          },
+          "paid" : {
+            "description" : "What the customer paid for the goods, unknown for a part of a ready-made computer",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "ticket" : {
+            "$ref" : "#/components/schemas/WarrantyTicketResponse"
+          }
+        },
+        "required" : [ "customerEmail", "earlier", "goodsBack", "logs", "phone", "ticket" ],
         "type" : "object"
       },
       "AuditEntryResponse" : {
@@ -1334,6 +1372,19 @@
         "required" : [ "version" ],
         "type" : "object"
       },
+      "ExchangeRequest" : {
+        "properties" : {
+          "newSerial" : {
+            "pattern" : "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+            "type" : "string"
+          },
+          "resellable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "resellable" ],
+        "type" : "object"
+      },
       "ExtraPermissionsRequest" : {
         "properties" : {
           "permissions" : {
@@ -1909,7 +1960,7 @@
             "type" : "string"
           },
           "paymentStatus" : {
-            "enum" : [ "UNPAID", "PAID", "REFUNDED" ],
+            "enum" : [ "UNPAID", "PAID", "PARTLY_REFUNDED", "REFUNDED" ],
             "type" : "string"
           },
           "shipTo" : {
@@ -1983,7 +2034,7 @@
             "type" : "string"
           },
           "paymentStatus" : {
-            "enum" : [ "UNPAID", "PAID", "REFUNDED" ],
+            "enum" : [ "UNPAID", "PAID", "PARTLY_REFUNDED", "REFUNDED" ],
             "type" : "string"
           },
           "recipient" : {
@@ -2294,6 +2345,30 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/TicketSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
+      "PageResponseWarrantyTicketSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarrantyTicketSummary"
             },
             "type" : "array"
           },
@@ -2841,6 +2916,22 @@
           },
           "approval" : {
             "$ref" : "#/components/schemas/Handled"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "amount", "id" ],
+        "type" : "object"
+      },
+      "RefundRequest" : {
+        "properties" : {
+          "amount" : {
+            "format" : "int64",
+            "maximum" : 100000000000,
+            "minimum" : 1,
+            "type" : "integer"
           }
         },
         "required" : [ "amount" ],
@@ -2869,6 +2960,22 @@
           }
         },
         "required" : [ "acceptPrivacy", "email", "fullName", "password" ],
+        "type" : "object"
+      },
+      "RepairLog" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "createdBy" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "createdBy", "note" ],
         "type" : "object"
       },
       "ReplaceRequest" : {
@@ -3721,6 +3828,15 @@
         "required" : [ "active", "address", "email", "id", "name", "note", "phone" ],
         "type" : "object"
       },
+      "TakeBackRequest" : {
+        "properties" : {
+          "resellable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "resellable" ],
+        "type" : "object"
+      },
       "TemplateRequest" : {
         "properties" : {
           "active" : {
@@ -3987,6 +4103,175 @@
         },
         "required" : [ "active", "comingSoon", "id", "listPrice", "name", "position", "price", "sku", "specs", "version" ],
         "type" : "object"
+      },
+      "WarrantyItem" : {
+        "properties" : {
+          "active" : {
+            "description" : "False once the goods were given back or replaced",
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "openTicket" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "orderCode" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "returnUntil" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "returnable" : {
+            "type" : "boolean"
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "soldOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "underWarranty" : {
+            "type" : "boolean"
+          },
+          "warrantyUntil" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "id", "name", "orderCode", "quantity", "returnUntil", "returnable", "soldOn", "underWarranty" ],
+        "type" : "object"
+      },
+      "WarrantyNote" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[\\P{Cc}\\n\\r\\t]*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "note" ],
+        "type" : "object"
+      },
+      "WarrantyPhoto" : {
+        "properties" : {
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "thumbnailUrl", "url" ],
+        "type" : "object"
+      },
+      "WarrantyTicketRequest" : {
+        "properties" : {
+          "cause" : {
+            "enum" : [ "DEFECT", "WRONG_ITEM" ],
+            "type" : "string"
+          },
+          "description" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "pattern" : "[\\P{Cc}\\n\\r\\t]*",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "WARRANTY", "RETURN" ],
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "maximum" : 999,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "description", "itemId", "kind", "quantity" ],
+        "type" : "object"
+      },
+      "WarrantyTicketResponse" : {
+        "properties" : {
+          "cause" : {
+            "enum" : [ "DEFECT", "WRONG_ITEM" ],
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "item" : {
+            "$ref" : "#/components/schemas/WarrantyItem"
+          },
+          "photos" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarrantyPhoto"
+            },
+            "type" : "array"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "result" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/WarrantyTicketSummary"
+          }
+        },
+        "required" : [ "description", "item", "photos", "quantity", "result", "summary" ],
+        "type" : "object"
+      },
+      "WarrantyTicketSummary" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "WARRANTY", "RETURN" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "orderCode" : {
+            "type" : "string"
+          },
+          "serial" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "RECEIVED", "PROCESSING", "DONE", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "createdAt", "id", "kind", "name", "orderCode", "status" ],
+        "type" : "object"
       }
     }
   },
@@ -4085,7 +4370,7 @@
     },
     "/api/v1/admin/assembly-tickets/{code}" : {
       "get" : {
-        "operationId" : "one_2",
+        "operationId" : "one_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -4121,7 +4406,7 @@
     },
     "/api/v1/admin/assembly-tickets/{code}/accept" : {
       "post" : {
-        "operationId" : "accept",
+        "operationId" : "accept_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -4377,7 +4662,7 @@
     },
     "/api/v1/admin/audit-logs" : {
       "get" : {
-        "operationId" : "search_3",
+        "operationId" : "search_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "actor",
@@ -5426,7 +5711,7 @@
     },
     "/api/v1/admin/orders/{code}" : {
       "get" : {
-        "operationId" : "one_1",
+        "operationId" : "one_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -5743,7 +6028,7 @@
         "tags" : [ "order-admin-controller" ]
       }
     },
-    "/api/v1/admin/orders/{code}/refund/approve" : {
+    "/api/v1/admin/orders/{code}/refunds/{id}/approve" : {
       "post" : {
         "operationId" : "approveRefund",
         "parameters" : [ {
@@ -5752,6 +6037,14 @@
           "required" : true,
           "schema" : {
             "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         } ],
         "responses" : {
@@ -5827,7 +6120,7 @@
     },
     "/api/v1/admin/orders/{code}/take-back" : {
       "post" : {
-        "operationId" : "takeBack",
+        "operationId" : "takeBack_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -5863,7 +6156,7 @@
     },
     "/api/v1/admin/products" : {
       "get" : {
-        "operationId" : "search_1",
+        "operationId" : "search_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "q",
@@ -6290,7 +6583,7 @@
     },
     "/api/v1/admin/reviews" : {
       "get" : {
-        "operationId" : "search_2",
+        "operationId" : "search_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -7299,7 +7592,7 @@
     },
     "/api/v1/admin/users" : {
       "get" : {
-        "operationId" : "search",
+        "operationId" : "search_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "q",
@@ -7660,6 +7953,459 @@
           }
         },
         "tags" : [ "product-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-items" : {
+      "get" : {
+        "operationId" : "items_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WarrantyItem"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-tickets" : {
+      "get" : {
+        "operationId" : "search",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "RECEIVED", "PROCESSING", "DONE", "REJECTED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseWarrantyTicketSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      },
+      "post" : {
+        "operationId" : "open_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WarrantyTicketRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WarrantyTicketResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-tickets/{id}" : {
+      "get" : {
+        "operationId" : "one_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminWarrantyTicket"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-tickets/{id}/accept" : {
+      "post" : {
+        "operationId" : "accept",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-tickets/{id}/exchange" : {
+      "post" : {
+        "operationId" : "exchange",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExchangeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-tickets/{id}/logs" : {
+      "post" : {
+        "operationId" : "log",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WarrantyNote"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-tickets/{id}/refund" : {
+      "post" : {
+        "operationId" : "refund",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefundRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-tickets/{id}/reject" : {
+      "post" : {
+        "operationId" : "reject",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WarrantyNote"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-tickets/{id}/repaired" : {
+      "post" : {
+        "operationId" : "repaired",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WarrantyNote"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warranty-tickets/{id}/take-back" : {
+      "post" : {
+        "operationId" : "takeBack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TakeBackRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-admin-controller" ]
       }
     },
     "/api/v1/auth/login" : {
@@ -9031,7 +9777,7 @@
     },
     "/api/v1/orders" : {
       "get" : {
-        "operationId" : "mine",
+        "operationId" : "mine_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -9165,7 +9911,7 @@
     },
     "/api/v1/orders/{code}" : {
       "get" : {
-        "operationId" : "one",
+        "operationId" : "one_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -9278,7 +10024,7 @@
     },
     "/api/v1/payments/{code}/session" : {
       "post" : {
-        "operationId" : "open",
+        "operationId" : "open_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "code",
@@ -9865,9 +10611,207 @@
         "tags" : [ "status-controller" ]
       }
     },
+    "/api/v1/warranty-items" : {
+      "get" : {
+        "operationId" : "items",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "order",
+          "required" : true,
+          "schema" : {
+            "maxLength" : 16,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WarrantyItem"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-controller" ]
+      }
+    },
+    "/api/v1/warranty-tickets" : {
+      "get" : {
+        "operationId" : "mine",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WarrantyTicketSummary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-controller" ]
+      },
+      "post" : {
+        "operationId" : "open",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WarrantyTicketRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WarrantyTicketResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-controller" ]
+      }
+    },
+    "/api/v1/warranty-tickets/{id}" : {
+      "get" : {
+        "operationId" : "one",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WarrantyTicketResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-controller" ]
+      }
+    },
+    "/api/v1/warranty-tickets/{id}/photos" : {
+      "post" : {
+        "operationId" : "addPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WarrantyTicketResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warranty-controller" ]
+      }
+    },
     "/api/v1/wishlist" : {
       "get" : {
-        "operationId" : "mine_1",
+        "operationId" : "mine_2",
         "responses" : {
           "200" : {
             "content" : {

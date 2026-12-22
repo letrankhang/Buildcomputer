@@ -94,6 +94,9 @@ identity:
 orders:
   site-url: ${SITE_URL:http://localhost}
 
+warranty:
+  site-url: ${SITE_URL:http://localhost}
+
 payments:
   # A gateway for development that takes no money. The API refuses to start with it on a real site.
   fake: ${PAYMENT_FAKE:false}

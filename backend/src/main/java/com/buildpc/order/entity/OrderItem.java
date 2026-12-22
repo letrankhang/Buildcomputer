@@ -50,4 +50,8 @@ public class OrderItem {
         this.discount = line.discount();
         this.warrantyMonths = line.warrantyMonths();
     }
+
+    public OrderLine toLine() {
+        return new OrderLine(variantId, sku, name, unitPrice, quantity, discount, warrantyMonths);
+    }
 }

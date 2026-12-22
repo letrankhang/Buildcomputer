@@ -19,6 +19,7 @@ import com.buildpc.order.dto.PaymentStatus;
 import com.buildpc.order.dto.ShipRequest;
 import com.buildpc.order.entity.Order;
 import com.buildpc.order.entity.Payment;
+import com.buildpc.order.entity.Refund;
 import com.buildpc.order.entity.Shipment;
 import com.buildpc.order.repository.OrderRepository;
 import com.buildpc.order.repository.PaymentRepository;
@@ -161,12 +162,18 @@ public class OrderProcessing {
     }
 
     @Transactional
-    public AdminOrderResponse approveRefund(Actor actor, String code) {
+    public AdminOrderResponse approveRefund(Actor actor, String code, long id) {
         var order = lock(code);
-        var refund = refunds.findByOrderId(order.getId()).filter(due -> due.getApprovedAt() == null)
-                .orElseThrow(OrderException::wrongStatus);
+        var all = refunds.findByOrderIdOrderById(order.getId());
+        var refund = all.stream().filter(due -> due.getId() == id).findFirst()
+                .orElseThrow(() -> OrderException.notFound("khoản hoàn tiền này"));
+        if (refund.getApprovedAt() != null) {
+            throw OrderException.wrongStatus();
+        }
         refund.approve(accounts.email(actor.userId()), clock.instant());
-        order.setPaymentStatus(PaymentStatus.REFUNDED);
+        var paidBack = all.stream().filter(due -> due.getApprovedAt() != null).mapToLong(Refund::getAmount).sum();
+        order.setPaymentStatus(order.getStatus() == OrderStatus.CANCELLED || paidBack >= order.getTotal()
+                ? PaymentStatus.REFUNDED : PaymentStatus.PARTLY_REFUNDED);
         audit.record(actor, "REFUND_APPROVED", target(order), null, new Money(refund.getAmount(), ""));
         return views.forStaff(order);
     }

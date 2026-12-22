@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RequireLogin } from "@/features/auth/require-login";
 import { OrderView } from "@/features/order/order-view";
+import { OrderWarranty } from "@/features/warranty/order-warranty";
 import { WaitingReviews } from "@/features/review/waiting-reviews";
 import { isOrderCode } from "@/lib/orders";
 
@@ -15,6 +16,7 @@ export default async function OrderPage({ params }: { params: Promise<{ code: st
   return (
     <RequireLogin>
       <OrderView code={code} />
+      <OrderWarranty code={code} />
       <WaitingReviews code={code} />
     </RequireLogin>
   );

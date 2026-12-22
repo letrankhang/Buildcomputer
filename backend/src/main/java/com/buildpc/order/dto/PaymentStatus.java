@@ -1,5 +1,5 @@
 package com.buildpc.order.dto;
 
 public enum PaymentStatus {
-    UNPAID, PAID, REFUNDED
+    UNPAID, PAID, PARTLY_REFUNDED, REFUNDED
 }

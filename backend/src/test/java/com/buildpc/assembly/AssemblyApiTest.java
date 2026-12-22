@@ -142,7 +142,7 @@ class AssemblyApiTest {
             assertThat(stock(parts.cpu)).containsExactly(4, 0);
         }
         var cancelled = ok(act(code, "cancel", REASON));
-        assertThat(JsonPath.<Integer>read(cancelled, "$.refund.amount")).isEqualTo(refund);
+        assertThat(JsonPath.<Integer>read(cancelled, "$.refunds[0].amount")).isEqualTo(refund);
         assertThat(stock(parts.cpu)).containsExactly(5, reserved);
         assertError(ticket(code, "accept", null), 409, "TICKET_STATUS");
     }
@@ -181,7 +181,8 @@ class AssemblyApiTest {
         assertThat(JsonPath.<List<String>>read(list, "$.items[*].orderCode")).contains(code);
         assertThat(jdbc.queryForList("select p.code from role r join role_permission rp on rp.role_id = r.id "
                 + "join permission p on p.id = rp.permission_id where r.code = 'TECHNICIAN'", String.class))
-                .containsExactlyInAnyOrder("assembly:process", "order:read", "stock:read");
+                .containsExactlyInAnyOrder("assembly:process", "order:read", "stock:read", "warranty:read",
+                        "warranty:process");
     }
 
     @Test

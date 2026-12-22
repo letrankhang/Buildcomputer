@@ -44,7 +44,7 @@ export function OrderDetail({ code }: { code: string }) {
 }
 
 function Content({ data }: { data: AdminOrder }) {
-  const { order, payment, refund } = data;
+  const { order, payment, refunds } = data;
   const { shipTo, invoice, shipment } = order;
   const facts = [
     ["Khách", `${shipTo.recipient}, ${shipTo.phone}, ${data.customerEmail}`],
@@ -56,12 +56,13 @@ function Content({ data }: { data: AdminOrder }) {
     ],
     [
       "Hoàn tiền",
-      refund &&
-        `${formatMoney(refund.amount)}, ${
-          refund.approval
-            ? `${refund.approval.by}, ${formatDateTime(refund.approval.at)}`
-            : "chờ duyệt"
-        }`,
+      refunds
+        .map(({ amount, approval }) =>
+          approval
+            ? `${formatMoney(amount)}, ${approval.by}, ${formatDateTime(approval.at)}`
+            : `${formatMoney(amount)}, chờ duyệt`,
+        )
+        .join("; "),
     ],
     ["Vận chuyển", shipment && `${shipment.carrier}, ${shipment.trackingCode}`],
     ["Ghi chú của khách", order.note],

@@ -115,11 +115,11 @@ public class OrderAdminController {
         return orders.declineCancel(code);
     }
 
-    @PostMapping("/{code}/refund/approve")
+    @PostMapping("/{code}/refunds/{id}/approve")
     @PreAuthorize("hasAuthority('refund:approve')")
     public AdminOrderResponse approveRefund(@CurrentUserId Long me, HttpServletRequest http,
-            @PathVariable String code) {
-        return orders.approveRefund(actor(me, http), code);
+            @PathVariable String code, @PathVariable long id) {
+        return orders.approveRefund(actor(me, http), code, id);
     }
 
     private static Actor actor(long userId, HttpServletRequest http) {

@@ -1,6 +1,10 @@
 package com.buildpc.order.service;
 
+import java.time.Instant;
 import java.util.List;
 
-public record OrderCompleted(String code, long userId, List<Long> variantIds) {
+import com.buildpc.order.dto.OrderLine;
+
+public record OrderCompleted(String code, long userId, String phone, long goodsDocument, Instant at,
+        List<OrderLine> lines) {
 }
