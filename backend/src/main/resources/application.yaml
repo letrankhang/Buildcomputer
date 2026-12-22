@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: buildpc-api
+  datasource:
+    url: jdbc:postgresql://localhost:5435/buildpc
+    username: buildpc
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 50
+          time_zone: UTC
+        default_batch_fetch_size: 50
+
+server:
+  port: 8080
+  shutdown: graceful
+
+# Separate port: never routed through Nginx.
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

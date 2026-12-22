@@ -71,7 +71,7 @@ infra/                  compose.yaml, nginx.conf, .env.example
 - [ ] **Step 4:** Viết migration đúng mục 5 của spec, `StatusController.status(): StatusResponse(String status)`, và cấu hình:
   - `spring.jpa.open-in-view=false`, `ddl-auto=validate`, `jdbc.batch_size=50`, `default_batch_fetch_size=50`, múi giờ JDBC UTC
   - `management.server.port=8081`, chỉ mở `health,prometheus`
-  - mặc định cho máy phát triển: `jdbc:postgresql://localhost:5433/buildpc`, người dùng `buildpc`, mật khẩu lấy từ `DB_PASSWORD`
+  - mặc định cho máy phát triển: `jdbc:postgresql://localhost:5435/buildpc`, người dùng `buildpc`, mật khẩu lấy từ `DB_PASSWORD`
   - `prod`: tắt springdoc, log JSON bằng `logging.structured.format.console=ecs`
 - [ ] **Step 5:** Chạy `./mvnw -q test`. Mong đợi: PASS.
 - [ ] **Step 6:** Commit `feat(backend): add Spring Boot skeleton with Flyway`.
@@ -262,7 +262,7 @@ test("internal and actuator are blocked") // /internal/revalidate, /actuator/hea
 test("unknown page shows Vietnamese 404") // HTTP 404, "Không tìm thấy trang"
 ```
 
-- [ ] **Step 2:** Viết các file theo mục `docker` của spec kỹ thuật và mục 8 của spec này. Cổng `127.0.0.1:5433:5432`, `127.0.0.1:6380:6379`, `80:80`. Mọi dịch vụ có healthcheck. `api` nhận `SPRING_DATASOURCE_*`, chỉ dùng profile `prod` khi `APP_PROFILE=prod`. `DB_PASSWORD` bắt buộc, dùng cú pháp `${DB_PASSWORD:?}`.
+- [ ] **Step 2:** Viết các file theo mục `docker` của spec kỹ thuật và mục 8 của spec này. Cổng `127.0.0.1:5435:5432`, `127.0.0.1:6380:6379`, `80:80`. Mọi dịch vụ có healthcheck. `api` nhận `SPRING_DATASOURCE_*`, chỉ dùng profile `prod` khi `APP_PROFILE=prod`. `DB_PASSWORD` bắt buộc, dùng cú pháp `${DB_PASSWORD:?}`.
 - [ ] **Step 3:** Tạo `infra/.env` cục bộ (đã bị git bỏ qua), chạy lệnh ở Interfaces rồi `npm run test:e2e`. Mong đợi: 5 test PASS.
 - [ ] **Step 4:** Kiểm tra `docker compose exec api id -u` và `web id -u` khác 0. Chạy `docker compose restart api`, dữ liệu còn nguyên và API sống lại.
 - [ ] **Step 5:** `docker compose down` (không dùng `-v`). Commit `feat(infra): add docker compose stack`.

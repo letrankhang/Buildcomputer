@@ -103,7 +103,7 @@ Chỉ mục: `(next_attempt_at, id) WHERE status = 'PENDING'`.
 
 ## 8. Hạ tầng
 
-- Compose gồm `postgres`, `redis`, `api`, `web`, `nginx`. Mở cổng 80 cho Nginx; PostgreSQL 5433 và Redis 6380 chỉ mở cho máy cục bộ.
+- Compose gồm `postgres`, `redis`, `api`, `web`, `nginx`. Mở cổng 80 cho Nginx; PostgreSQL 5435 và Redis 6380 chỉ mở cho máy cục bộ.
 - Nginx chặn `/internal/` từ bên ngoài.
 - Container `api` và `web` không chạy bằng root.
 - CI chạy khi push, ba phần song song: backend, frontend, chạy thử Compose.
