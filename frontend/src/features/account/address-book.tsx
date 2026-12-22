@@ -8,7 +8,8 @@ import { toast } from "@/components/ui/toaster";
 import { FormAlert } from "@/components/ui/form-alert";
 import { errorMessage } from "@/lib/form-error";
 import { AddressForm } from "./address-form";
-import { type Address, addressesKey, deleteAddress, getAddresses } from "./api";
+import { type Address, addressesKey, getAddresses } from "@/lib/addresses";
+import { deleteAddress } from "./api";
 import { LoadError } from "@/components/ui/load-error";
 import { PROVINCES } from "@/lib/provinces";
 
@@ -63,7 +64,7 @@ function AddressList({ addresses }: { addresses: Address[] }) {
   );
 }
 
-function EditAddress({ address }: { address?: Address }) {
+export function EditAddress({ address }: { address?: Address }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
 

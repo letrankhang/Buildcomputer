@@ -1,26 +1,24 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
+import { type Address, getAddresses } from "@/lib/addresses";
 import { ApiError } from "@/lib/api-error";
 import { createQueryClient } from "@/lib/query-client";
 import { AddressBook } from "./address-book";
-import {
-  type Address,
-  deleteAddress,
-  getAddresses,
-  getProfile,
-  saveAddress,
-  updateProfile,
-} from "./api";
+import { deleteAddress, getProfile, saveAddress, updateProfile } from "./api";
 import { ProfileSection } from "./profile-form";
 
 vi.mock("./api", async (original) => ({
   ...(await original<typeof import("./api")>()),
   getProfile: vi.fn(),
   updateProfile: vi.fn(),
-  getAddresses: vi.fn(),
   saveAddress: vi.fn(),
   deleteAddress: vi.fn(),
+}));
+
+vi.mock("@/lib/addresses", async (original) => ({
+  ...(await original<typeof import("@/lib/addresses")>()),
+  getAddresses: vi.fn(),
 }));
 
 const home: Address = {

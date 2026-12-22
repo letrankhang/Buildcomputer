@@ -759,6 +759,34 @@
         "required" : [ "id", "smallUrl", "url" ],
         "type" : "object"
       },
+      "InvoiceInfo" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "email" : {
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "taxCode" : {
+            "pattern" : "\\d{10}(-\\d{3})?|\\d{12}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "address", "email", "name", "taxCode" ],
+        "type" : "object"
+      },
       "LockRequest" : {
         "properties" : {
           "locked" : {
@@ -852,6 +880,137 @@
           }
         },
         "required" : [ "count", "text", "value" ],
+        "type" : "object"
+      },
+      "OrderLine" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sku" : {
+            "type" : "string"
+          },
+          "unitPrice" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "variantId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "warrantyMonths" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "name", "quantity", "sku", "unitPrice", "variantId", "warrantyMonths" ],
+        "type" : "object"
+      },
+      "OrderLineRequest" : {
+        "properties" : {
+          "quantity" : {
+            "format" : "int32",
+            "maximum" : 99,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "variantId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "quantity", "variantId" ],
+        "type" : "object"
+      },
+      "OrderPreview" : {
+        "properties" : {
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderLine"
+            },
+            "type" : "array"
+          },
+          "paymentMethods" : {
+            "items" : {
+              "enum" : [ "COD", "BANK_TRANSFER" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "shippingFee" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "subtotal" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "lines", "paymentMethods", "shippingFee", "subtotal", "total" ],
+        "type" : "object"
+      },
+      "OrderResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "invoice" : {
+            "$ref" : "#/components/schemas/InvoiceInfo"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderLine"
+            },
+            "type" : "array"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "enum" : [ "COD", "BANK_TRANSFER" ],
+            "type" : "string"
+          },
+          "paymentStatus" : {
+            "enum" : [ "UNPAID", "PAID", "REFUNDED" ],
+            "type" : "string"
+          },
+          "shipTo" : {
+            "$ref" : "#/components/schemas/ShipTo"
+          },
+          "shippingFee" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "PROCESSING", "SHIPPING", "DELIVERY_FAILED", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "subtotal" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "transfer" : {
+            "$ref" : "#/components/schemas/TransferInfo",
+            "description" : "Only while a bank transfer is awaited"
+          }
+        },
+        "required" : [ "code", "createdAt", "lines", "note", "paymentMethod", "paymentStatus", "shipTo", "shippingFee", "status", "subtotal", "total" ],
         "type" : "object"
       },
       "PageResponseAccountSummary" : {
@@ -1032,6 +1191,60 @@
           }
         },
         "required" : [ "code", "name" ],
+        "type" : "object"
+      },
+      "PlaceOrderRequest" : {
+        "properties" : {
+          "addressId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "expectedTotal" : {
+            "description" : "The total the customer saw",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "invoice" : {
+            "$ref" : "#/components/schemas/InvoiceInfo"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderLineRequest"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "note" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "enum" : [ "COD", "BANK_TRANSFER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "addressId", "expectedTotal", "lines", "note", "paymentMethod" ],
+        "type" : "object"
+      },
+      "PreviewRequest" : {
+        "properties" : {
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderLineRequest"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "province" : {
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "lines", "province" ],
         "type" : "object"
       },
       "ProblemResponse" : {
@@ -1344,6 +1557,28 @@
           }
         },
         "required" : [ "accessToken" ],
+        "type" : "object"
+      },
+      "ShipTo" : {
+        "properties" : {
+          "phone" : {
+            "type" : "string"
+          },
+          "province" : {
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "type" : "string"
+          },
+          "recipient" : {
+            "type" : "string"
+          },
+          "street" : {
+            "type" : "string"
+          },
+          "ward" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "phone", "province", "recipient", "street", "ward" ],
         "type" : "object"
       },
       "ShippingQuote" : {
@@ -1708,6 +1943,32 @@
           }
         },
         "required" : [ "lowThreshold" ],
+        "type" : "object"
+      },
+      "TransferInfo" : {
+        "properties" : {
+          "account" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "bank" : {
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "deadline" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "owner" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "account", "amount", "bank", "content", "deadline", "owner" ],
         "type" : "object"
       },
       "UpdateAccountRequest" : {
@@ -4652,6 +4913,127 @@
           }
         },
         "tags" : [ "me-controller" ]
+      }
+    },
+    "/api/v1/orders" : {
+      "post" : {
+        "operationId" : "place",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-controller" ]
+      }
+    },
+    "/api/v1/orders/preview" : {
+      "post" : {
+        "operationId" : "preview",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PreviewRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderPreview"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-controller" ]
+      }
+    },
+    "/api/v1/orders/{code}" : {
+      "get" : {
+        "operationId" : "one",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-controller" ]
       }
     },
     "/api/v1/products" : {
