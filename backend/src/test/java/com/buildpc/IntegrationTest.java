@@ -11,7 +11,9 @@ import org.springframework.context.annotation.Import;
 
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(properties = "outbox.worker.enabled=false")
+// Why: every context keeps its own pool, and PostgreSQL allows 100 connections for all of them.
+@SpringBootTest(properties = {"outbox.worker.enabled=false", "spring.datasource.hikari.minimum-idle=0",
+        "spring.datasource.hikari.idle-timeout=10000"})
 @AutoConfigureMockMvc
 @Import(ContainersTestConfig.class)
 public @interface IntegrationTest {

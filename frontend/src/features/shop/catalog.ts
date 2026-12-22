@@ -12,6 +12,10 @@ export type Product = Schemas["ShopProduct"];
 export type Filters = Schemas["CategoryFilters"];
 export type Promotions = Schemas["CurrentPromotions"];
 export type Comparison = Schemas["Comparison"];
+export type Banner = Schemas["Banner"];
+export type Article = Schemas["ArticleResponse"];
+export type ArticleSummary = Schemas["ArticleSummary"];
+type ArticlePage = Schemas["PageResponseArticleSummary"];
 export type CardPage = Schemas["PageResponseProductCard"];
 
 export const SHOP_TAG = "shop";
@@ -45,4 +49,13 @@ export const getFilters = (category: string) =>
 
 export const getProduct = cache((slug: string) =>
   orNotFound(serverFetch<Product>(`/products/${slug}`, CACHED)),
+);
+
+export const getBanners = () => serverFetch<Banner[]>("/banners", CACHED);
+
+export const getArticles = (page: number, size: number) =>
+  serverFetch<ArticlePage>(`/articles?page=${page}&size=${size}`, CACHED);
+
+export const getArticle = cache((slug: string) =>
+  orNotFound(serverFetch<Article>(`/articles/${slug}`, CACHED)),
 );
