@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { errorMessage } from "@/features/auth/form-error";
+import { errorMessage } from "@/lib/form-error";
 
 export function LoadError({ error, retry }: { error: Error; retry: () => void }) {
   return (

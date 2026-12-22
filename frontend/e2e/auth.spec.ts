@@ -17,53 +17,59 @@ async function logIn(page: Page) {
   await expect(logoutButton(page)).toBeVisible();
 }
 
-test("session survives reloads in two tabs and ends on logout", async ({ page, context }) => {
-  await logIn(page);
-  await expect(page).toHaveURL("/");
+test(
+  "session survives reloads in two tabs and ends on logout",
+  { tag: "@dang-nhap" },
+  async ({ page, context }) => {
+    await logIn(page);
+    await expect(page).toHaveURL("/");
 
-  const second = await context.newPage();
-  await second.goto("/");
-  await expect(logoutButton(second)).toBeVisible();
-
-  for (let i = 0; i < 5; i++) {
-    await Promise.all([page.reload(), second.reload()]);
-    await expect(logoutButton(page)).toBeVisible();
+    const second = await context.newPage();
+    await second.goto("/");
     await expect(logoutButton(second)).toBeVisible();
-  }
 
-  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
-  expect(stored).not.toContain("eyJ");
-  expect(await page.evaluate(() => document.cookie)).not.toContain("refresh_token");
+    for (let i = 0; i < 5; i++) {
+      await Promise.all([page.reload(), second.reload()]);
+      await expect(logoutButton(page)).toBeVisible();
+      await expect(logoutButton(second)).toBeVisible();
+    }
 
-  await logoutButton(page).click();
-  await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
-  await expect(second.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
-  await logIn(page);
-  await expect(logoutButton(second)).toBeVisible();
-});
+    const stored = await page.evaluate(() =>
+      JSON.stringify({ ...localStorage, ...sessionStorage }),
+    );
+    expect(stored).not.toContain("eyJ");
+    expect(await page.evaluate(() => document.cookie)).not.toContain("refresh_token");
 
-test("a stolen, already used refresh token ends the session", async ({
-  page,
-  context,
-  request,
-}) => {
-  await logIn(page);
-  const cookies = await context.cookies("http://localhost/api/v1/auth/refresh");
-  const stolen = cookies.find((cookie) => cookie.name === "refresh_token")?.value;
-  expect(stolen).toBeTruthy();
-  await page.reload();
-  await expect(logoutButton(page)).toBeVisible();
+    await logoutButton(page).click();
+    await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+    await expect(second.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+    await logIn(page);
+    await expect(logoutButton(second)).toBeVisible();
+  },
+);
 
-  const origin = new URL(page.url()).origin;
-  const replay = await request.post("/api/v1/auth/refresh", {
-    headers: { Origin: origin, Cookie: `refresh_token=${stolen}` },
-  });
-  expect(replay.status()).toBe(401);
-  await page.reload();
-  await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
-});
+test(
+  "a stolen, already used refresh token ends the session",
+  { tag: "@dang-nhap" },
+  async ({ page, context, request }) => {
+    await logIn(page);
+    const cookies = await context.cookies("http://localhost/api/v1/auth/refresh");
+    const stolen = cookies.find((cookie) => cookie.name === "refresh_token")?.value;
+    expect(stolen).toBeTruthy();
+    await page.reload();
+    await expect(logoutButton(page)).toBeVisible();
 
-test("keyboard login on a 360px screen", async ({ page }) => {
+    const origin = new URL(page.url()).origin;
+    const replay = await request.post("/api/v1/auth/refresh", {
+      headers: { Origin: origin, Cookie: `refresh_token=${stolen}` },
+    });
+    expect(replay.status()).toBe(401);
+    await page.reload();
+    await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+  },
+);
+
+test("keyboard login on a 360px screen", { tag: "@dang-nhap" }, async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/dang-nhap");
   await page.getByLabel("Email").focus();
@@ -75,7 +81,7 @@ test("keyboard login on a 360px screen", async ({ page }) => {
   await expect(logoutButton(page)).toBeVisible();
 });
 
-test("the sixth wrong password has to wait", async ({ page }) => {
+test("the sixth wrong password has to wait", { tag: "@dang-nhap" }, async ({ page }) => {
   await page.goto("/dang-nhap");
   await page.getByLabel("Email").fill(`thu-${Date.now()}@example.com`);
   await page.getByLabel("Mật khẩu").fill("sai-mat-khau-1");

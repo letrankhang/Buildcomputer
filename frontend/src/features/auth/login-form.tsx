@@ -5,8 +5,8 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { login } from "@/lib/session";
-import { FormAlert } from "./form-alert";
-import { showApiError } from "./form-error";
+import { FormAlert } from "@/components/ui/form-alert";
+import { showApiError } from "@/lib/form-error";
 import { loginSchema } from "./schema";
 import { useLeaveWhenLoggedIn } from "./use-leave-when-logged-in";
 

@@ -5,8 +5,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toaster";
-import { FormAlert } from "@/features/auth/form-alert";
-import { errorMessage } from "@/features/auth/form-error";
+import { FormAlert } from "@/components/ui/form-alert";
+import { errorMessage } from "@/lib/form-error";
 import { AddressForm } from "./address-form";
 import { type Address, addressesKey, deleteAddress, getAddresses } from "./api";
 import { LoadError } from "./load-error";
@@ -84,7 +84,10 @@ function EditAddress({ address }: { address?: Address }) {
           {address ? "Sửa" : "Thêm địa chỉ"}
         </Button>
       </DialogTrigger>
-      <DialogContent title={address ? "Sửa địa chỉ" : "Thêm địa chỉ"}>
+      <DialogContent
+        title={address ? "Sửa địa chỉ" : "Thêm địa chỉ"}
+        description="Cửa hàng giao đơn tới địa chỉ này."
+      >
         <AddressForm address={address} onSaved={saved} />
       </DialogContent>
     </Dialog>

@@ -29,6 +29,8 @@ class SourceRulesTest {
     @CsvSource(delimiter = '|', value = {
         "comment             | A.java                       | int a; // the a",
         "comment             | A.java                       | /** Does it. */",
+        "workaround          | A.java                       | // Why: a hack for old browsers.",
+        "switched-off        | A.java                       | @SuppressWarnings(\"unchecked\")",
         "role-name           | A.java                       | @PreAuthorize(\"hasRole('ADMIN')\")",
         "public-wildcard     | A.java                       | .requestMatchers(\"/api/v1/auth/**\")",
         "service-impl        | A.java                       | class OrderServiceImpl {}",
