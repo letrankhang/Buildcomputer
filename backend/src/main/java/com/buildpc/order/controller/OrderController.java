@@ -35,12 +35,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderController {
 
     private static final Limit PER_USER = new Limit(20, Duration.ofHours(1));
+    private static final Limit COUPONS = new Limit(100, Duration.ofHours(1));
 
     private final OrderService orders;
     private final RateLimiter limiter;
 
     @PostMapping("/preview")
     public OrderPreview preview(@CurrentUserId Long userId, @Valid @RequestBody PreviewRequest body) {
+        if (body.couponCode() != null) {
+            limiter.take("coupon:" + userId, COUPONS);
+        }
         return orders.preview(userId, body);
     }
 

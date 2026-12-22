@@ -7,9 +7,11 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.buildpc.common.text.PlainText;
+import com.buildpc.product.dto.FlashPrice;
 import com.buildpc.product.dto.ShelfCount;
 import com.buildpc.product.dto.ShelfFilter;
 import com.buildpc.product.dto.ShelfSort;
@@ -23,8 +25,8 @@ public class ShelfQuery {
 
     private static final int MAX_WORDS = 8;
     private static final String PRICE = """
-            case when v.sale_price is not null and :now >= v.sale_from and :now < v.sale_until
-                 then v.sale_price else v.list_price end""";
+            least(f.price, case when v.sale_price is not null and :now >= v.sale_from and :now < v.sale_until
+                                then v.sale_price else v.list_price end)""";
     private static final Map<ShelfSort, String> ORDER = Map.of(
             ShelfSort.NEWEST, "p.id desc",
             ShelfSort.CHEAPEST, "price, p.id desc",
@@ -36,9 +38,11 @@ public class ShelfQuery {
 
     private final JdbcClient jdbc;
 
-    public List<Row> search(ShelfFilter filter, Instant now, int page, int size) {
+    public List<Row> search(ShelfFilter filter, Instant now, Map<Long, FlashPrice> flash, int page, int size) {
         var values = new HashMap<String, Object>();
         values.put("now", Timestamp.from(now));
+        values.put("flash", flash.entrySet().stream().map(each -> "[" + each.getKey() + "," + each.getValue().price()
+                + "]").collect(Collectors.joining(",", "[", "]")));
         values.put("size", size);
         values.put("skip", (long) page * size);
         var where = conditions(filter, values);
@@ -49,6 +53,8 @@ public class ShelfQuery {
                          order by i.position, i.id limit 1) as image_key,
                        array_agg(v.id) as variant_ids, count(*) over () as total
                   from product p join product_variant v on v.product_id = p.id
+                  left join (select (e ->> 0)::bigint as variant_id, (e ->> 1)::bigint as price
+                               from jsonb_array_elements(cast(:flash as jsonb)) e) f on f.variant_id = v.id
                  where %2$s
                  group by p.id
                  order by %3$s

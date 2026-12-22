@@ -12,6 +12,7 @@ import com.buildpc.order.entity.Order;
 import com.buildpc.order.entity.Refund;
 import com.buildpc.order.repository.RefundRepository;
 import com.buildpc.order.repository.ShipmentRepository;
+import com.buildpc.promotion.service.DiscountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +28,7 @@ class OrderWorkflow {
     private final StockService stocks;
     private final StockDocumentService documents;
     private final AssemblyService assembly;
+    private final DiscountService discounts;
     private final ShipmentRepository shipments;
     private final RefundRepository refunds;
     private final OutboxService outbox;
@@ -50,6 +52,7 @@ class OrderWorkflow {
             throw OrderException.conflict("GOODS_NOT_BACK", "Kho cần nhận lại hàng trước khi hủy đơn");
         }
         move(order, OrderStatus.CANCELLED, by, reason);
+        discounts.giveBack(order.getCode());
         var issued = assembly.cancel(order.getCode());
         if (!sent) {
             issued.ifPresentOrElse(document -> documents.takeBack(by, order.getCode(), document),

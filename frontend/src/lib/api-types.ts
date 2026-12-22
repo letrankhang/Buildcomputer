@@ -308,6 +308,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/combos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["combos"];
+        put?: never;
+        post: operations["addCombo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/combos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeCombo"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["coupons"];
+        put?: never;
+        post: operations["addCoupon"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/coupons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeCoupon"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -317,6 +381,38 @@ export interface paths {
         };
         get: operations["dashboard"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/flash-sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["flashSales"];
+        put?: never;
+        post: operations["addFlashSale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/flash-sales/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeFlashSale"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1492,6 +1588,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/promotions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["now"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search/suggestions": {
         parameters: {
             query?: never;
@@ -1747,6 +1859,7 @@ export interface components {
             assemblyFee?: number;
             /** Format: int32 */
             count: number;
+            discounts: components["schemas"]["Discount"][];
             lines: components["schemas"]["CartLine"][];
             ready: boolean;
             /** Format: int64 */
@@ -1789,6 +1902,41 @@ export interface components {
             before?: string;
             field: string;
         };
+        ComboItem: {
+            name: string;
+            /** Format: int32 */
+            quantity: number;
+            sku: string;
+        };
+        ComboOffer: {
+            /** Format: int64 */
+            discount: number;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            products: components["schemas"]["PromotedProduct"][];
+            /** Format: date-time */
+            until: string;
+        };
+        ComboRequest: {
+            /** Format: int64 */
+            discount: number;
+            items: components["schemas"]["ComboRequestItem"][];
+            schedule: components["schemas"]["Schedule"];
+        };
+        ComboRequestItem: {
+            /** Format: int32 */
+            quantity: number;
+            sku: string;
+        };
+        ComboResponse: {
+            /** Format: int64 */
+            discount: number;
+            /** Format: int64 */
+            id: number;
+            items: components["schemas"]["ComboItem"][];
+            schedule: components["schemas"]["Schedule"];
+        };
         Component: {
             name: string;
             /** Format: int32 */
@@ -1798,6 +1946,49 @@ export interface components {
         ConfirmRegistrationRequest: {
             code: string;
             form: components["schemas"]["RegisterRequest"];
+        };
+        CouponRequest: {
+            /** Format: int64 */
+            amount?: number;
+            code: string;
+            /** Format: int64 */
+            maxDiscount?: number;
+            /** Format: int64 */
+            minOrder: number;
+            /** Format: int32 */
+            percent?: number;
+            schedule: components["schemas"]["Schedule"];
+            /** @enum {string} */
+            scope: "ORDER" | "PRODUCT" | "CATEGORY";
+            /** @description SKUs or category slugs, by scope */
+            targets: string[];
+            /** Format: int32 */
+            totalUses?: number;
+            /** Format: int32 */
+            usesPerCustomer?: number;
+        };
+        CouponResponse: {
+            /** Format: int64 */
+            amount?: number;
+            code: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            maxDiscount?: number;
+            /** Format: int64 */
+            minOrder: number;
+            /** Format: int32 */
+            percent?: number;
+            schedule: components["schemas"]["Schedule"];
+            /** @enum {string} */
+            scope: "ORDER" | "PRODUCT" | "CATEGORY";
+            targets: string[];
+            /** Format: int32 */
+            totalUses?: number;
+            /** Format: int32 */
+            used: number;
+            /** Format: int32 */
+            usesPerCustomer?: number;
         };
         CreateSpecRequest: {
             /** Format: int64 */
@@ -1824,6 +2015,10 @@ export interface components {
             name: string;
             slug: string;
         };
+        CurrentPromotions: {
+            combos: components["schemas"]["ComboOffer"][];
+            flashSale: components["schemas"]["FlashOffer"][];
+        };
         Dashboard: {
             latestOrders: components["schemas"]["OrderSummary"][];
             /** Format: int64 */
@@ -1835,6 +2030,11 @@ export interface components {
             revenueThisMonth: number;
             /** Format: int64 */
             revenueToday: number;
+        };
+        Discount: {
+            /** Format: int64 */
+            amount: number;
+            name: string;
         };
         DocumentLineRequest: {
             /** Format: int32 */
@@ -1915,6 +2115,42 @@ export interface components {
         FieldErrorItem: {
             field: string;
             message: string;
+        };
+        FlashOffer: {
+            /** Format: int32 */
+            left: number;
+            product: components["schemas"]["PromotedProduct"];
+            /** Format: int64 */
+            regularPrice: number;
+            /** Format: date-time */
+            until: string;
+        };
+        FlashSaleItem: {
+            name: string;
+            /** Format: int64 */
+            price: number;
+            /** Format: int32 */
+            quantity: number;
+            sku: string;
+            /** Format: int32 */
+            sold: number;
+        };
+        FlashSaleRequest: {
+            items: components["schemas"]["FlashSaleRequestItem"][];
+            schedule: components["schemas"]["Schedule"];
+        };
+        FlashSaleRequestItem: {
+            /** Format: int64 */
+            price: number;
+            /** Format: int32 */
+            quantity: number;
+            sku: string;
+        };
+        FlashSaleResponse: {
+            /** Format: int64 */
+            id: number;
+            items: components["schemas"]["FlashSaleItem"][];
+            schedule: components["schemas"]["Schedule"];
         };
         ForgotPasswordRequest: {
             /** Format: email */
@@ -2011,6 +2247,8 @@ export interface components {
             value: string;
         };
         OrderLine: {
+            /** Format: int64 */
+            discount: number;
             name: string;
             /** Format: int32 */
             quantity: number;
@@ -2031,6 +2269,9 @@ export interface components {
         OrderPreview: {
             /** Format: int64 */
             assemblyFee: number;
+            /** @description Why the coupon was not used */
+            couponProblem?: string;
+            discounts: components["schemas"]["Discount"][];
             lines: components["schemas"]["OrderLine"][];
             paymentMethods: ("COD" | "BANK_TRANSFER" | "ONLINE")[];
             /** Format: int64 */
@@ -2062,6 +2303,7 @@ export interface components {
             code: string;
             /** Format: date-time */
             createdAt: string;
+            discounts: components["schemas"]["Discount"][];
             history: components["schemas"]["OrderStep"][];
             invoice?: components["schemas"]["InvoiceInfo"];
             lines: components["schemas"]["OrderLine"][];
@@ -2262,6 +2504,7 @@ export interface components {
             addressId: number;
             /** @description Computers of the cart to put together */
             assemblyIds?: number[];
+            couponCode?: string;
             /**
              * Format: int64
              * @description The total the customer saw
@@ -2276,6 +2519,7 @@ export interface components {
         PreviewRequest: {
             /** @description Computers of the cart to put together */
             assemblyIds?: number[];
+            couponCode?: string;
             lines: components["schemas"]["OrderLineRequest"][];
             /** @enum {string} */
             province: "AN_GIANG" | "BAC_NINH" | "CAN_THO" | "CAO_BANG" | "CA_MAU" | "DAK_LAK" | "DA_NANG" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HAI_PHONG" | "HA_NOI" | "HA_TINH" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
@@ -2361,6 +2605,19 @@ export interface components {
             fullName: string;
             phone?: string;
         };
+        PromotedProduct: {
+            imageUrl?: string;
+            /** Format: int64 */
+            listPrice: number;
+            name: string;
+            /** Format: int64 */
+            price: number;
+            /** Format: int32 */
+            quantity: number;
+            slug: string;
+            /** Format: int64 */
+            variantId: number;
+        };
         QuantityRequest: {
             /** Format: int32 */
             quantity: number;
@@ -2444,6 +2701,14 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        Schedule: {
+            active: boolean;
+            /** Format: date-time */
+            endsAt: string;
+            name: string;
+            /** Format: date-time */
+            startsAt: string;
+        };
         SessionResponse: {
             accessToken: string;
         };
@@ -2508,6 +2773,11 @@ export interface components {
         ShopVariant: {
             /** @enum {string} */
             availability: "IN_STOCK" | "OUT_OF_STOCK" | "COMING_SOON";
+            /**
+             * Format: int32
+             * @description Only during a flash sale
+             */
+            flashLeft?: number;
             /** Format: int64 */
             id: number;
             /** Format: int64 */
@@ -3529,6 +3799,192 @@ export interface operations {
             };
         };
     };
+    combos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComboResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    addCombo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComboRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    changeCombo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComboRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    coupons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CouponResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    addCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    changeCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CouponRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     dashboard: {
         parameters: {
             query?: never;
@@ -3546,6 +4002,99 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Dashboard"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    flashSales: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashSaleResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    addFlashSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlashSaleRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    changeFlashSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlashSaleRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {
@@ -6673,6 +7222,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShopProduct"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    now: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentPromotions"];
                 };
             };
             /** @description Error */

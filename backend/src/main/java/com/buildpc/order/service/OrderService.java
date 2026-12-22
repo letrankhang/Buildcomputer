@@ -7,22 +7,19 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.buildpc.assembly.service.AssemblyService;
-import com.buildpc.setting.service.StoreSettingService;
-import org.springframework.data.domain.PageRequest;
-import com.buildpc.common.web.PageResponse;
-import com.buildpc.order.dto.OrderSummary;
-import com.buildpc.order.repository.IdempotencyKeys.Used;
 import com.buildpc.audit.service.ActorDirectory;
 import com.buildpc.cart.service.CartOwner;
 import com.buildpc.cart.service.CartService;
 import com.buildpc.common.outbox.OutboxService;
 import com.buildpc.common.security.SecretHash;
+import com.buildpc.common.web.PageResponse;
 import com.buildpc.identity.service.AddressService;
 import com.buildpc.inventory.service.StockService;
 import com.buildpc.order.dto.OrderLine;
 import com.buildpc.order.dto.OrderPreview;
 import com.buildpc.order.dto.OrderResponse;
 import com.buildpc.order.dto.OrderStatus;
+import com.buildpc.order.dto.OrderSummary;
 import com.buildpc.order.dto.PaymentMethod;
 import com.buildpc.order.dto.PlaceOrderRequest;
 import com.buildpc.order.dto.PreviewRequest;
@@ -30,8 +27,13 @@ import com.buildpc.order.dto.ShipTo;
 import com.buildpc.order.entity.Order;
 import com.buildpc.order.entity.OrderItem;
 import com.buildpc.order.repository.IdempotencyKeys;
+import com.buildpc.order.repository.IdempotencyKeys.Used;
 import com.buildpc.order.repository.OrderRepository;
+import com.buildpc.promotion.dto.Discount;
+import com.buildpc.promotion.service.DiscountService;
+import com.buildpc.setting.service.StoreSettingService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
@@ -52,6 +54,7 @@ public class OrderService {
     private final IdempotencyKeys keys;
     private final OrderPricing pricing;
     private final OrderMachines machines;
+    private final DiscountService discounts;
     private final AssemblyService assembly;
     private final AddressService addresses;
     private final StockService stocks;
@@ -67,8 +70,8 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderPreview preview(long userId, PreviewRequest request) {
-        return pricing.price(request.province(), request.lines(),
-                machines.chosen(userId, request.assemblyIds(), request.lines()));
+        return pricing.price(userId, request.province(), request.lines(),
+                machines.chosen(userId, request.assemblyIds(), request.lines()), request.couponCode()).preview();
     }
 
     @Transactional
@@ -85,7 +88,11 @@ public class OrderService {
         }
         var shipTo = shipTo(userId, request.addressId());
         var assemblies = machines.chosen(userId, request.assemblyIds(), request.lines());
-        var price = pricing.price(shipTo.province(), request.lines(), assemblies);
+        var quote = pricing.price(userId, shipTo.province(), request.lines(), assemblies, request.couponCode());
+        var price = quote.preview();
+        if (price.couponProblem() != null) {
+            throw OrderException.conflict("COUPON_INVALID", price.couponProblem());
+        }
         if (!price.total().equals(request.expectedTotal())) {
             throw OrderException.conflict("PRICE_CHANGED",
                     "Giá hoặc phí giao hàng vừa thay đổi. Vui lòng xem lại tổng tiền rồi đặt lại");
@@ -95,12 +102,15 @@ public class OrderService {
         }
         stocks.reserve(code, price.lines().stream()
                 .collect(Collectors.toMap(OrderLine::variantId, OrderLine::quantity)));
+        discounts.take(code, userId, request.couponCode(), quote.flash());
 
         var order = new Order();
         order.setCode(code);
         order.setUserId(userId);
         order.setPaymentMethod(request.paymentMethod());
         order.setSubtotal(price.subtotal());
+        order.setDiscounts(price.discounts());
+        order.setDiscount(price.discounts().stream().mapToLong(Discount::amount).sum());
         order.setShippingFee(price.shippingFee());
         order.setAssemblyFee(price.assemblyFee());
         order.setTotal(price.total());

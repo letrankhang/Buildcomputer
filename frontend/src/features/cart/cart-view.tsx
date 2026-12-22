@@ -19,7 +19,7 @@ export function CartView() {
   if (!cart.data) {
     return <p className="mt-6 text-ink-muted">Đang tải…</p>;
   }
-  const { lines, subtotal, ready, assemblies, assemblyFee = 0 } = cart.data;
+  const { lines, subtotal, discounts, ready, assemblies, assemblyFee = 0 } = cart.data;
   if (lines.length === 0) {
     return (
       <>
@@ -47,6 +47,12 @@ export function CartView() {
           <span>Tiền hàng</span>
           <span>{formatMoney(subtotal)}</span>
         </p>
+        {discounts.map(({ name, amount }) => (
+          <p key={name} className="mt-2 flex justify-between gap-4">
+            <span className="wrap-anywhere">{name}</span>
+            <span>{formatMoney(-amount)}</span>
+          </p>
+        ))}
         {assemblies.length > 0 && (
           <p className="mt-2 flex justify-between gap-4">
             <span>Phí lắp ráp {assemblies.length} bộ</span>
@@ -63,7 +69,9 @@ export function CartView() {
             Hãy sửa hoặc xóa sản phẩm được đánh dấu trước khi đặt hàng.
           </p>
         )}
-        <ShippingEstimate subtotal={subtotal} />
+        <ShippingEstimate
+          subtotal={discounts.reduce((left, { amount }) => left - amount, subtotal)}
+        />
       </section>
     </div>
   );

@@ -36,6 +36,9 @@ public class OrderItem {
     private int quantity;
 
     @Column(nullable = false)
+    private long discount;
+
+    @Column(nullable = false)
     private int warrantyMonths;
 
     public OrderItem(OrderLine line) {
@@ -44,6 +47,7 @@ public class OrderItem {
         this.name = line.name();
         this.unitPrice = line.unitPrice();
         this.quantity = line.quantity();
+        this.discount = line.discount();
         this.warrantyMonths = line.warrantyMonths();
     }
 }

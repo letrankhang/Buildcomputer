@@ -6,6 +6,7 @@ import { ChosenVariantProvider } from "@/lib/chosen-variant";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Product } from "./catalog";
+import { Countdown } from "./countdown";
 import { AVAILABILITY } from "./labels";
 import { Price } from "./price";
 
@@ -92,7 +93,14 @@ export function VariantChoice({ variants, action }: VariantChoiceProps) {
       </div>
       {variant.saleUntil && (
         <p className="mt-1 text-sm text-ink-muted">
-          Giá khuyến mãi đến {formatDateTime(variant.saleUntil)}
+          {variant.flashLeft === undefined ? (
+            `Giá khuyến mãi đến ${formatDateTime(variant.saleUntil)}`
+          ) : (
+            <>
+              Flash Sale, còn {variant.flashLeft} sản phẩm giá này.{" "}
+              <Countdown until={variant.saleUntil} />
+            </>
+          )}
         </p>
       )}
       <p className="mt-1 text-sm text-ink-muted">Mã sản phẩm: {variant.sku}</p>

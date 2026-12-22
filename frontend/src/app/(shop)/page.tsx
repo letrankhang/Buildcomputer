@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCards, getCategories } from "@/features/shop/catalog";
+import { getCards, getCategories, getPromotions } from "@/features/shop/catalog";
 import { JsonLd } from "@/features/shop/json-ld";
 import { ProductGrid } from "@/features/shop/product-grid";
+import { FlashSale } from "@/features/shop/promotions";
 import { siteUrl } from "@/lib/site";
 import { connection } from "next/server";
 
@@ -13,7 +14,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   await connection();
-  const [categories, newest] = await Promise.all([getCategories(), getCards("size=8", true)]);
+  const [categories, newest, { flashSale }] = await Promise.all([
+    getCategories(),
+    getCards("size=8", true),
+    getPromotions(),
+  ]);
   return (
     <>
       <JsonLd
@@ -41,6 +46,17 @@ export default async function HomePage() {
             </li>
           ))}
       </ul>
+      {flashSale.length > 0 && (
+        <section className="mt-10">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 className="text-2xl font-semibold">Flash Sale</h2>
+            <Link href="/khuyen-mai" className="underline">
+              Xem tất cả khuyến mãi
+            </Link>
+          </div>
+          <FlashSale offers={flashSale.slice(0, 4)} />
+        </section>
+      )}
       {newest.items.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-4 text-2xl font-semibold">Sản phẩm mới</h2>

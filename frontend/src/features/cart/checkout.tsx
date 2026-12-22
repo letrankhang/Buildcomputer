@@ -72,6 +72,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
   const queryClient = useQueryClient();
   const [key] = useState(() => crypto.randomUUID());
   const [chosen, setChosen] = useState<number>();
+  const [couponCode, setCouponCode] = useState<string>();
   const [withInvoice, setWithInvoice] = useState(false);
   const address =
     addresses.find(({ id }) => id === chosen) ??
@@ -80,8 +81,9 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
   const lines = cart.lines.map(({ variantId, quantity }) => ({ variantId, quantity }));
   const assemblyIds = cart.assemblies.map(({ id }) => id);
   const preview = useQuery({
-    queryKey: ["order-preview", address?.province, lines, assemblyIds],
-    queryFn: () => previewOrder({ province: address?.province ?? "HA_NOI", lines, assemblyIds }),
+    queryKey: ["order-preview", address?.province, lines, assemblyIds, couponCode],
+    queryFn: () =>
+      previewOrder({ province: address?.province ?? "HA_NOI", lines, assemblyIds, couponCode }),
     enabled: address !== undefined,
     placeholderData: keepPreviousData,
   });
@@ -110,6 +112,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
         addressId: address.id,
         lines,
         assemblyIds,
+        couponCode: price.couponProblem ? undefined : couponCode,
         expectedTotal: price.total,
       });
       onPlaced();
@@ -241,6 +244,9 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
         {price && (
           <dl aria-live="polite" className="mt-4 border-t border-line pt-3">
             <Amount label="Tiền hàng" value={price.subtotal} />
+            {price.discounts.map(({ name, amount }) => (
+              <Amount key={name} label={name} value={-amount} />
+            ))}
             <Amount label="Phí giao hàng" value={price.shippingFee} />
             {price.assemblyFee > 0 && <Amount label="Phí lắp ráp" value={price.assemblyFee} />}
             <Amount label="Tổng cộng" value={price.total} strong />
@@ -251,6 +257,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
             Phí lắp ráp không được hoàn khi máy đã bắt đầu lắp.
           </p>
         )}
+        <CouponForm problem={price?.couponProblem} onApply={setCouponCode} />
         <div className="mt-3">
           <FormAlert
             message={
@@ -271,6 +278,36 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
         </Button>
       </section>
     </div>
+  );
+}
+
+type CouponFormProps = { problem?: string; onApply: (code?: string) => void };
+
+function CouponForm({ problem, onApply }: CouponFormProps) {
+  return (
+    <form
+      method="post"
+      noValidate
+      className="mt-4 flex items-start gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onApply(String(new FormData(event.currentTarget).get("coupon")).trim() || undefined);
+      }}
+    >
+      <div className="min-w-0 flex-1">
+        <Input
+          label="Mã giảm giá"
+          name="coupon"
+          maxLength={32}
+          autoCapitalize="characters"
+          autoComplete="off"
+          error={problem}
+        />
+      </div>
+      <Button type="submit" variant="secondary" className="mt-6.5">
+        Áp dụng
+      </Button>
+    </form>
   );
 }
 

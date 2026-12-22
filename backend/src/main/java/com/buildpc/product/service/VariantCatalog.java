@@ -32,6 +32,7 @@ public class VariantCatalog {
     private final ProductVariantRepository variants;
     private final ProductImageService images;
     private final CategoryService categories;
+    private final FlashPrices flashPrices;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -85,12 +86,13 @@ public class VariantCatalog {
                 .collect(Collectors.toSet());
         var pictures = images.firstOf(found.stream().map(variant -> variant.getProduct().getId()).toList());
         var now = clock.instant();
+        var flash = flashPrices.current();
         return found.stream().map(variant -> {
             var product = variant.getProduct();
             var onSale = variant.isActive() && product.isActive() && visible.contains(product.getCategoryId());
-            return new VariantOffer(variant.getId(), variant.getSku(), fullName(variant), product.getSlug(),
+            return new VariantOffer(variant.getId(), product.getCategoryId(), variant.getSku(), fullName(variant), product.getSlug(),
                     pictures.get(product.getId()), variant.priceAt(now), variant.getListPrice(),
-                    product.getWarrantyMonths(), onSale);
+                    flash.get(variant.getId()),                    product.getWarrantyMonths(), onSale);
         }).collect(Collectors.toMap(VariantOffer::variantId, Function.identity()));
     }
 

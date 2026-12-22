@@ -41,6 +41,11 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
                 Build PC
               </Link>
             </li>
+            <li>
+              <Link href="/khuyen-mai" className="inline-block py-2 hover:underline">
+                Khuyến mãi
+              </Link>
+            </li>
             {categories.map(({ id, name, slug }) => (
               <li key={id}>
                 <Link href={`/${slug}`} className="inline-block py-2 hover:underline">

@@ -92,6 +92,11 @@ function Content({ data }: { data: AdminOrder }) {
         ))}
       </ul>
       <p className="mt-3 text-right">
+        {order.discounts.map(({ name, amount }) => (
+          <span key={name} className="block wrap-anywhere">
+            {name}: {formatMoney(-amount)}
+          </span>
+        ))}
         Phí giao {formatMoney(order.shippingFee)},{" "}
         {order.assemblyFee > 0 && `phí lắp ráp ${formatMoney(order.assemblyFee)}, `}tổng{" "}
         <span className="font-semibold">{formatMoney(order.total)}</span>
