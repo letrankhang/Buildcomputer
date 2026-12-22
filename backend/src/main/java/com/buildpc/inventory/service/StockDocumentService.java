@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import com.buildpc.audit.service.ActorDirectory;
 import com.buildpc.audit.service.AuditService;
@@ -21,6 +22,8 @@ import com.buildpc.inventory.dto.DocumentResponse;
 import com.buildpc.inventory.dto.DocumentStatus;
 import com.buildpc.inventory.dto.DocumentSummary;
 import com.buildpc.inventory.dto.DocumentType;
+import com.buildpc.inventory.dto.FaultyPart;
+import com.buildpc.inventory.dto.GoodsLine;
 import com.buildpc.inventory.dto.MovementResponse;
 import com.buildpc.inventory.entity.SerialItem;
 import com.buildpc.inventory.entity.StockDocument;
@@ -123,7 +126,7 @@ public class StockDocumentService {
 
     // Why: the goods an order holds leave in the same step, so nobody else can take them in between.
     @Transactional(propagation = Propagation.MANDATORY)
-    public long issueReserved(long userId, String reference, Map<Long, List<String>> serials) {
+    public long issueReserved(String by, String reference, Map<Long, List<String>> serials) {
         var held = stockService.release(reference);
         if (held.isEmpty() || !held.keySet().containsAll(serials.keySet())) {
             throw InventoryException.invalid("LINE_UNKNOWN", "Danh sách serial không khớp sản phẩm trong đơn");
@@ -131,20 +134,66 @@ public class StockDocumentService {
         var lines = held.entrySet().stream().map(line -> toLine(DocumentType.ISSUE, new DocumentLineRequest(
                 line.getKey(), line.getValue(), null, serials.getOrDefault(line.getKey(), List.of())), Map.of()))
                 .toList();
-        return book(userId, DocumentType.ISSUE, "Giao đơn " + reference, lines);
+        return book(by, DocumentType.ISSUE, "Giao đơn " + reference, lines);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public long takeBack(long userId, String reference, long issueId) {
+    public long takeBack(String by, String reference, long issueId) {
+        var current = serialsOf(issueId);
         var lines = documents.findById(issueId).orElseThrow().getLines().stream()
                 .map(line -> new StockDocumentLine(line.getVariantId(), line.getQuantity(), null, null,
-                        line.getSerials())).toList();
+                        current.getOrDefault(line.getVariantId(), List.of()))).toList();
         serials.deleteByDocumentId(issueId);
-        return book(userId, DocumentType.RETURN, "Hàng hoàn về của đơn " + reference, lines);
+        return book(by, DocumentType.RETURN, "Hàng hoàn về của đơn " + reference, lines);
     }
 
-    private long book(long userId, DocumentType type, String reason, List<StockDocumentLine> lines) {
-        var by = actors.email(userId);
+    @Transactional(readOnly = true)
+    public List<GoodsLine> goods(String reference, Long issueId) {
+        var quantities = issueId == null ? stockService.held(reference)
+                : documents.findById(issueId).orElseThrow().getLines().stream()
+                        .collect(Collectors.toMap(StockDocumentLine::getVariantId, StockDocumentLine::getQuantity));
+        var known = issueId == null ? Map.<Long, List<String>>of() : serialsOf(issueId);
+        return catalog.describe(quantities.keySet()).values().stream().sorted(Comparator.comparing(VariantInfo::sku))
+                .map(variant -> new GoodsLine(variant.id(), variant.sku(), variant.name(), variant.warrantyMonths(),
+                        quantities.get(variant.id()), known.getOrDefault(variant.id(), List.of()))).toList();
+    }
+
+    // Why: the faulty part leaves the stock again at once, or the shop would sell it to the next customer.
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void replaceFaulty(String by, String reference, long issueId, FaultyPart part) {
+        long variantId = part.variantId();
+        if (documents.findById(issueId).orElseThrow().getLines().stream()
+                .noneMatch(line -> line.getVariantId() == variantId)) {
+            throw InventoryException.invalid("LINE_UNKNOWN", "Linh kiện này không có trong đơn");
+        }
+        var fresh = one(variantId, part.newSerial());
+        var faulty = one(variantId, part.faultySerial());
+        var known = serials.findByVariantIdAndSerialIn(variantId, faulty.getSerials()).stream()
+                .filter(serial -> serial.getDocumentId() == issueId).toList();
+        if (known.size() < faulty.getSerials().size() || known.size() != fresh.getSerials().size()) {
+            throw InventoryException.invalid("SERIAL_UNKNOWN",
+                    "Nhập serial của món lỗi trong đơn này và serial của món thay");
+        }
+        serials.deleteAll(known);
+        serials.flush();
+        book(by, DocumentType.RETURN, "Linh kiện lỗi của đơn " + reference, List.of(faulty));
+        book(by, DocumentType.ISSUE, "Loại linh kiện lỗi của đơn " + reference,
+                List.of(one(variantId, part.faultySerial())));
+        var replacement = book(by, DocumentType.ISSUE, "Thay linh kiện lỗi của đơn " + reference, List.of(fresh));
+        serials.findByDocumentId(replacement).forEach(serial -> serial.moveTo(issueId));
+    }
+
+    private static StockDocumentLine one(long variantId, String serial) {
+        return new StockDocumentLine(variantId, 1, null, null,
+                serial == null ? List.of() : List.of(serial.toUpperCase(Locale.ROOT)));
+    }
+
+    private Map<Long, List<String>> serialsOf(long issueId) {
+        return serials.findByDocumentId(issueId).stream().collect(Collectors.groupingBy(SerialItem::getVariantId,
+                Collectors.mapping(SerialItem::getSerial, Collectors.toList())));
+    }
+
+    private long book(String by, DocumentType type, String reason, List<StockDocumentLine> lines) {
         var document = new StockDocument();
         document.setType(type);
         document.setWarehouseId(stockService.warehouseId());
@@ -208,6 +257,10 @@ public class StockDocumentService {
         }
         if (catalog.describe(ids).size() != ids.size()) {
             throw InventoryException.notFound("một biến thể trong phiếu");
+        }
+        if (stockService.hasBundle(ids)) {
+            throw InventoryException.invalid("BUNDLE_LINE",
+                    "PC bộ ghép từ linh kiện không có tồn riêng. Hãy nhập hoặc xuất từng linh kiện");
         }
         if ((type == DocumentType.RECEIPT) != (request.supplierId() != null)) {
             throw InventoryException.invalid("SUPPLIER_REQUIRED", "Phiếu nhập cần nhà cung cấp, phiếu khác thì không");

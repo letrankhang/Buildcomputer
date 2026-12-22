@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LoadError } from "@/components/ui/load-error";
 import { formatMoney } from "@/lib/format";
-import { type CartLine, removeFromCart, setQuantity } from "./api";
+import { type Cart, type CartLine, removeAssembly, removeFromCart, setQuantity } from "./api";
 import { ShippingEstimate } from "./shipping-estimate";
 import { useCart, useCartChange } from "./use-cart";
 
@@ -19,7 +19,7 @@ export function CartView() {
   if (!cart.data) {
     return <p className="mt-6 text-ink-muted">Đang tải…</p>;
   }
-  const { lines, subtotal, ready } = cart.data;
+  const { lines, subtotal, ready, assemblies, assemblyFee = 0 } = cart.data;
   if (lines.length === 0) {
     return (
       <>
@@ -32,16 +32,27 @@ export function CartView() {
   }
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_20rem]">
-      <ul aria-label="Sản phẩm trong giỏ" className="flex flex-col">
-        {lines.map((line) => (
-          <Line key={line.variantId} line={line} />
+      <div className="min-w-0">
+        <ul aria-label="Sản phẩm trong giỏ" className="flex flex-col">
+          {lines.map((line) => (
+            <Line key={line.variantId} line={line} />
+          ))}
+        </ul>
+        {assemblies.map((assembly, index) => (
+          <Assembly key={assembly.id} name={`Bộ ${index + 1}`} assembly={assembly} />
         ))}
-      </ul>
+      </div>
       <section aria-label="Tạm tính" className="h-fit rounded-panel border border-line p-4">
         <p className="flex justify-between gap-4 text-lg font-semibold">
           <span>Tiền hàng</span>
           <span>{formatMoney(subtotal)}</span>
         </p>
+        {assemblies.length > 0 && (
+          <p className="mt-2 flex justify-between gap-4">
+            <span>Phí lắp ráp {assemblies.length} bộ</span>
+            <span>{formatMoney(assemblyFee * assemblies.length)}</span>
+          </p>
+        )}
         {ready && (
           <Button asChild className="mt-4 w-full">
             <Link href="/dat-hang">Đặt hàng</Link>
@@ -55,6 +66,28 @@ export function CartView() {
         <ShippingEstimate subtotal={subtotal} />
       </section>
     </div>
+  );
+}
+
+function Assembly({ name, assembly }: { name: string; assembly: Cart["assemblies"][number] }) {
+  const remove = useCartChange(() => removeAssembly(assembly.id), "Đã bỏ dịch vụ lắp ráp");
+  return (
+    <section className="mt-4 rounded-panel border border-line p-4">
+      <h2 className="font-semibold">Lắp ráp và kiểm tra: {name}</h2>
+      <p className="mt-1 text-sm wrap-anywhere text-ink-muted">
+        {assembly.parts.map((part) => `${part.name} x ${part.quantity}`).join(", ")}
+      </p>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="mt-2"
+        aria-label={`Chỉ mua linh kiện cho ${name}`}
+        loading={remove.isPending}
+        onClick={() => remove.mutate(undefined)}
+      >
+        Chỉ mua linh kiện
+      </Button>
+    </section>
   );
 }
 

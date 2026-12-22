@@ -61,7 +61,8 @@ class SavedBuildApiTest {
         assertThat(as(binh, HttpMethod.PUT, path, body("X", List.of("CPU:%d:1".formatted(parts.cpu)))).getStatus())
                 .isEqualTo(404);
         assertThat(as(binh, HttpMethod.POST, path + "/share", "").getStatus()).isEqualTo(404);
-        assertThat(as(binh, HttpMethod.POST, path + "/add-to-cart", "{\"acceptWarnings\": true}").getStatus())
+        assertThat(as(binh, HttpMethod.POST, path + "/add-to-cart",
+                "{\"acceptWarnings\": true, \"assemble\": false}").getStatus())
                 .isEqualTo(404);
         assertThat(as(binh, HttpMethod.DELETE, path, "").getStatus()).isEqualTo(404);
         assertThat(JsonPath.<Integer>read(text(as(binh, HttpMethod.GET, "", "")), "$.total")).isZero();
@@ -95,15 +96,18 @@ class SavedBuildApiTest {
     void the_whole_build_goes_into_the_cart_or_nothing_does() throws Exception {
         var id = save(an, parts.completeBuild());
         jdbc.update("update stock set on_hand = 0 where variant_id = ?", parts.board);
-        var refused = as(an, HttpMethod.POST, "/" + id + "/add-to-cart", "{\"acceptWarnings\": true}");
+        var refused = as(an, HttpMethod.POST, "/" + id + "/add-to-cart",
+                "{\"acceptWarnings\": true, \"assemble\": false}");
         assertThat(refused.getStatus()).isEqualTo(409);
         assertThat(refused.getContentAsString(StandardCharsets.UTF_8)).contains("BoardAM5", "đã hết hàng");
         assertThat(cartLines()).isZero();
         jdbc.update("update stock set on_hand = 1 where variant_id = ?", parts.board);
-        assertThat(as(an, HttpMethod.POST, "/" + id + "/add-to-cart", "{\"acceptWarnings\": false}").getStatus())
+        assertThat(as(an, HttpMethod.POST, "/" + id + "/add-to-cart",
+                "{\"acceptWarnings\": false, \"assemble\": false}").getStatus())
                 .isEqualTo(200);
         assertThat(cartLines()).isEqualTo(7);
-        assertThat(as(an, HttpMethod.POST, "/" + id + "/add-to-cart", "{\"acceptWarnings\": false}")
+        assertThat(as(an, HttpMethod.POST, "/" + id + "/add-to-cart",
+                "{\"acceptWarnings\": false, \"assemble\": false}")
                 .getContentAsString(StandardCharsets.UTF_8)).contains("chỉ còn 1 sản phẩm, giỏ đang có 1");
     }
 
@@ -112,14 +116,17 @@ class SavedBuildApiTest {
         var items = new ArrayList<>(parts.completeBuild());
         items.removeIf(item -> item.startsWith("PSU"));
         var missing = save(an, items);
-        assertThat(as(an, HttpMethod.POST, "/" + missing + "/add-to-cart", "{\"acceptWarnings\": true}").getStatus())
+        assertThat(as(an, HttpMethod.POST, "/" + missing + "/add-to-cart",
+                "{\"acceptWarnings\": true, \"assemble\": false}").getStatus())
                 .isEqualTo(409);
         items.add("PSU:%d:1".formatted(parts.part("nguon-may-tinh", "PSU500",
                 PartFixture.PSU.replace("550", "500"), 5)));
         var weak = save(an, items);
-        assertThat(as(an, HttpMethod.POST, "/" + weak + "/add-to-cart", "{\"acceptWarnings\": false}")
+        assertThat(as(an, HttpMethod.POST, "/" + weak + "/add-to-cart",
+                "{\"acceptWarnings\": false, \"assemble\": false}")
                 .getContentAsString(StandardCharsets.UTF_8)).contains("BUILD_WARNINGS");
-        assertThat(as(an, HttpMethod.POST, "/" + weak + "/add-to-cart", "{\"acceptWarnings\": true}").getStatus())
+        assertThat(as(an, HttpMethod.POST, "/" + weak + "/add-to-cart",
+                "{\"acceptWarnings\": true, \"assemble\": false}").getStatus())
                 .isEqualTo(200);
     }
 

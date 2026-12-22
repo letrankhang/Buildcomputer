@@ -26,6 +26,10 @@ export async function removeFromCart(variantId: number): Promise<Cart> {
   return (await http.delete<Cart>(`/cart/items/${variantId}`)).data;
 }
 
+export async function removeAssembly(id: number): Promise<Cart> {
+  return (await http.delete<Cart>(`/cart/assemblies/${id}`)).data;
+}
+
 export async function getQuote(province: string): Promise<Schemas["ShippingQuote"]> {
   return (await http.get<Schemas["ShippingQuote"]>("/shipping/quote", { params: { province } }))
     .data;

@@ -7,6 +7,7 @@ import { ReasonAction } from "@/components/ui/reason-action";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { http } from "@/lib/http";
 import {
+  ASSEMBLY_STATUSES,
   type Order,
   ORDER_STATUSES,
   orderKey,
@@ -39,6 +40,9 @@ function OrderContent({ order }: { order: Order }) {
       <h1 className="mt-2 text-3xl font-semibold wrap-anywhere">Đơn hàng {order.code}</h1>
       <p className="mt-2 text-ink-muted">Đặt lúc {formatDateTime(order.createdAt)}</p>
       <p className="mt-2 font-medium">{ORDER_STATUSES[order.status]}</p>
+      {order.assembly && order.status === "PROCESSING" && (
+        <p className="mt-1">Lắp ráp: {ASSEMBLY_STATUSES[order.assembly].toLowerCase()}</p>
+      )}
       {order.shipment && (
         <p className="mt-1 wrap-anywhere">
           {order.shipment.carrier}, mã vận đơn {order.shipment.trackingCode}
@@ -85,6 +89,9 @@ function OrderContent({ order }: { order: Order }) {
         <dl className="mt-3 ml-auto grid w-fit grid-cols-[auto_auto] gap-x-8 gap-y-1 text-right">
           <Fact name="Tiền hàng" value={formatMoney(order.subtotal)} />
           <Fact name="Phí giao hàng" value={formatMoney(order.shippingFee)} />
+          {order.assemblyFee > 0 && (
+            <Fact name="Phí lắp ráp" value={formatMoney(order.assemblyFee)} />
+          )}
           <Fact name="Tổng cộng" value={formatMoney(order.total)} />
         </dl>
       </section>
@@ -144,7 +151,9 @@ function CancelOrder({ order }: { order: Order }) {
         description={
           direct
             ? "Đơn sẽ hủy ngay và không khôi phục được."
-            : "Cửa hàng đang chuẩn bị hàng nên cần đồng ý trước khi hủy."
+            : `Cửa hàng đang chuẩn bị hàng nên cần đồng ý trước khi hủy.${
+                order.assemblyFee > 0 ? " Phí lắp ráp không được hoàn khi máy đã bắt đầu lắp." : ""
+              }`
         }
         confirm={direct ? "Đồng ý hủy" : "Gửi yêu cầu"}
         danger

@@ -39,6 +39,7 @@ class ReservationConcurrencyTest {
     @AfterEach
     void tearDown() {
         jdbc.update("delete from stock_reservation where reference like ?", mark.substring(0, 20) + "%");
+        jdbc.update("delete from open_sale");
         jdbc.update("delete from product_variant where sku like ?", "%" + mark);
         jdbc.update("delete from product where slug like ?", "%" + mark);
         jdbc.update("delete from brand where slug like ?", "%" + mark);

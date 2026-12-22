@@ -1,6 +1,7 @@
 package com.buildpc.order.service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -24,7 +25,7 @@ class OrderPricing {
     private final ShippingService shipping;
     private final StoreSettingService settings;
 
-    OrderPreview price(Province province, List<OrderLineRequest> requested) {
+    OrderPreview price(Province province, List<OrderLineRequest> requested, List<Map<Long, Integer>> assemblies) {
         var ids = requested.stream().map(OrderLineRequest::variantId).toList();
         if (Set.copyOf(ids).size() < ids.size()) {
             throw OrderException.conflict("DUPLICATE_LINE", "Mỗi sản phẩm chỉ được có một dòng trong đơn");
@@ -33,10 +34,12 @@ class OrderPricing {
         var lines = requested.stream().map(line -> toLine(line, offers.get(line.variantId()))).toList();
         var subtotal = lines.stream().mapToLong(line -> line.unitPrice() * line.quantity()).sum();
         var fee = shipping.quote(province).fee();
+        var assembly = assemblies.isEmpty() ? 0 : assemblies.size() * settings.assemblyFee()
+                .orElseThrow(() -> OrderException.conflict("ASSEMBLY_CLOSED", "Cửa hàng hiện không nhận lắp ráp"));
         var bankReady = settings.bank().ready();
         var methods = Stream.of(PaymentMethod.values())
                 .filter(method -> method != PaymentMethod.BANK_TRANSFER || bankReady).toList();
-        return new OrderPreview(lines, subtotal, fee, subtotal + fee, methods);
+        return new OrderPreview(lines, subtotal, fee, assembly, subtotal + fee + assembly, methods);
     }
 
     private static OrderLine toLine(OrderLineRequest line, VariantOffer offer) {

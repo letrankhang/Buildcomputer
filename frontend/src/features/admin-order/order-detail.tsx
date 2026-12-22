@@ -7,6 +7,7 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 import { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "@/lib/orders";
 import { PROVINCES } from "@/lib/provinces";
 import { type AdminOrder, adminOrderKey, getOrder } from "./api";
+import { AssemblyTicket } from "./assembly-ticket";
 import { OrderActions } from "./order-actions";
 
 export function OrderDetail({ code }: { code: string }) {
@@ -28,6 +29,7 @@ export function OrderDetail({ code }: { code: string }) {
         {PAYMENT_STATUSES[order.data.order.paymentStatus]}
       </p>
       <OrderActions data={order.data} />
+      {order.data.order.assembly && <AssemblyTicket code={code} />}
       <Content data={order.data} />
     </>
   );
@@ -82,9 +84,24 @@ function Content({ data }: { data: AdminOrder }) {
         ))}
       </ul>
       <p className="mt-3 text-right">
-        Phí giao {formatMoney(order.shippingFee)}, tổng{" "}
+        Phí giao {formatMoney(order.shippingFee)},{" "}
+        {order.assemblyFee > 0 && `phí lắp ráp ${formatMoney(order.assemblyFee)}, `}tổng{" "}
         <span className="font-semibold">{formatMoney(order.total)}</span>
       </p>
+      {data.goods.some(({ serials }) => serials.length > 0) && (
+        <>
+          <h2 className="mt-8 text-xl font-semibold">Serial đã xuất</h2>
+          <ul className="mt-2">
+            {data.goods
+              .filter(({ serials }) => serials.length > 0)
+              .map(({ variantId, name, serials }) => (
+                <li key={variantId} className="wrap-anywhere">
+                  {name}: {serials.join(", ")}
+                </li>
+              ))}
+          </ul>
+        </>
+      )}
       <h2 className="mt-8 text-xl font-semibold">Quá trình xử lý</h2>
       <ol className="mt-2 flex flex-col gap-2">
         {data.history.map(({ status, note, changedAt, changedBy }) => (

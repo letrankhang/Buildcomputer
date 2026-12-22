@@ -80,6 +80,7 @@ class OrderApiTest {
             jdbc.update("delete from user_address where user_id = ?", user);
             jdbc.update("delete from app_user where id = ?", user);
         }
+        jdbc.update("delete from open_sale");
         jdbc.update("delete from product_variant where sku like ?", "%" + mark);
         jdbc.update("delete from product where slug like ?", "%" + mark);
         jdbc.update("delete from brand where slug like ?", "%" + mark);

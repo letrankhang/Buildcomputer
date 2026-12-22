@@ -22,6 +22,14 @@ export const ORDER_STATUSES: Record<Order["status"], string> = {
   CANCELLED: "Đã hủy",
 };
 
+export const ASSEMBLY_STATUSES: Record<NonNullable<Order["assembly"]>, string> = {
+  WAITING: "Chờ linh kiện",
+  ASSEMBLING: "Đang lắp",
+  TESTING: "Đang kiểm tra",
+  PASSED: "Kiểm tra đạt",
+  CANCELLED: "Đã hủy",
+};
+
 export const PAYMENT_STATUSES: Record<Order["paymentStatus"], string> = {
   UNPAID: "chưa thanh toán",
   PAID: "đã thanh toán",

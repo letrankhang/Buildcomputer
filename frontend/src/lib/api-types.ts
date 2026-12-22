@@ -20,6 +20,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/assembly-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assembly-tickets/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["one_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assembly-tickets/{code}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assembly-tickets/{code}/fail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assembly-tickets/{code}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assembly-tickets/{code}/pass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assembly-tickets/{code}/replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["replace_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assembly-tickets/{code}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/audit-logs": {
         parameters: {
             query?: never;
@@ -95,6 +223,54 @@ export interface paths {
         put: operations["update_4"];
         post?: never;
         delete: operations["delete_3"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/build-templates/{id}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["define"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bundles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["all_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bundles/{variantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["dissolve"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1012,6 +1188,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cart/assemblies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeAssembly"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cart/items": {
         parameters: {
             query?: never;
@@ -1391,6 +1583,7 @@ export interface components {
         AdminOrderResponse: {
             cancelReason?: string;
             customerEmail: string;
+            goods: components["schemas"]["GoodsLine"][];
             goodsReturned: boolean;
             history: components["schemas"]["StaffStep"][];
             order: components["schemas"]["OrderResponse"];
@@ -1470,8 +1663,26 @@ export interface components {
             /** @enum {string} */
             purpose: "GAMING" | "OFFICE" | "GRAPHICS" | "STREAMING";
         };
+        BundleRequest: {
+            sku: string;
+        };
+        BundleResponse: {
+            /** Format: int32 */
+            available: number;
+            components: components["schemas"]["Component"][];
+            name: string;
+            sku: string;
+            /** Format: int64 */
+            variantId: number;
+        };
         BuyBuildRequest: {
             acceptWarnings: boolean;
+            assemble: boolean;
+        };
+        CartAssembly: {
+            /** Format: int64 */
+            id: number;
+            parts: components["schemas"]["Part"][];
         };
         CartLine: {
             /**
@@ -1495,6 +1706,12 @@ export interface components {
             variantId: number;
         };
         CartResponse: {
+            assemblies: components["schemas"]["CartAssembly"][];
+            /**
+             * Format: int64
+             * @description For each computer, only while the shop assembles them
+             */
+            assemblyFee?: number;
             /** Format: int32 */
             count: number;
             lines: components["schemas"]["CartLine"][];
@@ -1538,6 +1755,12 @@ export interface components {
             after?: string;
             before?: string;
             field: string;
+        };
+        Component: {
+            name: string;
+            /** Format: int32 */
+            quantity: number;
+            sku: string;
         };
         ConfirmRegistrationRequest: {
             code: string;
@@ -1664,6 +1887,17 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        GoodsLine: {
+            name: string;
+            /** Format: int32 */
+            quantity: number;
+            serials: string[];
+            sku: string;
+            /** Format: int64 */
+            variantId: number;
+            /** Format: int32 */
+            warrantyMonths: number;
+        };
         Handled: {
             /** Format: date-time */
             at: string;
@@ -1686,12 +1920,29 @@ export interface components {
             name: string;
             taxCode: string;
         };
+        IssueRequest: {
+            serials: {
+                [key: string]: string[];
+            };
+        };
         LockRequest: {
             locked: boolean;
         };
         LoginRequest: {
             email: string;
             password: string;
+        };
+        Machine: {
+            name: string;
+            parts: components["schemas"]["MachinePart"][];
+            /** Format: int32 */
+            quantity: number;
+        };
+        MachinePart: {
+            name: string;
+            /** Format: int32 */
+            quantity: number;
+            sku: string;
         };
         MergeResponse: {
             /** Format: int32 */
@@ -1741,6 +1992,8 @@ export interface components {
             variantId: number;
         };
         OrderPreview: {
+            /** Format: int64 */
+            assemblyFee: number;
             lines: components["schemas"]["OrderLine"][];
             paymentMethods: ("COD" | "BANK_TRANSFER")[];
             /** Format: int64 */
@@ -1761,6 +2014,13 @@ export interface components {
             toShip: number;
         };
         OrderResponse: {
+            /**
+             * @description Only when the shop puts computers together for it
+             * @enum {string}
+             */
+            assembly?: "WAITING" | "ASSEMBLING" | "TESTING" | "PASSED" | "CANCELLED";
+            /** Format: int64 */
+            assemblyFee: number;
             cancelRequested: boolean;
             code: string;
             /** Format: date-time */
@@ -1901,6 +2161,22 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        PageResponseTicketSummary: {
+            items: components["schemas"]["TicketSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
+        Part: {
+            name: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int64 */
+            variantId: number;
+        };
         PartOption: {
             fits: boolean;
             imageUrl?: string;
@@ -1925,6 +2201,8 @@ export interface components {
         PlaceOrderRequest: {
             /** Format: int64 */
             addressId: number;
+            /** @description Computers of the cart to put together */
+            assemblyIds?: number[];
             /**
              * Format: int64
              * @description The total the customer saw
@@ -1937,6 +2215,8 @@ export interface components {
             paymentMethod: "COD" | "BANK_TRANSFER";
         };
         PreviewRequest: {
+            /** @description Computers of the cart to put together */
+            assemblyIds?: number[];
             lines: components["schemas"]["OrderLineRequest"][];
             /** @enum {string} */
             province: "AN_GIANG" | "BAC_NINH" | "CAN_THO" | "CAO_BANG" | "CA_MAU" | "DAK_LAK" | "DA_NANG" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HAI_PHONG" | "HA_NOI" | "HA_TINH" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
@@ -2047,11 +2327,21 @@ export interface components {
             fullName: string;
             password: string;
         };
+        ReplaceRequest: {
+            faultySerial?: string;
+            newSerial?: string;
+            reason: string;
+            /** Format: int64 */
+            variantId: number;
+        };
         ResetPasswordRequest: {
             code: string;
             /** Format: email */
             email: string;
             password: string;
+        };
+        ResultRequest: {
+            result: string;
         };
         RevenuePoint: {
             /** Format: date */
@@ -2133,6 +2423,11 @@ export interface components {
         };
         ShopInfo: {
             address: string;
+            /**
+             * Format: int64
+             * @description For each computer, only while the shop assembles them
+             */
+            assemblyFee?: number;
             email: string;
             hotline: string;
             name: string;
@@ -2216,6 +2511,7 @@ export interface components {
             status: string;
         };
         StockResponse: {
+            assembledFromParts: boolean;
             /** Format: int32 */
             available: number;
             low: boolean;
@@ -2234,6 +2530,8 @@ export interface components {
         };
         StoreSettings: {
             address: string;
+            /** Format: int64 */
+            assemblyFee?: number;
             bankAccount: string;
             bankName: string;
             bankOwner: string;
@@ -2274,6 +2572,23 @@ export interface components {
         ThresholdRequest: {
             /** Format: int32 */
             lowThreshold: number;
+        };
+        TicketResponse: {
+            goods: components["schemas"]["GoodsLine"][];
+            machines: components["schemas"]["Machine"][];
+            result: string;
+            summary: components["schemas"]["TicketSummary"];
+        };
+        TicketSummary: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            machines: number;
+            onHold: boolean;
+            orderCode: string;
+            /** @enum {string} */
+            status: "WAITING" | "ASSEMBLING" | "TESTING" | "PASSED" | "CANCELLED";
+            technician?: string;
         };
         TransferInfo: {
             account: string;
@@ -2371,6 +2686,272 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccessOptions"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: {
+                status?: "WAITING" | "ASSEMBLING" | "TESTING" | "PASSED" | "CANCELLED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseTicketSummary"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    one_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    fail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    pass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    replace_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketResponse"];
                 };
             };
             /** @description Error */
@@ -2649,6 +3230,97 @@ export interface operations {
             header?: never;
             path: {
                 id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    define: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BundleRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    all_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BundleResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    dissolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                variantId: number;
             };
             cookie?: never;
         };
@@ -5147,6 +5819,37 @@ export interface operations {
             cookie?: {
                 guest_cart?: string;
             };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    removeAssembly: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
         };
         requestBody?: never;
         responses: {

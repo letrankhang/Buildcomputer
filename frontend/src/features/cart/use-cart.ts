@@ -34,9 +34,12 @@ export function useCartChange<T>(change: (input: T) => Promise<Cart>, done?: str
     mutationFn: change,
     onSuccess: async (cart) => {
       await queryClient.cancelQueries({ queryKey: cartKey(userId) });
+      const before = queryClient.getQueryData<Cart>(cartKey(userId));
       queryClient.setQueryData(cartKey(userId), cart);
       if (done) {
         toast.success(done);
+      } else if (before && cart.assemblies.length < before.assemblies.length) {
+        toast.info("Bộ máy thiếu linh kiện nên dịch vụ lắp ráp đã được gỡ khỏi giỏ");
       }
     },
     onError: (error) => {

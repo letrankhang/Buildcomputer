@@ -29,6 +29,7 @@ const BANK = {
   bankOwner: "Chủ tài khoản",
   transferHours: "Số giờ chờ chuyển khoản",
 } as const;
+const ASSEMBLY = { assemblyFee: "Phí lắp ráp mỗi bộ" } as const;
 
 export function SettingsPage() {
   const settings = useQuery({
@@ -58,7 +59,11 @@ function SettingsForm({ settings }: { settings: Settings }) {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(settingsSchema),
-    defaultValues: { ...settings, transferHours: String(settings.transferHours) },
+    defaultValues: {
+      ...settings,
+      transferHours: String(settings.transferHours),
+      assemblyFee: settings.assemblyFee === undefined ? "" : String(settings.assemblyFee),
+    },
   });
 
   const submit = handleSubmit(async (values) => {
@@ -73,7 +78,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
 
   const inputs = (fields: Partial<Record<keyof typeof errors, string>>) =>
     Object.entries(fields).map(([field, label]) => {
-      const name = field as keyof typeof CONTACT | keyof typeof BANK;
+      const name = field as keyof typeof CONTACT | keyof typeof BANK | keyof typeof ASSEMBLY;
       return <Input key={name} label={label} error={errors[name]?.message} {...register(name)} />;
     });
 
@@ -91,6 +96,13 @@ function SettingsForm({ settings }: { settings: Settings }) {
           chờ. Mọi thay đổi ở đây được ghi vào nhật ký.
         </p>
         {inputs(BANK)}
+      </fieldset>
+      <fieldset className="flex flex-col gap-4">
+        <legend className="mb-3 text-xl font-semibold">Lắp ráp</legend>
+        <p className="text-ink-muted">
+          Tính một lần cho mỗi bộ máy. Bỏ trống nếu cửa hàng chưa nhận lắp ráp.
+        </p>
+        {inputs(ASSEMBLY)}
       </fieldset>
       <FormAlert message={errors.root?.message} />
       <Button type="submit" loading={isSubmitting} className="self-start">

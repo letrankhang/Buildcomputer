@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 
-class PartFixture {
+public class PartFixture {
 
     static final String CPU = """
             {"socket": "AM5", "cpu_series": "Ryzen 7000", "tdp_w": 125, "has_igpu": %s, "includes_cooler": true}""";
@@ -25,14 +25,14 @@ class PartFixture {
             {"supported_board_sizes": ["ATX"], "max_gpu_length_mm": 330, "max_gpu_slots": 3,
              "max_cooler_height_mm": 165, "has_radiator_mount": false, "supported_psu_sizes": ["ATX"]}""";
 
-    final String mark = UUID.randomUUID().toString().substring(0, 8);
-    final long cpu;
-    final long board;
+    public final String mark = UUID.randomUUID().toString().substring(0, 8);
+    public final long cpu;
+    public final long board;
 
     private final JdbcTemplate jdbc;
     private final long brand;
 
-    PartFixture(JdbcTemplate jdbc) {
+    public PartFixture(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
         brand = jdbc.queryForObject("insert into brand (name, slug, active) values (?, ?, true) returning id",
                 Long.class, mark, mark);
@@ -40,7 +40,7 @@ class PartFixture {
         board = part("mainboard", "BoardAM5", BOARD.formatted("AM5"), 5);
     }
 
-    List<String> completeBuild() {
+    public List<String> completeBuild() {
         return List.of("CPU:%d:1".formatted(cpu), "MAINBOARD:%d:1".formatted(board),
                 "RAM:%d:2".formatted(part("ram", "RAM", RAM, 5)),
                 "GPU:%d:1".formatted(part("card-do-hoa", "GPU", GPU, 5)),
@@ -49,7 +49,7 @@ class PartFixture {
                 "CASE:%d:1".formatted(part("vo-may-tinh", "Case", CASE, 5)));
     }
 
-    long part(String category, String name, String specs, int stock) {
+    public long part(String category, String name, String specs, int stock) {
         var product = jdbc.queryForObject("insert into product (category_id, brand_id, name, slug, description, "
                 + "warranty_months, warranty_policy, active, version, created_at) select id, ?, ?, ?, '', 0, '', true, "
                 + "0, now() from category where slug = ? returning id", Long.class, brand, name + " " + mark,
@@ -62,7 +62,7 @@ class PartFixture {
         return id;
     }
 
-    static String json(List<String> items) {
+    public static String json(List<String> items) {
         return "[" + String.join(",", items.stream().map(item -> item.split(":")).map(item ->
                 "{\"slot\": \"%s\", \"variantId\": %s, \"quantity\": %s}".formatted(item[0], item[1], item[2]))
                 .toList()) + "]";

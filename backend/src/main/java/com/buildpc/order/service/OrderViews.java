@@ -1,10 +1,12 @@
 package com.buildpc.order.service;
 
-import com.buildpc.setting.service.StoreSettingService;
-import com.buildpc.order.dto.AdminOrderResponse.StaffStep;
-import com.buildpc.order.dto.AdminOrderResponse.RefundInfo;
-import com.buildpc.order.dto.AdminOrderResponse.Handled;
+import com.buildpc.assembly.dto.TicketSummary;
+import com.buildpc.assembly.service.AssemblyService;
 import com.buildpc.audit.service.ActorDirectory;
+import com.buildpc.inventory.service.StockDocumentService;
+import com.buildpc.order.dto.AdminOrderResponse.Handled;
+import com.buildpc.order.dto.AdminOrderResponse.RefundInfo;
+import com.buildpc.order.dto.AdminOrderResponse.StaffStep;
 import com.buildpc.order.dto.AdminOrderResponse;
 import com.buildpc.order.dto.OrderLine;
 import com.buildpc.order.dto.OrderResponse;
@@ -17,9 +19,11 @@ import com.buildpc.order.dto.ShipmentInfo;
 import com.buildpc.order.dto.TransferInfo;
 import com.buildpc.order.entity.Order;
 import com.buildpc.order.entity.OrderItem;
+import com.buildpc.order.entity.Shipment;
 import com.buildpc.order.repository.PaymentRepository;
 import com.buildpc.order.repository.RefundRepository;
 import com.buildpc.order.repository.ShipmentRepository;
+import com.buildpc.setting.service.StoreSettingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -30,6 +34,8 @@ class OrderViews {
     private final ShipmentRepository shipments;
     private final PaymentRepository payments;
     private final RefundRepository refunds;
+    private final AssemblyService assembly;
+    private final StockDocumentService documents;
     private final ActorDirectory accounts;
     private final StoreSettingService settings;
 
@@ -45,9 +51,10 @@ class OrderViews {
         var shipment = shipments.findFirstByOrderIdOrderByIdDesc(order.getId()).map(sent ->
                 new ShipmentInfo(sent.getCarrier(), sent.getTrackingCode(), sent.getShippedAt())).orElse(null);
         return new OrderResponse(order.getCode(), order.getStatus(), order.getPaymentMethod(),
-                order.getPaymentStatus(), order.getSubtotal(), order.getShippingFee(), order.getTotal(),
+                order.getPaymentStatus(), order.getSubtotal(), order.getShippingFee(),
+                order.getAssemblyFee(), order.getTotal(),
                 order.getShipTo(), order.getInvoiceInfo(), order.getNote(), order.getCreatedAt(), transfer(order),
-                shipment, order.getCancelRequest() != null,
+                assembly.find(order.getCode()).map(TicketSummary::status).orElse(null), shipment, order.getCancelRequest() != null,
                 order.getItems().stream().map(item -> new OrderLine(item.getVariantId(), item.getSku(), item.getName(),
                         item.getUnitPrice(), item.getQuantity(), item.getWarrantyMonths())).toList(),
                 order.getHistory().stream().map(step ->
@@ -60,10 +67,12 @@ class OrderViews {
         var refund = refunds.findByOrderId(order.getId()).map(due -> new RefundInfo(due.getAmount(),
                 due.getApprovedAt() == null ? null : new Handled(due.getApprovedBy(), due.getApprovedAt(), "")))
                 .orElse(null);
-        var returned = shipments.findFirstByOrderIdOrderByIdDesc(order.getId())
-                .filter(sent -> sent.getReturnDocumentId() != null).isPresent();
+        var shipment = shipments.findFirstByOrderIdOrderByIdDesc(order.getId());
+        var returned = shipment.filter(sent -> sent.getReturnDocumentId() != null).isPresent();
+        var goods = documents.goods(order.getCode(), shipment.map(Shipment::getDocumentId)
+                .or(() -> assembly.issuedGoods(order.getCode())).orElse(null));
         return new AdminOrderResponse(full(order), accounts.email(order.getUserId()), order.getCancelRequest(),
-                payment, refund, returned, order.getHistory().stream().map(step -> new StaffStep(step.getStatus(),
+                payment, refund, returned, goods, order.getHistory().stream().map(step -> new StaffStep(step.getStatus(),
                         step.getNote(), step.getChangedAt(), step.getChangedBy())).toList());
     }
 

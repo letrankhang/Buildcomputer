@@ -7,18 +7,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
+import com.buildpc.cart.dto.CartAssembly;
 import com.buildpc.cart.dto.CartLine;
 import com.buildpc.cart.dto.CartProblem;
 import com.buildpc.cart.dto.CartResponse;
 import com.buildpc.cart.dto.MergeResponse;
-import com.buildpc.cart.repository.CartStore;
 import com.buildpc.cart.repository.CartStore.Item;
+import com.buildpc.cart.repository.CartStore;
 import com.buildpc.common.security.SecretHash;
 import com.buildpc.inventory.service.StockService;
 import com.buildpc.product.dto.VariantOffer;
 import com.buildpc.product.service.VariantCatalog;
+import com.buildpc.setting.service.StoreSettingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -31,15 +34,18 @@ public class CartService {
     public static final Duration GUEST_CART_LIFE = Duration.ofDays(30);
     private static final int MAX_QUANTITY = 99;
     private static final int MAX_LINES = 50;
+    private static final int MAX_ASSEMBLIES = 10;
 
     private final CartStore carts;
     private final VariantCatalog catalog;
     private final StockService stocks;
+    private final StoreSettingService settings;
     private final Clock clock;
 
     @Transactional(readOnly = true)
     public CartResponse view(CartOwner owner) {
-        var items = find(owner).map(carts::items).orElse(List.of());
+        var cart = find(owner);
+        var items = cart.map(carts::items).orElse(List.of());
         var ids = items.stream().map(Item::variantId).toList();
         var offers = catalog.offers(ids);
         var available = stocks.available(ids);
@@ -47,7 +53,10 @@ public class CartService {
                 .map(item -> toLine(item, offers.get(item.variantId()), available.get(item.variantId()))).toList();
         return new CartResponse(lines, lines.stream().mapToInt(CartLine::quantity).sum(),
                 lines.stream().mapToLong(line -> line.price() * line.quantity()).sum(),
-                !lines.isEmpty() && lines.stream().allMatch(line -> line.problem() == null));
+                !lines.isEmpty() && lines.stream().allMatch(line -> line.problem() == null),
+                cart.map(carts::assemblies).orElse(new TreeMap<>()).entrySet().stream()
+                        .map(assembly -> toAssembly(assembly.getKey(), assembly.getValue(), offers)).toList(),
+                settings.assemblyFee().orElse(null));
     }
 
     @Transactional
@@ -68,7 +77,7 @@ public class CartService {
 
     // Why: all or nothing, half a computer is of no use.
     @Transactional
-    public CartResponse addAll(long userId, Map<Long, Integer> wanted) {
+    public CartResponse addAll(long userId, Map<Long, Integer> wanted, boolean assemble) {
         var owner = new CartOwner(userId, null);
         var cart = open(owner);
         var quantities = quantities(cart);
@@ -91,6 +100,15 @@ public class CartService {
         if (quantities.size() > MAX_LINES) {
             throw CartException.tooManyLines(MAX_LINES);
         }
+        if (assemble) {
+            if (settings.assemblyFee().isEmpty()) {
+                throw CartException.noAssembly();
+            }
+            if (carts.assemblies(cart).size() >= MAX_ASSEMBLIES) {
+                throw CartException.tooManyAssemblies(MAX_ASSEMBLIES);
+            }
+            carts.addAssembly(cart, wanted);
+        }
         return view(owner);
     }
 
@@ -99,13 +117,48 @@ public class CartService {
         var cart = find(owner).filter(id -> quantities(id).containsKey(variantId)).orElseThrow(CartException::notSold);
         checkStock(variantId, quantity, 0);
         carts.put(cart, variantId, quantity, clock.instant());
+        dropIncompleteAssemblies(cart);
     }
 
     @Transactional
     public void remove(CartOwner owner, Collection<Long> variantIds) {
         if (!variantIds.isEmpty()) {
-            find(owner).ifPresent(cart -> carts.remove(cart, variantIds));
+            find(owner).ifPresent(cart -> {
+                carts.remove(cart, variantIds);
+                dropIncompleteAssemblies(cart);
+            });
         }
+    }
+
+    @Transactional
+    public CartResponse removeAssembly(long userId, long id) {
+        var owner = new CartOwner(userId, null);
+        find(owner).ifPresent(cart -> carts.removeAssembly(cart, id));
+        return view(owner);
+    }
+
+    // Why: the parts come from here and not from the request, so nobody orders the assembly of anything else.
+    @Transactional(readOnly = true)
+    public List<Map<Long, Integer>> assemblies(long userId, Collection<Long> ids) {
+        return carts.ofUser(userId).map(carts::assemblies).orElse(new TreeMap<>()).entrySet().stream()
+                .filter(assembly -> ids.contains(assembly.getKey())).map(Map.Entry::getValue).toList();
+    }
+
+    private void dropIncompleteAssemblies(long cart) {
+        var left = quantities(cart);
+        carts.assemblies(cart).forEach((id, parts) -> {
+            if (parts.entrySet().stream().allMatch(part -> left.getOrDefault(part.getKey(), 0) >= part.getValue())) {
+                parts.forEach((variantId, quantity) -> left.merge(variantId, -quantity, Integer::sum));
+            } else {
+                carts.removeAssembly(cart, id);
+            }
+        });
+    }
+
+    private static CartAssembly toAssembly(long id, Map<Long, Integer> parts, Map<Long, VariantOffer> offers) {
+        return new CartAssembly(id, parts.entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .map(part -> new CartAssembly.Part(part.getKey(), offers.get(part.getKey()).name(), part.getValue()))
+                .toList());
     }
 
     @Transactional

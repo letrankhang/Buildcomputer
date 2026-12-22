@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -46,6 +47,11 @@ public class VariantCatalog {
     public Map<Long, VariantInfo> describe(Collection<Long> ids) {
         return variants.findByIdIn(ids).stream().map(VariantCatalog::toInfo)
                 .collect(Collectors.toMap(VariantInfo::id, Function.identity()));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<VariantInfo> bySku(String sku) {
+        return variants.findBySkuIgnoreCase(sku).map(VariantCatalog::toInfo);
     }
 
     @Transactional(readOnly = true)

@@ -9,6 +9,7 @@ import { NoAccess } from "./no-access";
 
 const SECTIONS = [
   { href: "/admin/don-hang", label: "Đơn hàng", permission: "order:read" },
+  { href: "/admin/lap-rap", label: "Lắp ráp", permission: "order:read" },
   { href: "/admin/san-pham", label: "Sản phẩm", permission: "product:write" },
   { href: "/admin/danh-muc", label: "Danh mục", permission: "product:write" },
   { href: "/admin/thuong-hieu", label: "Thương hiệu", permission: "product:write" },

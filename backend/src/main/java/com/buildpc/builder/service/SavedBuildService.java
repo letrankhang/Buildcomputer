@@ -100,7 +100,7 @@ public class SavedBuildService {
     }
 
     @Transactional
-    public CartResponse addToCart(long userId, long id, boolean acceptWarnings) {
+    public CartResponse addToCart(long userId, long id, boolean acceptWarnings, boolean assemble) {
         var check = describe(own(userId, id)).check();
         if (!check.purchasable()) {
             throw BuilderException.conflict("BUILD_NOT_READY", check.results().stream()
@@ -111,7 +111,7 @@ public class SavedBuildService {
             throw BuilderException.conflict("BUILD_WARNINGS", "Hãy đọc và đồng ý với các lưu ý của cấu hình");
         }
         return carts.addAll(userId, check.items().stream()
-                .collect(Collectors.toMap(BuildLine::variantId, BuildLine::quantity)));
+                .collect(Collectors.toMap(BuildLine::variantId, BuildLine::quantity)), assemble);
     }
 
     private Build own(long userId, long id) {

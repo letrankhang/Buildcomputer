@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { emailField, textField, wholeNumberField } from "@/lib/fields";
+import { emailField, priceField, textField, wholeNumberField } from "@/lib/fields";
 
 const optional = (max: number) => z.string().trim().max(max, `Tối đa ${max} ký tự`);
 
@@ -13,6 +13,10 @@ export const settingsSchema = z
     bankAccount: optional(30).regex(/^[A-Za-z0-9]*$/, "Số tài khoản chỉ gồm chữ và số"),
     bankOwner: optional(100),
     transferHours: wholeNumberField(1, 168),
+    assemblyFee: z
+      .literal("")
+      .transform(() => undefined)
+      .or(priceField(0).refine((fee) => fee <= 100_000_000, "Tối đa 100 triệu đồng")),
   })
   .superRefine((values, context) => {
     const bank = ["bankName", "bankAccount", "bankOwner"] as const;
