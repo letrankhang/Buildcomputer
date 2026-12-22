@@ -24,6 +24,14 @@ final class SourceRules {
                     "Only one-line comments of the form '// Why: <reason>' (at most 110 characters) are allowed. "
                             + "FIX: delete this comment, or keep only a reason the code cannot show. "
                             + "Do not change the code around it."),
+            new Rule("workaround", JAVA,
+                    Pattern.compile("(?:" + NOT_A_COMMENT + ")|// Why: (?=[^\\n]*(?<hit>(?i:\\b(?:workaround|work around"
+                            + "|hack|todo|fixme|temporary|for now)\\b)))"),
+                    "A comment must not excuse a workaround. FIX: repair the cause so that this line needs no "
+                            + "explanation, or ask the owner. Do not only reword the comment."),
+            new Rule("switched-off", MAIN,
+                    Pattern.compile("(?<hit>@SuppressWarnings\\b)"),
+                    "Checks must not be switched off. FIX: delete this annotation and repair the warning it hides."),
             new Rule("role-name", MAIN,
                     Pattern.compile("(?<hit>\\bhas(?:Any)?Role\\(|isUserInRole\\(|'ROLE_)"),
                     "Access is decided by permission, not by role name. "

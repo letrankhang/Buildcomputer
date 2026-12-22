@@ -1,0 +1,50 @@
+name: Release report
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  report:
+    needs: checks
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name }}
+      RESULT: ${{ needs.checks.result }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Write the report
+        run: |
+          if [ "$RESULT" = success ]; then
+            verdict="**Đạt.** Mọi kiểm tra đều qua."
+          else
+            verdict="**Chưa đạt.** Không nên triển khai bản này."
+          fi
+          {
+            printf '# Kết quả kiểm thử %s\n\n%s\n\n' "${TAG:-$GITHUB_REF_NAME}" "$verdict"
+            printf '| Phần | Kết quả |\n|---|---|\n'
+            gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" \
+              --jq '.jobs[] | select(.conclusion != null) | "| [\(.name)](\(.html_url)) | \(.conclusion) |"'
+            printf '\nCommit `%s`. [Xem chi tiết](%s)\n' "$GITHUB_SHA" "$RUN_URL"
+          } > test-report.md
+          cat test-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Attach the report to the release
+        if: env.TAG != ''
+        run: gh release upload "$TAG" test-report.md --clobber
+      - name: Fail when a check failed
+        if: env.RESULT != 'success'
+        run: exit 1

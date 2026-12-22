@@ -5,7 +5,6 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-// Why: the owner supplies the policy before launch; registration asks people to accept it.
 export default function PrivacyPolicyPage() {
   return (
     <section className="mx-auto max-w-2xl">

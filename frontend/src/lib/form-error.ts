@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
-import { ApiError } from "@/lib/api-error";
+import { ApiError } from "./api-error";
 
 export function errorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : "Có lỗi xảy ra, vui lòng thử lại";

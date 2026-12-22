@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches: ["**"]
+  workflow_call:
 
 permissions:
   contents: read
@@ -52,6 +54,7 @@ jobs:
       - name: Generated API types are up to date
         run: npm run api:types && git diff --exit-code -- src/lib/api-types.ts
       - run: npm run lint
+      - run: npm run boundaries
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
@@ -81,6 +84,13 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium-headless-shell
           npm run test:e2e
+      - name: Screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failures
+          path: frontend/test-results
+          if-no-files-found: ignore
       - name: Container logs
         if: failure()
         working-directory: infra

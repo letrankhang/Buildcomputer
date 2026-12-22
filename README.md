@@ -62,8 +62,10 @@ cd frontend && npm ci && npm run dev
 |---|---|
 | `cd backend && ./mvnw verify` | Toàn bộ test backend. Cần bật Docker. |
 | `cd frontend && npm test` | Component và lớp gọi API |
-| `cd frontend && npm run lint && npm run format:check && npm run typecheck` | Quy tắc code, định dạng, kiểu dữ liệu |
+| `cd frontend && npm run lint && npm run boundaries && npm run format:check && npm run typecheck` | Quy tắc code, ranh giới module, định dạng, kiểu dữ liệu |
 | `cd frontend && npm run test:e2e` | Mở trình duyệt thật. Cần chạy cả hệ thống bằng Docker trước, và đặt `ADMIN_EMAIL`, `ADMIN_PASSWORD` giống trong `infra/.env`. |
+
+Chạy E2E trên một hệ thống tạm, không đụng dữ liệu đang có và không gửi mail: `bash infra/verify-feature.sh`, thêm mã trong `docs/feature-map.md` để chỉ chạy một tính năng.
 
 Lần đầu chạy E2E cần tải trình duyệt: `npx playwright install chromium-headless-shell`.
 
