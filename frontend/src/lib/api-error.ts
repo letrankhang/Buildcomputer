@@ -66,6 +66,8 @@ function isProblem(body: unknown): body is Problem {
     "code" in body &&
     typeof body.code === "string" &&
     "detail" in body &&
-    typeof body.detail === "string"
+    typeof body.detail === "string" &&
+    body.detail.trim() !== "" &&
+    (!("errors" in body) || body.errors === undefined || Array.isArray(body.errors))
   );
 }

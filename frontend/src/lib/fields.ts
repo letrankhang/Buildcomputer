@@ -30,3 +30,14 @@ export const wholeNumberField = (min: number, max: number) =>
     .regex(/^\d{1,9}$/, `Nhập số từ ${min} đến ${max}`)
     .transform(Number)
     .refine((value) => value >= min && value <= max, `Nhập số từ ${min} đến ${max}`);
+
+export const priceField = (min: number) =>
+  z
+    .string()
+    .trim()
+    .regex(/^(?:\d+|\d{1,3}(?:[. ]\d{3})+)$/, "Nhập số tiền, ví dụ 1.500.000")
+    .transform((text) => Number(text.replace(/[.\s]/g, "")))
+    .refine(
+      (price) => price >= min && price <= 100_000_000_000,
+      `Số tiền từ ${min} đồng đến 100 tỷ`,
+    );
