@@ -1,0 +1,45 @@
+---
+type: epic
+title: "Admin xem và xuất báo cáo kinh doanh"
+parent: "initiative-buildcomputer"
+covers: [E21]
+okrs: []
+invariants: [INV-1, INV-3, INV-8, INV-10]
+sources: [docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, docs/Dac_ta_he_thong_ban_PC_Laptop.html]
+companions: []
+after: []
+refined: false
+risk: medium
+---
+
+# Admin xem và xuất báo cáo kinh doanh
+
+## Description
+
+S21, giai đoạn 2, cỡ M. Chức năng: AD-10, AD-11, AD-12.
+
+## Outcome
+
+Admin thấy hàng bán chạy, hàng tồn lâu, nhóm khách, và tải được file Excel hoặc PDF.
+
+## Invariants
+
+- **INV-1 — Kiểm tra quyền:** API phải kiểm tra quyền dạng `đối_tượng:hành_động` ở máy chủ, không kiểm tra tên vai trò.
+- **INV-3 — Tiền:** Hệ thống phải lưu và tính tiền bằng số nguyên, đơn vị đồng.
+- **INV-8 — Mẫu lỗi:** API phải trả mọi lỗi theo mẫu ProblemDetail, kèm `code` và câu tiếng Việt.
+- **INV-10 — Thiết bị và bàn phím:** Giao diện phải dùng được từ bề ngang 360px và chỉ bằng bàn phím.
+
+## Done when
+
+- Số liệu khớp truy vấn trực tiếp trên đơn hàng.
+- Xuất 50.000 dòng không làm tràn bộ nhớ.
+
+## Boundaries
+
+- Ngoài phạm vi: phân tích nâng cao; chưa có yêu cầu cụ thể.
+
+## References
+
+- parent — _bmad-output/initiative-buildcomputer/initiative-buildcomputer.md, section Capabilities
+- spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S21, dulieu
+- spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã AD-10, AD-11, AD-12
