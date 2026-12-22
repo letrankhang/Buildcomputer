@@ -1,0 +1,1 @@
+`common-passwords.txt`: các mật khẩu từ 10 ký tự trong `100k-most-used-passwords-NCSC.txt` của [SecLists](https://github.com/danielmiessler/SecLists) (giấy phép MIT, © Daniel Miessler), thêm một số mật khẩu tiếng Việt phổ biến. Tất cả viết thường, mỗi dòng một mật khẩu.

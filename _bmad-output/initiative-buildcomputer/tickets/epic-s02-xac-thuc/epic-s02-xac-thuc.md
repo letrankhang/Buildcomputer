@@ -55,7 +55,7 @@ Khách tự đăng ký, đăng nhập và lấy lại mật khẩu; nhân viên 
 - **E02-REQ-21 — Admin đầu tiên:** IF chưa có Admin nào khi khởi động, THEN API phải tạo một Admin từ biến môi trường.
 - **E02-REQ-22 — Gửi đăng ký:** WHEN khách gửi thông tin đăng ký hợp lệ, API phải gửi OTP 6 số tới email đó.
 - **E02-REQ-23 — Hoàn tất đăng ký:** WHEN khách nhập đúng OTP đăng ký, API phải mở tài khoản với vai trò Khách hàng.
-- **E02-REQ-24 — Không lộ email khi đăng ký:** IF email đăng ký đã có tài khoản, THEN API phải trả phản hồi giống hệt email mới.
+- **E02-REQ-24 — Email đã có tài khoản:** IF email đăng ký đã có tài khoản, THEN API phải trả 409 ngay và không gửi thư.
 - **E02-REQ-25 — Mật khẩu hợp lệ:** IF mật khẩu ngoài khoảng 10 đến 128 ký tự hoặc thuộc nhóm phổ biến, THEN API phải từ chối và nêu lý do.
 - **E02-REQ-26 — Lưu OTP:** API phải chỉ lưu HMAC của OTP trong Redis, hạn 5 phút.
 - **E02-REQ-27 — Nhập sai OTP:** IF khách nhập sai OTP 5 lần, THEN API phải hủy mã đó.
@@ -71,20 +71,21 @@ Khách tự đăng ký, đăng nhập và lấy lại mật khẩu; nhân viên 
 - **E02-REQ-37 — Đăng nhập bằng số điện thoại:** WHEN khách gửi đúng số điện thoại và mật khẩu, API phải mở một phiên mới.
 - **E02-REQ-38 — Đặt lại qua Zalo:** WHEN khách quên mật khẩu bằng số điện thoại, API phải gửi OTP qua Zalo.
 - **E02-REQ-39 — Chưa cấu hình Zalo:** WHILE Zalo chưa được cấu hình, web phải chỉ hiện lựa chọn email.
+- **E02-REQ-40 — Đồng ý chính sách:** WHEN khách đăng ký, API phải bắt buộc khách đồng ý chính sách bảo mật và lưu thời điểm đồng ý.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **S1** | Người dùng đăng nhập và giữ phiên an toàn | E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-09, E02-REQ-10, E02-REQ-11, E02-REQ-12, E02-REQ-13, E02-REQ-14, E02-REQ-15, E02-REQ-16, E02-REQ-17, E02-REQ-18, E02-REQ-19, E02-REQ-20, E02-REQ-21 | INV-1, INV-7, INV-8, INV-10 | - |
-| **S2** | Khách đăng ký và lấy lại mật khẩu bằng email | E02-REQ-22, E02-REQ-23, E02-REQ-24, E02-REQ-25, E02-REQ-26, E02-REQ-27, E02-REQ-28, E02-REQ-29, E02-REQ-30, E02-REQ-31, E02-REQ-32, E02-REQ-33, E02-REQ-34 | INV-6, INV-7, INV-8, INV-10 | - |
+| **S2** | Khách đăng ký và lấy lại mật khẩu bằng email | E02-REQ-22, E02-REQ-23, E02-REQ-24, E02-REQ-25, E02-REQ-26, E02-REQ-27, E02-REQ-28, E02-REQ-29, E02-REQ-30, E02-REQ-31, E02-REQ-32, E02-REQ-33, E02-REQ-34, E02-REQ-40 | INV-6, INV-7, INV-8, INV-10 | - |
 | **S3** | Khách dùng số điện thoại với OTP qua Zalo | E02-REQ-35, E02-REQ-36, E02-REQ-37, E02-REQ-38, E02-REQ-39 | INV-6, INV-7, INV-8, INV-10 | - |
 
 ## Done when
 
 - Dùng lại refresh token cũ thì cả phiên bị hủy.
 - Hai tab cùng làm mới phiên không bị đăng xuất.
-- Phản hồi không để lộ email đã tồn tại hay chưa.
+- Đăng nhập và quên mật khẩu không để lộ email đã tồn tại hay chưa; đăng ký thì báo ngay.
 - Khách đăng ký, đăng nhập, đăng xuất và đặt lại mật khẩu bằng email trên Docker Compose.
 - Khách đăng ký được bằng số điện thoại khi tài khoản Zalo đã sẵn sàng.
 
@@ -103,9 +104,9 @@ Khách tự đăng ký, đăng nhập và lấy lại mật khẩu; nhân viên 
 
 ## Notes
 
-- Open question: Khi đăng ký bằng email đã có tài khoản, chủ email nhận được gì? Cách 1: vẫn nhận OTP, nhập đúng thì được báo đã có tài khoản. Cách 2: nhận email báo đã có tài khoản.
-- Open question: Form đăng ký có cần khách đồng ý chính sách bảo mật và lưu lại không? Đặc tả chức năng yêu cầu lưu sự đồng ý nhưng không spec nào nhận.
-- Open question: Đã có tài khoản doanh nghiệp Zalo và mẫu tin OTP chưa? Phương án tạm trong spec: mở đăng ký bằng email trước.
+- Decision: 2026-12-22, chủ repo. Đăng ký bằng email đã có tài khoản thì báo 409 ngay khi gửi form, không gửi thư. Chấp nhận việc người khác dò được email nào có tài khoản; giới hạn theo IP chỉ làm chậm việc này.
+- Decision: 2026-12-22, chủ repo. Form đăng ký có ô đồng ý chính sách bảo mật và lưu thời điểm đồng ý. Nội dung chính sách do chủ repo chuẩn bị trước khi mở bán.
+- Decision: 2026-12-22, chủ repo. Chưa có tài khoản doanh nghiệp Zalo và mẫu tin OTP, nên mở đăng ký bằng email trước; story 3 chờ đến khi có.
 - Decision: 2026-12-22, chủ repo duyệt. Admin đầu tiên được tạo từ biến môi trường. Spec chưa nói tài khoản này từ đâu ra.
 - Assumption: Form đăng ký gồm họ tên, email và mật khẩu.
 - Decision: 2026-12-22, chủ repo duyệt. Mỗi lần làm mới, refresh token mới có lại đủ hạn 14 ngày hoặc 12 giờ.

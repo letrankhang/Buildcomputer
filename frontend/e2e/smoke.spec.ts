@@ -28,9 +28,9 @@ for (const path of ["/internal/revalidate", "/actuator/health"]) {
 
 test("API errors use the problem format", async ({ request }) => {
   const response = await request.get("/api/v1/nope");
-  expect(response.status()).toBe(404);
+  expect(response.status()).toBe(401);
   expect(response.headers()["content-type"]).toContain("application/problem+json");
-  expect(await response.json()).toMatchObject({ code: "NOT_FOUND", errors: [] });
+  expect(await response.json()).toMatchObject({ code: "UNAUTHENTICATED", errors: [] });
 });
 
 test("unknown page shows Vietnamese 404", async ({ page }) => {
@@ -42,7 +42,7 @@ test("unknown page shows Vietnamese 404", async ({ page }) => {
 for (const width of [360, 1280]) {
   test(`no horizontal scroll at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/", "/admin"]) {
+    for (const path of ["/", "/dang-nhap", "/dang-ky", "/quen-mat-khau", "/admin"]) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

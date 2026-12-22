@@ -19,7 +19,7 @@ export function DialogContent({ title, description, children }: DialogContentPro
     <Primitive.Portal>
       <Primitive.Overlay className="fixed inset-0 z-40 bg-black/50" />
       <Primitive.Content
-        // Radix warns about a missing description unless this is set explicitly.
+        // Why: Radix warns about a missing description unless this is set explicitly.
         {...(description ? {} : { "aria-describedby": undefined })}
         className="fixed top-1/2 left-1/2 z-50 max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-surface p-6 shadow-xl"
       >

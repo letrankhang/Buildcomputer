@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AccountMenu } from "@/features/auth/account-menu";
 
 export default function ShopLayout({ children }: { children: ReactNode }) {
   return (
@@ -11,10 +12,11 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
         Đến nội dung chính
       </a>
       <header className="border-b border-line">
-        <div className="mx-auto flex h-16 max-w-6xl items-center px-4">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link href="/" className="text-lg font-semibold">
             Buildcomputer
           </Link>
+          <AccountMenu />
         </div>
       </header>
       <main id="noi-dung" className="mx-auto w-full max-w-6xl flex-1 px-4 py-12">

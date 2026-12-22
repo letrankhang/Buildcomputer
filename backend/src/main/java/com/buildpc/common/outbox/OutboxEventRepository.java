@@ -18,7 +18,7 @@ interface OutboxEventRepository extends JpaRepository<OutboxEvent, Long> {
             """)
     Optional<OutboxEvent> lockNextDue(Instant now);
 
-    // The attempt number identifies the claim: a worker that lost its lease updates nothing.
+    // Why: a worker that lost its lease must update nothing.
     @Modifying
     @Query("""
             update OutboxEvent e set e.status = OutboxStatus.DONE, e.processedAt = :now

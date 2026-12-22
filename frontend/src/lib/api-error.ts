@@ -4,7 +4,6 @@ export type FieldError = components["schemas"]["FieldErrorItem"];
 type Problem = components["schemas"]["ProblemResponse"];
 
 type ApiErrorInit = {
-  /** HTTP status, or 0 when no response arrived. */
   status: number;
   code: string;
   message: string;
@@ -12,7 +11,6 @@ type ApiErrorInit = {
   requestId?: string;
 };
 
-/** The only error type API calls throw. Branch on `code`; `message` is ready to show to users. */
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -36,7 +34,7 @@ export class ApiError extends Error {
     });
   }
 
-  /** `body` may be anything: a proxy in front of the API can answer with HTML. */
+  // Why: a proxy in front of the API can answer with HTML.
   static fromResponse(status: number, body: unknown): ApiError {
     if (isProblem(body)) {
       return new ApiError({

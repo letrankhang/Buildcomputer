@@ -16,7 +16,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/** The frontend generates its types from openapi.json, so the file must always match the code. */
 @IntegrationTest
 class OpenApiSnapshotTest {
 
@@ -33,7 +32,7 @@ class OpenApiSnapshotTest {
         var raw = mvc.perform(get("/api/openapi")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         Map<?, ?> document = JSON.readValue(raw, Map.class);
-        document.remove("servers"); // Depends on where the test runs.
+        document.remove("servers");
         var actual = JSON.writeValueAsString(document).replace("\r\n", "\n") + "\n";
 
         if (Boolean.getBoolean("openapi.update")) {

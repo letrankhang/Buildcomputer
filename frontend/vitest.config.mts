@@ -9,7 +9,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": local("./src"),
-      // Throws outside React Server Components; tests call server code directly.
+      // Why: throws outside React Server Components; tests call server code directly.
       "server-only": local("./src/test/empty.ts"),
     },
   },

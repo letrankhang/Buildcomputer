@@ -12,7 +12,7 @@ it("shows Vietnamese 404 with a link home", () => {
 
 vi.mock("./fonts", () => ({ beVietnamPro: { variable: "font" } }));
 
-// reset() only re-renders the failed result; retry() also fetches the data again.
+// Why: reset() only re-renders the failed result; retry() also fetches the data again.
 it("retries from the error page without showing the technical message", () => {
   const retry = vi.fn();
   render(<ErrorPage error={new Error("secret-db-detail")} retry={retry} />);

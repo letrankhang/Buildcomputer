@@ -19,16 +19,15 @@ refine = true
 id = 2
 type = "story"
 title = "Khách đăng ký và lấy lại mật khẩu bằng email"
-description = "Khách tự mở tài khoản và đặt lại mật khẩu bằng OTP gửi qua email. Phản hồi không để lộ email nào đã có tài khoản."
-verify = "Trên Docker Compose, khách đăng ký bằng email mới với OTP lấy từ log của máy phát triển, đăng nhập, đặt lại mật khẩu, và phiên cũ hết hiệu lực; email đã có tài khoản cho cùng phản hồi."
-covers = ["E02-REQ-22", "E02-REQ-23", "E02-REQ-24", "E02-REQ-25", "E02-REQ-26", "E02-REQ-27", "E02-REQ-28", "E02-REQ-29", "E02-REQ-30", "E02-REQ-31", "E02-REQ-32", "E02-REQ-33", "E02-REQ-34"]
+description = "Khách tự mở tài khoản và đặt lại mật khẩu bằng OTP gửi qua email. Quên mật khẩu không để lộ email nào có tài khoản."
+verify = "Trên Docker Compose, khách đăng ký bằng email mới với OTP lấy từ log của máy phát triển, đăng nhập, đặt lại mật khẩu, và phiên cũ hết hiệu lực; email đã có tài khoản thì được báo ngay."
+covers = ["E02-REQ-22", "E02-REQ-23", "E02-REQ-24", "E02-REQ-25", "E02-REQ-26", "E02-REQ-27", "E02-REQ-28", "E02-REQ-29", "E02-REQ-30", "E02-REQ-31", "E02-REQ-32", "E02-REQ-33", "E02-REQ-34", "E02-REQ-40"]
 invariants = ["INV-6", "INV-7", "INV-8", "INV-10"]
 context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
 references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S02, baomat, redis, api", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã KH-01, KH-02, KH-03, id dathang"]
 after = [1]
 hitl = false
 risk = "high"
-unknown = "Khi đăng ký bằng email đã có tài khoản, chủ email nhận được gì, và form đăng ký có cần khách đồng ý chính sách bảo mật không?"
 refine = true
 
 [[entry]]
@@ -44,5 +43,5 @@ references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S02, baomat,
 after = [2]
 hitl = true
 risk = "medium"
-unknown = "Đã có tài khoản doanh nghiệp Zalo và mẫu tin OTP được duyệt chưa?"
+unknown = "Chờ chủ repo có tài khoản doanh nghiệp Zalo và mẫu tin OTP được duyệt (2026-12-22: chưa có)."
 refine = true

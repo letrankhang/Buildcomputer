@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** Full-page message used by the 404 and error screens. */
 export function MessagePage({
   title,
   text,

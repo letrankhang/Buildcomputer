@@ -41,7 +41,7 @@ class RequestIdFilterTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"", "short", "bad id\t!", "abc12345\nforged log line",
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}) // 65 characters
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"})
     void bad_request_id_is_replaced(String incoming) throws Exception {
         var id = run(incoming);
         assertThat(UUID.fromString(id)).hasToString(id);

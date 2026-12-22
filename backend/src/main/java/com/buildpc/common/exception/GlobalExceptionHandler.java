@@ -12,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -32,17 +34,33 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             new Problem("VALIDATION_FAILED", "Dữ liệu chưa hợp lệ", "Vui lòng kiểm tra lại các trường được báo lỗi");
     private static final Problem CONCURRENT_UPDATE =
             new Problem("CONCURRENT_UPDATE", "Dữ liệu vừa được thay đổi", "Vui lòng tải lại trang rồi thử lại");
+    private static final Problem UNAUTHENTICATED =
+            new Problem("UNAUTHENTICATED", "Bạn chưa đăng nhập", "Vui lòng đăng nhập để tiếp tục");
+    private static final Problem FORBIDDEN =
+            new Problem("FORBIDDEN", "Không có quyền", "Tài khoản của bạn không có quyền thực hiện việc này");
     private static final Problem INTERNAL =
             new Problem("INTERNAL_ERROR", "Lỗi hệ thống", "Có lỗi xảy ra, vui lòng thử lại sau");
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<Object> handleApi(ApiException ex) {
-        return respond(ex, ex.status(), new Problem(ex.code(), ex.title(), ex.getMessage()), List.of(), HttpHeaders.EMPTY);
+        return respond(ex, ex.status(), new Problem(ex.code(), ex.title(), ex.getMessage()), List.of(), ex.headers());
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     ResponseEntity<Object> handleOptimisticLock(OptimisticLockingFailureException ex) {
         return respond(ex, HttpStatus.CONFLICT, CONCURRENT_UPDATE, List.of(), HttpHeaders.EMPTY);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<Object> handleUnauthenticated(AuthenticationException ex) {
+        var headers = new HttpHeaders();
+        headers.set(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+        return respond(ex, HttpStatus.UNAUTHORIZED, UNAUTHENTICATED, List.of(), headers);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<Object> handleForbidden(AccessDeniedException ex) {
+        return respond(ex, HttpStatus.FORBIDDEN, FORBIDDEN, List.of(), HttpHeaders.EMPTY);
     }
 
     @ExceptionHandler(Exception.class)
@@ -63,7 +81,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException ex,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        if (status.is5xxServerError()) { // An invalid return value is our bug, not the caller's.
+        if (status.is5xxServerError()) {
             return respond(ex, status, INTERNAL, List.of(), headers);
         }
         var errors = ex.getParameterValidationResults().stream()
@@ -74,7 +92,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return respond(ex, status, VALIDATION, errors, headers);
     }
 
-    /** Every other Spring MVC error ends here. */
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
             HttpStatusCode status, WebRequest request) {
@@ -85,7 +102,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         if (!(error instanceof FieldError field)) {
             return new FieldErrorItem(error.getObjectName(), error.getDefaultMessage());
         }
-        // The default message of a failed conversion names Java classes.
+        // Why: the default message names Java classes.
         return new FieldErrorItem(field.getField(),
                 field.isBindingFailure() ? "Sai kiểu dữ liệu" : field.getDefaultMessage());
     }

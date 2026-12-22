@@ -15,6 +15,7 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 import com.buildpc.IntegrationTest;
+import com.buildpc.MutableClock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +33,6 @@ class OutboxTest {
     record Greeting(String name) {
     }
 
-    /** Runs whatever the current test sets as behaviour. */
     static class ProbeHandler implements OutboxHandler {
         final List<OutboxMessage> handled = new ArrayList<>();
         Consumer<OutboxMessage> behaviour = m -> { };
@@ -211,7 +211,7 @@ class OutboxTest {
     @Test
     void crashed_claim_is_redelivered_after_5_minutes() {
         publish("probe", new Greeting("An"));
-        assertThat(store.claimNext()).isPresent(); // The worker dies here.
+        assertThat(store.claimNext()).isPresent();
 
         clock.advance(Duration.ofSeconds(299));
         assertThat(store.claimNext()).isEmpty();

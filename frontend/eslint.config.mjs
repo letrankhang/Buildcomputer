@@ -1,10 +1,12 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
+import { projectRules } from "./eslint.rules.mjs";
 
 export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
+  ...projectRules,
   globalIgnores([
     ".next/**",
     "next-env.d.ts",

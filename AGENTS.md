@@ -35,14 +35,18 @@ Website bán PC, laptop, linh kiện và PC Builder. Backend Java 21, Spring Boo
 
 - Backend chia theo module trước, chia tầng bên trong: Controller → Service → Repository. Controller không dùng entity hay Repository.
 - Module chỉ gọi Service của module ở tầng thấp hơn, không dùng Repository hay entity của module khác. Module ngang hàng liên lạc bằng sự kiện.
-- Không tạo cặp `XxxService` / `XxxServiceImpl`. Chỉ tạo interface khi có từ hai cách hiện thực hoặc khi gọi hệ thống ngoài.
+- Chỉ tạo interface khi có từ hai cách hiện thực hoặc khi gọi hệ thống ngoài.
 - Không gọi dịch vụ ngoài trong transaction; ghi vào outbox.
 - Giữ hàng bằng một câu `UPDATE` có điều kiện, không đọc `Stock` rồi ghi lại.
-- Tiền là `bigint`, đơn vị đồng; thời gian là `timestamptz`.
-- Chỉ Flyway được đổi cấu trúc bảng.
-- Kiểm tra quyền (`order:process`), không kiểm tra tên vai trò. Dữ liệu của khách khác trả 404, không trả 403.
-- Trang cần SEO lấy dữ liệu bằng `fetch` trong Server Component; Axios chỉ dùng ở trình duyệt.
-- Zustand không giữ bản sao dữ liệu máy chủ. Access token chỉ nằm trong bộ nhớ, không lưu `localStorage`.
+- Dữ liệu của khách khác trả 404, không trả 403.
+- Zustand không giữ bản sao dữ liệu máy chủ.
+- Hạn chế chú thích: chỉ viết khi code không tự nói được lý do, một dòng dạng `// Why: ...`.
+
+## Luật tự kiểm tra
+
+- Luật nằm ở `frontend/eslint.rules.mjs`, `SourceRules.java`, `ArchitectureRules.java` (trong `backend/src/test/.../architecture/`) và `.github/check-history.sh`. Chạy cùng lint, `./mvnw verify` và CI.
+- Khi một luật báo lỗi: sửa đúng file và dòng được nêu, theo phần `FIX` của câu lỗi. Không sửa code xung quanh, không tắt hay nới luật.
+- Khi chủ repo phải nhắc agent một điều kiểm tra được bằng máy: thêm luật vào các file trên, kèm test cho luật và câu lỗi có `FIX`, thay vì thêm dòng vào file này.
 
 ## Lỗi đã gặp
 

@@ -4,7 +4,6 @@ import java.util.List;
 
 import jakarta.validation.constraints.NotNull;
 
-/** Body of every API error (RFC 9457). Clients branch on {@code code}, never on the text. */
 public record ProblemResponse(
         @NotNull String title,
         @NotNull int status,

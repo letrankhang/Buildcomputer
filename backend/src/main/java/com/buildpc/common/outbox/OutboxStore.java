@@ -9,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Each method is one short transaction, so nothing is locked while a handler runs. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -37,7 +36,8 @@ class OutboxStore {
                 return Optional.empty();
             }
             var event = due.get();
-            if (event.getAttempts() >= MAX_ATTEMPTS) { // The last attempt never reported back.
+            // Why: the last attempt never reported back.
+            if (event.getAttempts() >= MAX_ATTEMPTS) {
                 event.giveUp();
                 repository.saveAndFlush(event);
                 log.error("Outbox event {} ({}) failed: no result after {} attempts",
@@ -81,7 +81,8 @@ class OutboxStore {
     }
 
     private static String describe(Exception error) {
-        var text = error.toString().replace("\u0000", ""); // PostgreSQL rejects NUL in text.
+        // Why: PostgreSQL rejects NUL in text.
+        var text = error.toString().replace("\u0000", "");
         return text.length() > MAX_ERROR_LENGTH ? text.substring(0, MAX_ERROR_LENGTH) : text;
     }
 
