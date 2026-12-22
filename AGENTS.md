@@ -11,8 +11,8 @@ Website bán PC, laptop, linh kiện và PC Builder. Backend Java 21, Spring Boo
 - Commit và PR chỉ mang danh tính git của chủ repo. KHÔNG thêm `Co-Authored-By`, "Generated with" hay nhắc đến công cụ AI.
 - Hỏi trước khi thêm thư viện nằm ngoài mục `congnghe` của spec kỹ thuật.
 - Commit message, nội dung PR, chú thích và tên trong code: tiếng Anh. Giao diện, thông báo lỗi cho người dùng và tài liệu: tiếng Việt.
-- Lập kế hoạch và viết code theo Superpowers. Chỉ dùng skill `bmad-*` khi được gọi đích danh.
-- Lưu thiết kế ở `docs/specs/Sxx-ten/spec.md`, kế hoạch ở `plan.md` cùng thư mục, không dùng `docs/superpowers/`.
+- Từ S02, lập kế hoạch và viết code theo BMad: `bmad-agent-po` chia epic và story, `bmad-build` làm từng story. Không dùng skill `superpowers:*`, trừ khi được gọi đích danh.
+- Epic, story và kế hoạch nằm trong `_bmad-output/`. `docs/specs/` chỉ còn giữ thiết kế của S01, không thêm mới.
 - Không sửa tay `_bmad/scripts/` và `.claude/skills/bm*`; dùng `npx bmad-method update`.
 
 ## Tài liệu ở đâu
