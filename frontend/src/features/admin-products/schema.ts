@@ -64,6 +64,7 @@ export function variantSchema(specs: Spec[]) {
     saleUntil: optionalDate,
     position: wholeNumberField(0, 9999),
     active: z.boolean(),
+    comingSoon: z.boolean(),
     specs: z.custom<SpecInputs>().transform((inputs, context) => {
       const values: Record<string, unknown> = {};
       for (const { code, type } of specs) {

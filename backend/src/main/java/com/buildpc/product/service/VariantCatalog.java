@@ -41,6 +41,7 @@ public class VariantCatalog {
     private static VariantInfo toInfo(ProductVariant variant) {
         var product = variant.getProduct();
         var name = variant.getName().isEmpty() ? product.getName() : product.getName() + ", " + variant.getName();
-        return new VariantInfo(variant.getId(), variant.getSku(), name, product.getWarrantyMonths());
+        return new VariantInfo(variant.getId(), variant.getSku(), name, product.getWarrantyMonths(),
+                variant.isComingSoon());
     }
 }

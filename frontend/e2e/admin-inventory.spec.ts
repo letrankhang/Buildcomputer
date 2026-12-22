@@ -1,42 +1,8 @@
-import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { adminApi } from "./admin-api";
 
 const email = process.env.ADMIN_EMAIL ?? "";
 const password = process.env.ADMIN_PASSWORD ?? "";
-
-async function createProduct(request: APIRequestContext, baseURL: string, sku: string) {
-  const origin = { Origin: baseURL };
-  const login = await request.post("/api/v1/auth/login", {
-    data: { email, password },
-    headers: origin,
-  });
-  expect(login.ok()).toBe(true);
-  const headers = { ...origin, Authorization: `Bearer ${(await login.json()).accessToken}` };
-  async function create(path: string, data: object) {
-    const response = await request.post(`/api/v1/admin/${path}`, { data, headers });
-    expect(response.status(), await response.text()).toBe(201);
-    return response.json();
-  }
-  const categories = await (await request.get("/api/v1/admin/categories", { headers })).json();
-  const category = categories.find(({ slug }: { slug: string }) => slug === "phu-kien");
-  const brand = await create("brands", { name: `Hãng ${sku}`, active: true });
-  const product = await create("products", {
-    categoryId: category.id,
-    brandId: brand.id,
-    name: `Bàn phím ${sku}`,
-    description: "",
-    warrantyMonths: 24,
-    warrantyPolicy: "",
-    active: false,
-  });
-  await create(`products/${product.id}/variants`, {
-    sku,
-    name: "",
-    specs: {},
-    listPrice: 1_000_000,
-    position: 1,
-    active: true,
-  });
-}
 
 async function addLine(page: Page, sku: string) {
   await page.getByLabel("Thêm sản phẩm theo tên hoặc mã SKU").fill(sku);
@@ -54,7 +20,13 @@ test(
   { tag: "@kho" },
   async ({ page, request, baseURL }) => {
     const sku = `KB-${Date.now()}`;
-    await createProduct(request, baseURL ?? "", sku);
+    const api = await adminApi(request, baseURL);
+    await api.createProduct({
+      sku,
+      name: `Bàn phím ${sku}`,
+      brand: `Hãng ${sku}`,
+      category: "phu-kien",
+    });
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/admin/nha-cung-cap");
     await page.getByLabel("Email").fill(email);

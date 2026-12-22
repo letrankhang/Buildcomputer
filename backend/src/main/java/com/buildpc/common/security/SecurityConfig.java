@@ -28,7 +28,8 @@ class SecurityConfig {
                         .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
                         .requestMatchers("/api/docs/**", "/api/openapi/**", "/api/swagger-ui/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/status", "/api/v1/categories", "/api/v1/brands",
-                                "/api/v1/images/{name}").permitAll()
+                                "/api/v1/images/{name}", "/api/v1/products", "/api/v1/products/{slug}",
+                                "/api/v1/categories/{slug}/filters", "/api/v1/search/suggestions").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout", "/api/v1/auth/register", "/api/v1/auth/register/confirm",
                                 "/api/v1/auth/password/forgot", "/api/v1/auth/password/reset").permitAll()

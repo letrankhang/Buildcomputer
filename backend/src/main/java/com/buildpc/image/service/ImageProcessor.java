@@ -16,12 +16,13 @@ import org.springframework.stereotype.Component;
 @Component
 class ImageProcessor {
 
-    record Sizes(byte[] large, byte[] small) {
+    record Sizes(byte[] large, byte[] medium, byte[] small) {
     }
 
     private static final Set<String> FORMATS = Set.of("jpeg", "png");
     private static final long MAX_PIXELS = 25_000_000;
     private static final int LARGE = 1600;
+    private static final int MEDIUM = 800;
     private static final int SMALL = 400;
 
     Sizes process(byte[] file) {
@@ -30,7 +31,7 @@ class ImageProcessor {
             var picture = onWhite(Thumbnails.of(new ByteArrayInputStream(file))
                     .size(Math.min(LARGE, longest), Math.min(LARGE, longest))
                     .asBufferedImage());
-            return new Sizes(jpeg(picture, LARGE), jpeg(picture, SMALL));
+            return new Sizes(jpeg(picture, LARGE), jpeg(picture, MEDIUM), jpeg(picture, SMALL));
         } catch (IOException | IllegalArgumentException | IndexOutOfBoundsException e) {
             throw ImageException.notAnImage();
         }

@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.buildpc.catalog.dto.BrandResponse;
@@ -22,6 +23,7 @@ import com.buildpc.product.entity.SlugHistory;
 import com.buildpc.product.repository.ProductRepository;
 import com.buildpc.product.repository.ProductVariantRepository;
 import com.buildpc.product.repository.SlugHistoryRepository;
+import com.buildpc.common.pages.PageRefresh;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
@@ -41,6 +43,8 @@ public class ProductService {
     private final BrandService brands;
     private final SpecService specs;
     private final ProductImageService images;
+    private final SearchTexts searchTexts;
+    private final PageRefresh pages;
     private final Clock clock;
 
     @Transactional(readOnly = true)
@@ -99,6 +103,7 @@ public class ProductService {
             variants.deleteAll(variants.findByProductIdOrderByPositionAscIdAsc(id));
             products.delete(product);
             products.flush();
+            pages.afterCommit();
         } catch (DataIntegrityViolationException e) {
             throw ProductException.conflict("PRODUCT_IN_USE", "Sản phẩm đã phát sinh giao dịch. Hãy ẩn thay vì xóa");
         }
@@ -119,10 +124,13 @@ public class ProductService {
         product.setWarrantyPolicy(request.warrantyPolicy().strip());
         product.setActive(request.active());
         try {
-            return toResponse(products.saveAndFlush(product));
+            products.saveAndFlush(product);
         } catch (DataIntegrityViolationException e) {
             throw slugTaken();
         }
+        searchTexts.rewrite(product.getId());
+        pages.afterCommit();
+        return toResponse(product);
     }
 
     private void requireCategoryAndBrand(Product product, ProductRequest request) {
@@ -168,6 +176,14 @@ public class ProductService {
                 product.getSlug(), product.getDescription(), product.getWarrantyMonths(), product.getWarrantyPolicy(),
                 product.isActive(), product.getVersion(), own,
                 images.of(product.getId()));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ProductResponse> findVisible(String slug) {
+        return products.findBySlug(slug)
+                .or(() -> oldSlugs.findById(slug).flatMap(old -> products.findById(old.getProductId())))
+                .filter(Product::isActive)
+                .map(this::toResponse);
     }
 
     static ProductException missing() {

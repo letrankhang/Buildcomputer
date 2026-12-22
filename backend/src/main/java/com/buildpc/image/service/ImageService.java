@@ -36,6 +36,7 @@ public class ImageService {
         var key = UUID.randomUUID().toString();
         try {
             put(large(key), sizes.large());
+            put(medium(key), sizes.medium());
             put(small(key), sizes.small());
         } catch (SdkException e) {
             throw ImageException.unavailable();
@@ -60,6 +61,7 @@ public class ImageService {
 
     void removeFiles(String key) {
         store.deleteObject(request -> request.bucket(properties.bucket()).key(large(key)));
+        store.deleteObject(request -> request.bucket(properties.bucket()).key(medium(key)));
         store.deleteObject(request -> request.bucket(properties.bucket()).key(small(key)));
     }
 
@@ -70,6 +72,10 @@ public class ImageService {
 
     private static String large(String key) {
         return key + "-l.jpg";
+    }
+
+    private static String medium(String key) {
+        return key + "-m.jpg";
     }
 
     private static String small(String key) {

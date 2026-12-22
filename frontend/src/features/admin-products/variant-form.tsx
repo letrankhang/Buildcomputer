@@ -31,6 +31,7 @@ function initialValues(specs: Spec[], variant?: Variant, template?: Variant) {
     saleUntil: variant?.saleUntil ? toLocalInput(variant.saleUntil) : "",
     position: String(variant?.position ?? (template ? template.position + 1 : 1)),
     active: variant?.active ?? true,
+    comingSoon: variant?.comingSoon ?? false,
     specs: specInputs(specs, (variant ?? template)?.specs),
   };
 }
@@ -125,6 +126,7 @@ export function VariantForm({ productId, specs, variant, template, onSaved }: Va
         {...register("position")}
       />
       <Checkbox label="Đang bán" {...register("active")} />
+      <Checkbox label="Sắp về, hiện khi chưa có hàng" {...register("comingSoon")} />
       <FormAlert message={errors.root?.message} />
       <Button type="submit" loading={isSubmitting}>
         Lưu biến thể

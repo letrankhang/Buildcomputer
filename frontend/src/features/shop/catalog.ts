@@ -1,0 +1,39 @@
+import "server-only";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { ApiError } from "@/lib/api-error";
+import type { components } from "@/lib/api-types";
+import { serverFetch } from "@/lib/server-api";
+
+type Schemas = components["schemas"];
+export type Category = Schemas["CategoryNode"];
+export type Card = Schemas["ProductCard"];
+export type Product = Schemas["ShopProduct"];
+export type Filters = Schemas["CategoryFilters"];
+export type CardPage = Schemas["PageResponseProductCard"];
+
+export const SHOP_TAG = "shop";
+const CACHED = { revalidate: 60, tags: [SHOP_TAG] };
+
+async function orNotFound<T>(answer: Promise<T>): Promise<T> {
+  try {
+    return await answer;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      notFound();
+    }
+    throw error;
+  }
+}
+
+export const getCategories = cache(() => serverFetch<Category[]>("/categories", CACHED));
+
+export const getCards = (query: string, cached: boolean) =>
+  orNotFound(serverFetch<CardPage>(`/products?${query}`, cached ? CACHED : { revalidate: 0 }));
+
+export const getFilters = (category: string) =>
+  orNotFound(serverFetch<Filters>(`/categories/${category}/filters`, CACHED));
+
+export const getProduct = cache((slug: string) =>
+  orNotFound(serverFetch<Product>(`/products/${slug}`, CACHED)),
+);

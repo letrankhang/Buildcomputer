@@ -596,6 +596,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/categories/{slug}/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["filters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/images/{name}": {
         parameters: {
             query?: never;
@@ -655,6 +671,70 @@ export interface paths {
         put: operations["updateAddress"];
         post?: never;
         delete: operations["deleteAddress"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["products"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["availability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["product"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -751,6 +831,10 @@ export interface components {
             name: string;
             slug: string;
         };
+        CategoryFilters: {
+            brands: components["schemas"]["Option"][];
+            specs: components["schemas"]["SpecFilter"][];
+        };
         CategoryNode: {
             children: components["schemas"]["CategoryNode"][];
             /** Format: int64 */
@@ -802,6 +886,10 @@ export interface components {
             fullName: string;
             phone?: string;
             role: string;
+        };
+        Crumb: {
+            name: string;
+            slug: string;
         };
         DocumentLineRequest: {
             /** Format: int32 */
@@ -920,6 +1008,12 @@ export interface components {
             quantity: number;
             sku: string;
         };
+        Option: {
+            /** Format: int32 */
+            count: number;
+            text: string;
+            value: string;
+        };
         PageResponseAccountSummary: {
             items: components["schemas"]["AccountSummary"][];
             /** Format: int32 */
@@ -949,6 +1043,15 @@ export interface components {
         };
         PageResponseMovementResponse: {
             items: components["schemas"]["MovementResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
+        PageResponseProductCard: {
+            items: components["schemas"]["ProductCard"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -986,6 +1089,20 @@ export interface components {
             /** Format: int32 */
             status: number;
             title: string;
+        };
+        ProductCard: {
+            /** @enum {string} */
+            availability: "IN_STOCK" | "OUT_OF_STOCK" | "COMING_SOON";
+            /** Format: int64 */
+            id: number;
+            imageUrl?: string;
+            /** Format: int64 */
+            listPrice: number;
+            name: string;
+            /** Format: int64 */
+            price: number;
+            severalVariants: boolean;
+            slug: string;
         };
         ProductRequest: {
             active: boolean;
@@ -1060,6 +1177,40 @@ export interface components {
         SessionResponse: {
             accessToken: string;
         };
+        ShopProduct: {
+            brandName: string;
+            categories: components["schemas"]["Crumb"][];
+            description: string;
+            /** Format: int64 */
+            id: number;
+            imageUrls: string[];
+            name: string;
+            slug: string;
+            variants: components["schemas"]["ShopVariant"][];
+            /** Format: int32 */
+            warrantyMonths: number;
+            warrantyPolicy: string;
+        };
+        ShopVariant: {
+            /** @enum {string} */
+            availability: "IN_STOCK" | "OUT_OF_STOCK" | "COMING_SOON";
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            listPrice: number;
+            name: string;
+            /** Format: int64 */
+            price: number;
+            /** Format: date-time */
+            saleUntil?: string;
+            sku: string;
+            specs: components["schemas"]["SpecValue"][];
+        };
+        SpecFilter: {
+            code: string;
+            label: string;
+            options: components["schemas"]["Option"][];
+        };
         SpecRequest: {
             filterable: boolean;
             label: string;
@@ -1088,6 +1239,10 @@ export interface components {
             /** @enum {string} */
             type: "NUMBER" | "BOOLEAN" | "CHOICE" | "MULTI_CHOICE" | "TEXT";
             unit?: string;
+        };
+        SpecValue: {
+            label: string;
+            value: string;
         };
         StatusResponse: {
             status: string;
@@ -1141,8 +1296,15 @@ export interface components {
             fullName: string;
             phone?: string;
         };
+        VariantAvailability: {
+            /** @enum {string} */
+            availability: "IN_STOCK" | "OUT_OF_STOCK" | "COMING_SOON";
+            /** Format: int64 */
+            variantId: number;
+        };
         VariantRequest: {
             active: boolean;
+            comingSoon?: boolean;
             /** Format: int64 */
             listPrice: number;
             name: string;
@@ -1163,6 +1325,7 @@ export interface components {
         };
         VariantResponse: {
             active: boolean;
+            comingSoon: boolean;
             /** Format: int64 */
             id: number;
             /** Format: int64 */
@@ -2916,6 +3079,37 @@ export interface operations {
             };
         };
     };
+    filters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryFilters"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     read: {
         parameters: {
             query?: never;
@@ -3123,6 +3317,138 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    products: {
+        parameters: {
+            query?: {
+                category?: string;
+                q?: string;
+                brand?: string[];
+                minPrice?: number;
+                maxPrice?: number;
+                spec?: string[];
+                sort?: "NEWEST" | "CHEAPEST" | "DEAREST";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseProductCard"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    availability: {
+        parameters: {
+            query: {
+                ids: number[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariantAvailability"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    product: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopProduct"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    suggestions: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductCard"][];
+                };
             };
             /** @description Error */
             default: {

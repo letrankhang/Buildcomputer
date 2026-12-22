@@ -1,6 +1,7 @@
 package com.buildpc.product.repository;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 import com.buildpc.product.entity.Product;
@@ -12,6 +13,11 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
+
+    Optional<Product> findBySlug(String slug);
+
+    @Query("select p.id from Product p where p.brandId = :brandId")
+    List<Long> findIdsByBrandId(long brandId);
 
     boolean existsBySlugAndIdNot(String slug, long id);
 

@@ -16,5 +16,5 @@ public record VariantRequest(
         @NotNull @Size(max = 100) @Pattern(regexp = "\\P{Cc}*") String name, @NotNull Map<String, Object> specs,
         @NotNull @Positive @Max(100_000_000_000L) Long listPrice, @Positive Long salePrice, Instant saleFrom,
         Instant saleUntil, @NotNull @Min(0) @Max(10_000) Integer position, @NotNull Boolean active,
-        Integer version) {
+        Boolean comingSoon, Integer version) {
 }

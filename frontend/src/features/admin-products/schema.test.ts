@@ -23,6 +23,7 @@ const form = {
   saleUntil: "",
   position: "1",
   active: true,
+  comingSoon: false,
   specs: specInputs(specs, values),
 };
 

@@ -32,14 +32,14 @@ Các biến khác được giải thích trong `infra/.env.example`.
 
 Dừng bằng `docker compose down`. Dữ liệu vẫn được giữ. Thêm `-v` sẽ **xóa hết dữ liệu**.
 
-Nếu cổng 80, 5435 hoặc 6380 đã có chương trình khác dùng, đổi `HTTP_PORT`, `DB_PORT`, `REDIS_PORT` trong `.env`.
+Nếu cổng 80, 5435, 6380 hoặc 8333 đã có chương trình khác dùng, đổi `HTTP_PORT`, `DB_PORT`, `REDIS_PORT`, `S3_PORT` trong `.env`.
 
 ## Chạy từng phần khi viết code
 
-Chỉ bật cơ sở dữ liệu và Redis bằng Docker:
+Chỉ bật cơ sở dữ liệu, Redis và kho ảnh bằng Docker:
 
 ```bash
-cd infra && docker compose up -d --wait postgres redis
+cd infra && docker compose up -d --wait postgres redis storage
 ```
 
 Backend, chạy ở cổng 8080 (`DB_PASSWORD` giống trong `infra/.env`):

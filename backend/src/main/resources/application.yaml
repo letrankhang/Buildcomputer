@@ -88,6 +88,11 @@ identity:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
 
+# The website drops its cached pages when products change. Empty: pages renew after a minute.
+pages:
+  web-url: ${WEB_INTERNAL_URL:}
+  secret: ${REVALIDATE_SECRET:}
+
 # Any store with the S3 API.
 image-store:
   endpoint: ${S3_ENDPOINT:http://localhost:8333}

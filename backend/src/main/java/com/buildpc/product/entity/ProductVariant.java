@@ -65,6 +65,12 @@ public class ProductVariant {
     @Column(nullable = false)
     private boolean active;
 
+    @Column(nullable = false)
+    private boolean comingSoon;
+
+    @Column(nullable = false, columnDefinition = "text")
+    private String searchText;
+
     @Version
     @Setter(AccessLevel.NONE)
     private int version;

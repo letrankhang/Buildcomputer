@@ -86,8 +86,8 @@ class ReservationConcurrencyTest {
                                                 warranty_policy, active, created_at, version)
                            select (select id from category where slug = 'phu-kien'), b.id, 'P', ?, '', 0, '', false,
                                   now(), 0 from b returning id)
-                insert into product_variant (product_id, sku, name, specs, list_price, position, active, version)
-                select p.id, ?, '', '{}', 1000, 1, true, 0 from p returning id
+                insert into product_variant (product_id, sku, name, specs, list_price, position, active, coming_soon, search_text, version)
+                select p.id, ?, '', '{}', 1000, 1, true, false, '', 0 from p returning id
                 """, Long.class, key, key, key);
         jdbc.update("insert into stock (warehouse_id, variant_id, on_hand) select min(id), ?, 10 from warehouse", id);
         return id;
