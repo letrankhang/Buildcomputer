@@ -12,7 +12,13 @@ export function showApiError<T extends FieldValues>(
 ) {
   let shown = false;
   if (error instanceof ApiError) {
-    const byCode: Record<string, string> = { EMAIL_TAKEN: "email", OTP_INVALID: "code" };
+    const byCode: Record<string, string> = {
+      EMAIL_TAKEN: "email",
+      SLUG_TAKEN: "slug",
+      SLUG_REQUIRED: "slug",
+      SPEC_CODE_TAKEN: "code",
+      OTP_INVALID: "code",
+    };
     const named = byCode[error.code];
     const items = named ? [{ field: named, message: error.message }] : error.errors;
     for (const item of items) {
