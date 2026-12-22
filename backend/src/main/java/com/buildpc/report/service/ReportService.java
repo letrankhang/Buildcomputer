@@ -23,7 +23,6 @@ public class ReportService {
 
     private static final ZoneId SHOP = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final int LATEST = 5;
-    private static final int MAX_YEARS = 5;
 
     private final OrderStatistics orders;
     private final StockService stocks;
@@ -40,9 +39,7 @@ public class ReportService {
     }
 
     public RevenueReport revenue(LocalDate from, LocalDate to, RevenuePeriod period) {
-        if (to.isBefore(from) || from.plusYears(MAX_YEARS).isBefore(to)) {
-            throw new ReportException("Chọn ngày kết thúc sau ngày bắt đầu, trong vòng " + MAX_YEARS + " năm");
-        }
+        ReportPeriod.check(from, to);
         var points = orders.revenue(from, to, period);
         return new RevenueReport(total(points, RevenuePoint::revenue), total(points, RevenuePoint::orders), points);
     }

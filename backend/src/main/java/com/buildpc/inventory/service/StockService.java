@@ -1,5 +1,6 @@
 package com.buildpc.inventory.service;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -11,10 +12,12 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.buildpc.common.web.PageResponse;
+import com.buildpc.inventory.dto.StockAge;
 import com.buildpc.inventory.dto.StockResponse;
 import com.buildpc.inventory.entity.ReservationId;
 import com.buildpc.inventory.entity.StockReservation;
 import com.buildpc.inventory.repository.BundleStore;
+import com.buildpc.inventory.repository.StockAges;
 import com.buildpc.inventory.repository.StockLevel;
 import com.buildpc.inventory.repository.StockRepository;
 import com.buildpc.inventory.repository.StockReservationRepository;
@@ -35,6 +38,7 @@ public class StockService {
     private final WarehouseRepository warehouses;
     private final BundleStore bundles;
     private final VariantCatalog catalog;
+    private final StockAges ages;
 
     @Transactional(readOnly = true)
     public PageResponse<StockResponse> search(String text, boolean onlyLow, int page, int size) {
@@ -59,6 +63,11 @@ public class StockService {
                 ? kits.get(id).entrySet().stream().mapToInt(part -> own.applyAsInt(part.getKey()) / part.getValue())
                         .min().orElse(0)
                 : own.applyAsInt(id)));
+    }
+
+    @Transactional(readOnly = true)
+    public List<StockAge> notMovedSince(Instant since, int limit) {
+        return ages.notMovedSince(since, limit);
     }
 
     @Transactional

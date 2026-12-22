@@ -964,6 +964,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports/business": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["business"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/business.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/business.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["excel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reports/revenue": {
         parameters: {
             query?: never;
@@ -2682,9 +2730,28 @@ export interface components {
             /** Format: int64 */
             variantId: number;
         };
+        BusinessReport: {
+            bestSellers: components["schemas"]["ProductSales"][];
+            buyers: components["schemas"]["BuyerCounts"];
+            /** Format: date */
+            from: string;
+            /** @description In stock without any movement for a long time */
+            idle: components["schemas"]["IdleProduct"][];
+            months: components["schemas"]["RevenuePoint"][];
+            /** Format: date */
+            to: string;
+            topCustomers: components["schemas"]["TopCustomer"][];
+            totals: components["schemas"]["SalesTotals"];
+        };
         BuyBuildRequest: {
             acceptWarnings: boolean;
             assemble: boolean;
+        };
+        BuyerCounts: {
+            /** Format: int64 */
+            firstTime: number;
+            /** Format: int64 */
+            returning: number;
         };
         CampaignList: {
             page: components["schemas"]["PageResponseEmailCampaign"];
@@ -3121,6 +3188,14 @@ export interface components {
             at: string;
             by: string;
             note: string;
+        };
+        IdleProduct: {
+            /** Format: date-time */
+            lastMoved: string;
+            name: string;
+            /** Format: int32 */
+            quantity: number;
+            sku: string;
         };
         ImageOrderRequest: {
             ids: number[];
@@ -3608,6 +3683,14 @@ export interface components {
             warrantyMonths: number;
             warrantyPolicy: string;
         };
+        ProductSales: {
+            name: string;
+            /** Format: int64 */
+            quantity: number;
+            /** Format: int64 */
+            revenue: number;
+            sku: string;
+        };
         ProductSummary: {
             active: boolean;
             brandName: string;
@@ -3755,6 +3838,20 @@ export interface components {
             message: string;
             rule: string;
             slots: ("CPU" | "MAINBOARD" | "RAM" | "GPU" | "STORAGE" | "PSU" | "CASE" | "COOLER")[];
+        };
+        SalesTotals: {
+            /** Format: int64 */
+            assemblyFees: number;
+            /** Format: int64 */
+            discounts: number;
+            /** Format: int64 */
+            goods: number;
+            /** Format: int64 */
+            orders: number;
+            /** Format: int64 */
+            refunds: number;
+            /** Format: int64 */
+            shippingFees: number;
         };
         SaveBuildRequest: {
             items: components["schemas"]["BuildItem"][];
@@ -3993,6 +4090,14 @@ export interface components {
             /** @enum {string} */
             status: "WAITING" | "ASSEMBLING" | "TESTING" | "PASSED" | "CANCELLED";
             technician?: string;
+        };
+        TopCustomer: {
+            email: string;
+            name: string;
+            /** Format: int64 */
+            orders: number;
+            /** Format: int64 */
+            spent: number;
         };
         TransferInfo: {
             account: string;
@@ -6629,6 +6734,102 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VariantResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    business: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessReport"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    pdf: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    excel: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
             /** @description Error */

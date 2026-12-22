@@ -4,13 +4,18 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.buildpc.order.dto.Buyer;
+import com.buildpc.order.dto.BuyerCounts;
+import com.buildpc.order.dto.CompletedOrder;
 import com.buildpc.order.dto.OrderQueues;
 import com.buildpc.order.dto.OrderSummary;
 import com.buildpc.order.dto.RevenuePeriod;
 import com.buildpc.order.dto.RevenuePoint;
+import com.buildpc.order.dto.SalesTotals;
 import com.buildpc.order.repository.OrderNumbers;
 import com.buildpc.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +41,26 @@ public class OrderStatistics {
                 .collect(Collectors.toMap(RevenuePoint::from, Function.identity()));
         return period.startOf(from).datesUntil(to.plusDays(1), period.length())
                 .map(day -> known.getOrDefault(day, new RevenuePoint(day, 0L, 0L))).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public SalesTotals totals(LocalDate from, LocalDate to) {
+        return numbers.totals(start(from), start(to.plusDays(1)));
+    }
+
+    @Transactional(readOnly = true)
+    public BuyerCounts buyers(LocalDate from, LocalDate to) {
+        return numbers.buyers(start(from), start(to.plusDays(1)));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Buyer> topBuyers(LocalDate from, LocalDate to, int limit) {
+        return numbers.topBuyers(start(from), start(to.plusDays(1)), limit);
+    }
+
+    @Transactional(readOnly = true)
+    public void eachCompleted(LocalDate from, LocalDate to, Consumer<CompletedOrder> use) {
+        numbers.eachCompleted(start(from), start(to.plusDays(1)), use);
     }
 
     @Transactional(readOnly = true)

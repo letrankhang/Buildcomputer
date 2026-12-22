@@ -763,6 +763,51 @@
         "required" : [ "available", "components", "name", "sku", "variantId" ],
         "type" : "object"
       },
+      "BusinessReport" : {
+        "properties" : {
+          "bestSellers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProductSales"
+            },
+            "type" : "array"
+          },
+          "buyers" : {
+            "$ref" : "#/components/schemas/BuyerCounts"
+          },
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "idle" : {
+            "description" : "In stock without any movement for a long time",
+            "items" : {
+              "$ref" : "#/components/schemas/IdleProduct"
+            },
+            "type" : "array"
+          },
+          "months" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RevenuePoint"
+            },
+            "type" : "array"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "topCustomers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TopCustomer"
+            },
+            "type" : "array"
+          },
+          "totals" : {
+            "$ref" : "#/components/schemas/SalesTotals"
+          }
+        },
+        "required" : [ "bestSellers", "buyers", "from", "idle", "months", "to", "topCustomers", "totals" ],
+        "type" : "object"
+      },
       "BuyBuildRequest" : {
         "properties" : {
           "acceptWarnings" : {
@@ -773,6 +818,20 @@
           }
         },
         "required" : [ "acceptWarnings", "assemble" ],
+        "type" : "object"
+      },
+      "BuyerCounts" : {
+        "properties" : {
+          "firstTime" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "returning" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "firstTime", "returning" ],
         "type" : "object"
       },
       "CampaignList" : {
@@ -2020,6 +2079,26 @@
           }
         },
         "required" : [ "at", "by", "note" ],
+        "type" : "object"
+      },
+      "IdleProduct" : {
+        "properties" : {
+          "lastMoved" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sku" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "lastMoved", "name", "quantity", "sku" ],
         "type" : "object"
       },
       "ImageOrderRequest" : {
@@ -3343,6 +3422,26 @@
         "required" : [ "active", "brandId", "categoryId", "description", "id", "images", "name", "slug", "variants", "version", "warrantyMonths", "warrantyPolicy" ],
         "type" : "object"
       },
+      "ProductSales" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "revenue" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sku" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "quantity", "revenue", "sku" ],
+        "type" : "object"
+      },
       "ProductSummary" : {
         "properties" : {
           "active" : {
@@ -3766,6 +3865,36 @@
           }
         },
         "required" : [ "level", "message", "rule", "slots" ],
+        "type" : "object"
+      },
+      "SalesTotals" : {
+        "properties" : {
+          "assemblyFees" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "discounts" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "goods" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "orders" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "refunds" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "shippingFees" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "assemblyFees", "discounts", "goods", "orders", "refunds", "shippingFees" ],
         "type" : "object"
       },
       "SaveBuildRequest" : {
@@ -4482,6 +4611,26 @@
           }
         },
         "required" : [ "createdAt", "machines", "onHold", "orderCode", "status" ],
+        "type" : "object"
+      },
+      "TopCustomer" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "orders" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "spent" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "email", "name", "orders", "spent" ],
         "type" : "object"
       },
       "TransferInfo" : {
@@ -7971,6 +8120,143 @@
           }
         },
         "tags" : [ "product-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/reports/business" : {
+      "get" : {
+        "operationId" : "business",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BusinessReport"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "report-controller" ]
+      }
+    },
+    "/api/v1/admin/reports/business.pdf" : {
+      "get" : {
+        "operationId" : "pdf",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "report-controller" ]
+      }
+    },
+    "/api/v1/admin/reports/business.xlsx" : {
+      "get" : {
+        "operationId" : "excel",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "report-controller" ]
       }
     },
     "/api/v1/admin/reports/revenue" : {
