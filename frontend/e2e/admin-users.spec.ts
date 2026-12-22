@@ -36,7 +36,7 @@ test(
     await expect(staff).toHaveURL("/dang-nhap");
     await logIn(staff, email, PASSWORD);
     await expect(staff.getByRole("button", { name: "Đăng xuất" })).toBeVisible();
-    await staff.goto("/admin");
+    await staff.goto("/admin/tai-khoan");
     await expect(staff.getByRole("heading", { name: "Không có quyền" })).toBeVisible();
 
     await page.getByLabel("Email hoặc họ tên").fill(email);
