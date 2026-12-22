@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* No brand identity yet: change the look of the whole site here. */
+@theme {
+  --font-sans: var(--font-be-vietnam-pro), system-ui, sans-serif;
+
+  --color-ink: #1b1f24;
+  --color-ink-muted: #58616d;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f2f4f6;
+  --color-line: #dfe3e8;
+  --color-line-strong: #87909c;
+  --color-primary: #1f4e79;
+  --color-primary-strong: #163a5b;
+  --color-on-primary: #ffffff;
+  --color-danger: #b3261e;
+  --color-danger-strong: #8c1d17;
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
