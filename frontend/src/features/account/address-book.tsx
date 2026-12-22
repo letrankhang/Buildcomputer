@@ -9,7 +9,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { errorMessage } from "@/lib/form-error";
 import { AddressForm } from "./address-form";
 import { type Address, addressesKey, deleteAddress, getAddresses } from "./api";
-import { LoadError } from "./load-error";
+import { LoadError } from "@/components/ui/load-error";
 import { PROVINCES } from "./provinces";
 
 export function AddressBook() {

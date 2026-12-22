@@ -1,0 +1,57 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { usePermissions } from "@/lib/session";
+import { NoAccess } from "./no-access";
+
+const SECTIONS = [{ href: "/admin/tai-khoan", label: "Tài khoản", permission: "user:manage" }];
+
+export function AdminFrame({ menu, children }: { menu: ReactNode; children: ReactNode }) {
+  const pathname = usePathname();
+  const permissions = usePermissions();
+
+  if (permissions.length === 0) {
+    return (
+      <main className="mx-auto max-w-lg p-8">
+        <NoAccess />
+      </main>
+    );
+  }
+
+  const links = [
+    { href: "/admin", label: "Tổng quan" },
+    ...SECTIONS.filter(({ permission }) => permissions.includes(permission)),
+  ];
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
+      <aside className="border-b border-line bg-surface-muted p-4 md:border-r md:border-b-0">
+        <Link href="/" className="font-semibold">
+          Buildcomputer
+        </Link>
+        <nav aria-label="Quản trị" className="mt-3 flex flex-wrap gap-1 md:mt-6 md:flex-col">
+          {links.map(({ href, label }) => {
+            const current = href === "/admin" ? pathname === href : pathname.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "rounded-control px-3 py-2 hover:bg-line",
+                  current && "bg-line font-medium",
+                )}
+              >
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-3 md:mt-6">{menu}</div>
+      </aside>
+      <main className="min-w-0 p-4 md:p-8">{children}</main>
+    </div>
+  );
+}

@@ -18,7 +18,7 @@ public class PasswordResetService {
     private final SessionService sessions;
     private final LoginService logins;
     private final OtpService otp;
-    private final OtpSender sender;
+    private final AccountMailer sender;
 
     public void start(String address, String ip) {
         var email = AppUser.normalizeEmail(address);

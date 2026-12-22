@@ -1,11 +1,7 @@
 import { z } from "zod";
+import { emailField } from "@/lib/fields";
 
-const email = z
-  .string()
-  .trim()
-  .min(1, "Nhập email")
-  .max(254, "Email quá dài")
-  .pipe(z.email("Email chưa đúng"));
+const email = emailField;
 
 const newPassword = z
   .string()

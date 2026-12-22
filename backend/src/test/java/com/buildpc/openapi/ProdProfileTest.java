@@ -36,7 +36,7 @@ class ProdProfileTest {
 
     @Test
     void codes_are_mailed_and_never_logged_in_prod() {
-        assertThat(context.getBean("otpSender").getClass().getSimpleName()).isEqualTo("MailOtpSender");
+        assertThat(context.getBean("accountMailer").getClass().getSimpleName()).isEqualTo("SmtpAccountMailer");
     }
 
     @ParameterizedTest

@@ -16,7 +16,8 @@ record IdentityProperties(@DefaultValue("30") int loginFailuresPerIp, @DefaultVa
         }
     }
 
-    record Mail(@DefaultValue("") String host, @DefaultValue("") String from) {
+    record Mail(@DefaultValue("") String host, @DefaultValue("") String from,
+            @DefaultValue("http://localhost") String siteUrl) {
     }
 
     record Admin(@DefaultValue("") String email, @DefaultValue("") String password) {

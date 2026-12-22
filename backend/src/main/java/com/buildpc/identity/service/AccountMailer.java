@@ -1,6 +1,8 @@
 package com.buildpc.identity.service;
 
-interface OtpSender {
+interface AccountMailer {
 
     void send(OtpPurpose purpose, String recipient, String code);
+
+    void sendInvitation(String recipient);
 }

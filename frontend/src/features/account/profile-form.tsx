@@ -9,7 +9,7 @@ import { toast } from "@/components/ui/toaster";
 import { FormAlert } from "@/components/ui/form-alert";
 import { showApiError } from "@/lib/form-error";
 import { getProfile, type Profile, profileKey, updateProfile } from "./api";
-import { LoadError } from "./load-error";
+import { LoadError } from "@/components/ui/load-error";
 import { profileSchema } from "./schema";
 
 export function ProfileSection() {
