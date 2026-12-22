@@ -20,6 +20,12 @@ groups:
       - alert: OutboxFailed
         expr: outbox_failed > 0
         annotations: { summary: "Có email hoặc việc nền đã hỏng sau nhiều lần thử" }
+      - alert: PaymentSignatureWrong
+        expr: increase(payment_webhook_rejected_total[15m]) > 0
+        annotations: { summary: "Có kết quả thanh toán sai chữ ký" }
+      - alert: PaymentUnmatched
+        expr: increase(payment_unmatched_total[15m]) > 0
+        annotations: { summary: "Có khoản thanh toán online sai số tiền, trả thừa hoặc không rõ đơn" }
       - alert: BackupMissing
         expr: backup_age_seconds > 93600
         for: 30m

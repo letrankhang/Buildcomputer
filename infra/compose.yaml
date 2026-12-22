@@ -66,6 +66,7 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-}
       SITE_URL: ${SITE_URL:-http://localhost:${HTTP_PORT:-80}}
+      PAYMENT_FAKE: ${PAYMENT_FAKE:-false}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:

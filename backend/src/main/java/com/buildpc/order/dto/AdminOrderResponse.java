@@ -4,10 +4,11 @@ import java.time.Instant;
 import java.util.List;
 
 import com.buildpc.inventory.dto.GoodsLine;
+import com.buildpc.payment.dto.PaymentEvent;
 import jakarta.validation.constraints.NotNull;
 
 public record AdminOrderResponse(@NotNull OrderResponse order, @NotNull String customerEmail, String cancelReason,
-        Handled payment, RefundInfo refund, @NotNull Boolean goodsReturned, @NotNull List<GoodsLine> goods,
+        Handled payment, @NotNull List<PaymentEvent> onlinePayments, RefundInfo refund, @NotNull Boolean goodsReturned, @NotNull List<GoodsLine> goods,
         @NotNull List<StaffStep> history) {
 
     public record Handled(@NotNull String by, @NotNull Instant at, @NotNull String note) {

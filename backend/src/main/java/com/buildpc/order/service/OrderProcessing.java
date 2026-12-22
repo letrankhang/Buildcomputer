@@ -80,8 +80,11 @@ public class OrderProcessing {
     @Transactional
     public AdminOrderResponse confirmPayment(Actor actor, String code, String note) {
         var order = lock(code);
-        var expected = order.getPaymentMethod() == PaymentMethod.COD
-                ? Set.of(OrderStatus.SHIPPING) : Set.of(OrderStatus.PENDING, OrderStatus.CANCELLED);
+        var expected = switch (order.getPaymentMethod()) {
+            case COD -> Set.of(OrderStatus.SHIPPING);
+            case BANK_TRANSFER -> Set.of(OrderStatus.PENDING, OrderStatus.CANCELLED);
+            case ONLINE -> Set.<OrderStatus>of();
+        };
         if (order.getPaymentStatus() != PaymentStatus.UNPAID || !expected.contains(order.getStatus())) {
             throw OrderException.wrongStatus();
         }

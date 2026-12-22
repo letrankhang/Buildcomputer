@@ -33,7 +33,9 @@ class SecurityConfig {
                                 "/api/v1/categories/{slug}/filters", "/api/v1/search/suggestions",
                                 "/api/v1/shipping/quote", "/api/v1/builder/parts",
                                 "/api/v1/builder/suggestions", "/api/v1/builds/shared/{code}").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/builder/check").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/builder/check",
+                                "/api/v1/webhooks/payments/{provider}").permitAll()
+                        .requestMatchers("/api/v1/fake-gateway/{reference}").permitAll()
                         .requestMatchers("/api/v1/cart", "/api/v1/cart/items", "/api/v1/cart/items/{variantId}")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh",

@@ -1412,6 +1412,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/gateways": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gateways"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/{code}/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products": {
         parameters: {
             query?: never;
@@ -1586,6 +1618,7 @@ export interface components {
             goods: components["schemas"]["GoodsLine"][];
             goodsReturned: boolean;
             history: components["schemas"]["StaffStep"][];
+            onlinePayments: components["schemas"]["PaymentEvent"][];
             order: components["schemas"]["OrderResponse"];
             payment?: components["schemas"]["Handled"];
             refund?: components["schemas"]["RefundInfo"];
@@ -1887,6 +1920,10 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        GatewayInfo: {
+            code: string;
+            name: string;
+        };
         GoodsLine: {
             name: string;
             /** Format: int32 */
@@ -1995,7 +2032,7 @@ export interface components {
             /** Format: int64 */
             assemblyFee: number;
             lines: components["schemas"]["OrderLine"][];
-            paymentMethods: ("COD" | "BANK_TRANSFER")[];
+            paymentMethods: ("COD" | "BANK_TRANSFER" | "ONLINE")[];
             /** Format: int64 */
             shippingFee: number;
             /** Format: int64 */
@@ -2029,8 +2066,13 @@ export interface components {
             invoice?: components["schemas"]["InvoiceInfo"];
             lines: components["schemas"]["OrderLine"][];
             note: string;
+            /**
+             * Format: date-time
+             * @description Only while an online payment is awaited
+             */
+            payBefore?: string;
             /** @enum {string} */
-            paymentMethod: "COD" | "BANK_TRANSFER";
+            paymentMethod: "COD" | "BANK_TRANSFER" | "ONLINE";
             /** @enum {string} */
             paymentStatus: "UNPAID" | "PAID" | "REFUNDED";
             shipTo: components["schemas"]["ShipTo"];
@@ -2062,7 +2104,7 @@ export interface components {
             /** Format: int32 */
             itemCount: number;
             /** @enum {string} */
-            paymentMethod: "COD" | "BANK_TRANSFER";
+            paymentMethod: "COD" | "BANK_TRANSFER" | "ONLINE";
             /** @enum {string} */
             paymentStatus: "UNPAID" | "PAID" | "REFUNDED";
             recipient: string;
@@ -2191,8 +2233,25 @@ export interface components {
             /** Format: int64 */
             variantId: number;
         };
+        PaymentEvent: {
+            /** Format: int64 */
+            amount: number;
+            /** @enum {string} */
+            outcome: "ACCEPTED" | "FAILED" | "WRONG_AMOUNT" | "EXTRA" | "UNKNOWN_ORDER";
+            provider: string;
+            /** Format: date-time */
+            receivedAt: string;
+            transactionId: string;
+        };
         PaymentRequest: {
             note: string;
+        };
+        PaymentSession: {
+            /** Format: uri */
+            url: string;
+        };
+        PaymentSessionRequest: {
+            provider: string;
         };
         PermissionOption: {
             code: string;
@@ -2212,7 +2271,7 @@ export interface components {
             lines: components["schemas"]["OrderLineRequest"][];
             note: string;
             /** @enum {string} */
-            paymentMethod: "COD" | "BANK_TRANSFER";
+            paymentMethod: "COD" | "BANK_TRANSFER" | "ONLINE";
         };
         PreviewRequest: {
             /** @description Computers of the cart to put together */
@@ -6449,6 +6508,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    gateways: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GatewayInfo"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentSession"];
                 };
             };
             /** @description Error */
