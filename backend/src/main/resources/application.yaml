@@ -33,6 +33,9 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
+  # Optional fields are left out, as the generated TypeScript types expect.
+  jackson:
+    default-property-inclusion: non_null
   jpa:
     open-in-view: false
     hibernate:

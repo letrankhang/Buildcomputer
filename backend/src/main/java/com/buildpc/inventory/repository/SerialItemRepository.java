@@ -9,4 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SerialItemRepository extends JpaRepository<SerialItem, Long> {
 
     List<SerialItem> findByVariantIdAndSerialIn(long variantId, Collection<String> serials);
+
+    void deleteByDocumentId(long documentId);
 }

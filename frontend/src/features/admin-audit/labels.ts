@@ -10,6 +10,8 @@ export const ACTIONS: Record<string, string> = {
   PRICE_CHANGED: "Đổi giá",
   STOCK_APPROVED: "Duyệt phiếu kho",
   SHIPPING_CHANGED: "Đổi phí giao hàng",
+  PAYMENT_CONFIRMED: "Xác nhận đã nhận tiền",
+  REFUND_APPROVED: "Duyệt hoàn tiền",
 };
 
 export const FIELDS: Record<string, string> = {
@@ -21,6 +23,8 @@ export const FIELDS: Record<string, string> = {
   locked: "Bị khóa",
   type: "Loại phiếu",
   reason: "Lý do",
+  amount: "Số tiền",
+  note: "Ghi chú",
   listPrice: "Giá niêm yết",
   salePrice: "Giá khuyến mãi",
   saleFrom: "Khuyến mãi từ",

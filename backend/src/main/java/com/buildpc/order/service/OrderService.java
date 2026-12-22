@@ -5,6 +5,9 @@ import java.time.Clock;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.PageRequest;
+import com.buildpc.common.web.PageResponse;
+import com.buildpc.order.dto.OrderSummary;
 import com.buildpc.order.repository.IdempotencyKeys.Used;
 import com.buildpc.audit.service.ActorDirectory;
 import com.buildpc.cart.service.CartOwner;
@@ -18,11 +21,9 @@ import com.buildpc.order.dto.OrderPreview;
 import com.buildpc.order.dto.OrderResponse;
 import com.buildpc.order.dto.OrderStatus;
 import com.buildpc.order.dto.PaymentMethod;
-import com.buildpc.order.dto.PaymentStatus;
 import com.buildpc.order.dto.PlaceOrderRequest;
 import com.buildpc.order.dto.PreviewRequest;
 import com.buildpc.order.dto.ShipTo;
-import com.buildpc.order.dto.TransferInfo;
 import com.buildpc.order.entity.Order;
 import com.buildpc.order.entity.OrderItem;
 import com.buildpc.order.repository.IdempotencyKeys;
@@ -37,7 +38,6 @@ import tools.jackson.databind.json.JsonMapper;
 public class OrderService {
 
     static final String PLACED = "order.placed";
-    static final String EXPIRED = "order.expired";
     private static final String CODE_LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
     private static final int CODE_LENGTH = 8;
 
@@ -53,6 +53,8 @@ public class OrderService {
     private final ActorDirectory accounts;
     private final OutboxService outbox;
     private final OrderProperties properties;
+    private final OrderViews views;
+    private final OrderWorkflow workflow;
     private final JsonMapper json;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
@@ -105,23 +107,37 @@ public class OrderService {
         orders.save(order);
         carts.remove(new CartOwner(userId, null), price.lines().stream().map(OrderLine::variantId).toList());
         outbox.publish(PLACED, new OrderEvent(code));
-        return toResponse(order);
+        return views.full(order);
     }
 
     @Transactional(readOnly = true)
     public OrderResponse ofUser(long userId, String code) {
-        return orders.findByCodeAndUserId(code, userId).map(this::toResponse)
+        return orders.findByCodeAndUserId(code, userId).map(views::full)
                 .orElseThrow(() -> OrderException.notFound("đơn hàng này"));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<OrderSummary> ofUser(long userId, int page, int size) {
+        var found = orders.findByUserIdOrderByIdDesc(userId, PageRequest.of(page, size));
+        return new PageResponse<>(found.map(views::summary).getContent(), page, size, found.getTotalElements());
+    }
+
+    @Transactional
+    public OrderResponse cancel(long userId, String code, String reason) {
+        var order = orders.lockOwn(code, userId).orElseThrow(() -> OrderException.notFound("đơn hàng này"));
+        switch (order.getStatus()) {
+            case PENDING -> workflow.cancel(order, accounts.email(userId), reason.strip());
+            case PROCESSING -> order.setCancelRequest(reason.strip());
+            default -> throw OrderException.wrongStatus();
+        }
+        return views.full(order);
     }
 
     @Transactional
     public int cancelExpired(int size) {
-        var now = clock.instant();
-        var expired = orders.lockExpired(now, size);
+        var expired = orders.lockExpired(clock.instant(), size);
         for (var order : expired) {
-            order.moveTo(OrderStatus.CANCELLED, null, "Quá hạn chuyển khoản", now);
-            stocks.release(order.getCode());
-            outbox.publish(EXPIRED, new OrderEvent(order.getCode()));
+            workflow.cancel(order, null, "Quá hạn chuyển khoản");
         }
         return expired.size();
     }
@@ -131,19 +147,6 @@ public class OrderService {
                 .map(address -> new ShipTo(address.recipient(), address.phone(), address.province(), address.ward(),
                         address.street()))
                 .orElseThrow(() -> OrderException.notFound("địa chỉ này"));
-    }
-
-    OrderResponse toResponse(Order order) {
-        var bank = properties.bank();
-        var awaited = order.getPaymentMethod() == PaymentMethod.BANK_TRANSFER && bank.ready()
-                && order.getStatus() == OrderStatus.PENDING && order.getPaymentStatus() == PaymentStatus.UNPAID;
-        var transfer = awaited ? new TransferInfo(bank.name(), bank.account(), bank.owner(), order.getCode(),
-                order.getTotal(), order.getExpiresAt()) : null;
-        return new OrderResponse(order.getCode(), order.getStatus(), order.getPaymentMethod(),
-                order.getPaymentStatus(), order.getSubtotal(), order.getShippingFee(), order.getTotal(),
-                order.getShipTo(), order.getInvoiceInfo(), order.getNote(), order.getCreatedAt(), transfer,
-                order.getItems().stream().map(item -> new OrderLine(item.getVariantId(), item.getSku(), item.getName(),
-                        item.getUnitPrice(), item.getQuantity(), item.getWarrantyMonths())).toList());
     }
 
     private String newCode() {

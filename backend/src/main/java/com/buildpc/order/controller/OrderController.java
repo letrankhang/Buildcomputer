@@ -3,6 +3,12 @@ package com.buildpc.order.controller;
 import java.time.Duration;
 import java.util.UUID;
 
+import org.springframework.web.bind.annotation.RequestParam;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import com.buildpc.order.dto.ReasonRequest;
+import com.buildpc.order.dto.OrderSummary;
+import com.buildpc.common.web.PageResponse;
 import com.buildpc.common.ratelimit.RateLimiter.Limit;
 import com.buildpc.common.ratelimit.RateLimiter;
 import com.buildpc.common.security.CurrentUserId;
@@ -44,6 +50,19 @@ public class OrderController {
             @Valid @RequestBody PlaceOrderRequest body) {
         limiter.take("order:" + userId, PER_USER);
         return orders.place(userId, key, body);
+    }
+
+    @GetMapping
+    public PageResponse<OrderSummary> mine(@CurrentUserId Long userId,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(100_000) int page,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int size) {
+        return orders.ofUser(userId, page, size);
+    }
+
+    @PostMapping("/{code}/cancel")
+    public OrderResponse cancel(@CurrentUserId Long userId, @PathVariable String code,
+            @Valid @RequestBody ReasonRequest body) {
+        return orders.cancel(userId, code, body.reason());
     }
 
     @GetMapping("/{code}")

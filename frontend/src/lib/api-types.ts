@@ -116,6 +116,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["one_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/decline-cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["declineCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/delivery-failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deliveryFailed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["payment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/receipt.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/refund/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/ship": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ship"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/take-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["takeBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/products": {
         parameters: {
             query?: never;
@@ -301,7 +493,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancel"];
+        post: operations["cancel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -763,7 +955,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["mine"];
         put?: never;
         post: operations["place"];
         delete?: never;
@@ -798,6 +990,22 @@ export interface paths {
         get: operations["one"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{code}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -940,7 +1148,7 @@ export interface components {
             makeDefault: boolean;
             phone: string;
             /** @enum {string} */
-            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+            province: "AN_GIANG" | "BAC_NINH" | "CAN_THO" | "CAO_BANG" | "CA_MAU" | "DAK_LAK" | "DA_NANG" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HAI_PHONG" | "HA_NOI" | "HA_TINH" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
             recipient: string;
             street: string;
             ward: string;
@@ -951,10 +1159,19 @@ export interface components {
             isDefault: boolean;
             phone: string;
             /** @enum {string} */
-            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+            province: "AN_GIANG" | "BAC_NINH" | "CAN_THO" | "CAO_BANG" | "CA_MAU" | "DAK_LAK" | "DA_NANG" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HAI_PHONG" | "HA_NOI" | "HA_TINH" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
             recipient: string;
             street: string;
             ward: string;
+        };
+        AdminOrderResponse: {
+            cancelReason?: string;
+            customerEmail: string;
+            goodsReturned: boolean;
+            history: components["schemas"]["StaffStep"][];
+            order: components["schemas"]["OrderResponse"];
+            payment?: components["schemas"]["Handled"];
+            refund?: components["schemas"]["RefundInfo"];
         };
         AuditEntryResponse: {
             action: string;
@@ -1100,7 +1317,7 @@ export interface components {
             /** Format: int64 */
             supplierId?: number;
             /** @enum {string} */
-            type: "RECEIPT" | "ISSUE" | "STOCKTAKE";
+            type: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN";
             /** Format: int32 */
             version?: number;
         };
@@ -1122,7 +1339,7 @@ export interface components {
             supplierId?: number;
             supplierName?: string;
             /** @enum {string} */
-            type: "RECEIPT" | "ISSUE" | "STOCKTAKE";
+            type: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN";
             /** Format: int32 */
             version: number;
         };
@@ -1137,7 +1354,7 @@ export interface components {
             /** @enum {string} */
             status: "DRAFT" | "APPROVED" | "CANCELLED";
             /** @enum {string} */
-            type: "RECEIPT" | "ISSUE" | "STOCKTAKE";
+            type: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN";
         };
         DocumentVersion: {
             /** Format: int32 */
@@ -1153,6 +1370,12 @@ export interface components {
         ForgotPasswordRequest: {
             /** Format: email */
             email: string;
+        };
+        Handled: {
+            /** Format: date-time */
+            at: string;
+            by: string;
+            note: string;
         };
         ImageOrderRequest: {
             ids: number[];
@@ -1235,9 +1458,11 @@ export interface components {
             total: number;
         };
         OrderResponse: {
+            cancelRequested: boolean;
             code: string;
             /** Format: date-time */
             createdAt: string;
+            history: components["schemas"]["OrderStep"][];
             invoice?: components["schemas"]["InvoiceInfo"];
             lines: components["schemas"]["OrderLine"][];
             note: string;
@@ -1246,6 +1471,7 @@ export interface components {
             /** @enum {string} */
             paymentStatus: "UNPAID" | "PAID" | "REFUNDED";
             shipTo: components["schemas"]["ShipTo"];
+            shipment?: components["schemas"]["ShipmentInfo"];
             /** Format: int64 */
             shippingFee: number;
             /** @enum {string} */
@@ -1256,6 +1482,31 @@ export interface components {
             total: number;
             /** @description Only while a bank transfer is awaited */
             transfer?: components["schemas"]["TransferInfo"];
+        };
+        OrderStep: {
+            /** Format: date-time */
+            changedAt: string;
+            note: string;
+            /** @enum {string} */
+            status: "PENDING" | "PROCESSING" | "SHIPPING" | "DELIVERY_FAILED" | "COMPLETED" | "CANCELLED";
+        };
+        OrderSummary: {
+            cancelRequested: boolean;
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            firstItem: string;
+            /** Format: int32 */
+            itemCount: number;
+            /** @enum {string} */
+            paymentMethod: "COD" | "BANK_TRANSFER";
+            /** @enum {string} */
+            paymentStatus: "UNPAID" | "PAID" | "REFUNDED";
+            recipient: string;
+            /** @enum {string} */
+            status: "PENDING" | "PROCESSING" | "SHIPPING" | "DELIVERY_FAILED" | "COMPLETED" | "CANCELLED";
+            /** Format: int64 */
+            total: number;
         };
         PageResponseAccountSummary: {
             items: components["schemas"]["AccountSummary"][];
@@ -1293,6 +1544,15 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        PageResponseOrderSummary: {
+            items: components["schemas"]["OrderSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            total: number;
+        };
         PageResponseProductCard: {
             items: components["schemas"]["ProductCard"][];
             /** Format: int32 */
@@ -1320,6 +1580,9 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        PaymentRequest: {
+            note: string;
+        };
         PermissionOption: {
             code: string;
             name: string;
@@ -1341,7 +1604,7 @@ export interface components {
         PreviewRequest: {
             lines: components["schemas"]["OrderLineRequest"][];
             /** @enum {string} */
-            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+            province: "AN_GIANG" | "BAC_NINH" | "CAN_THO" | "CAO_BANG" | "CA_MAU" | "DAK_LAK" | "DA_NANG" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HAI_PHONG" | "HA_NOI" | "HA_TINH" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
         };
         ProblemResponse: {
             code: string;
@@ -1425,7 +1688,15 @@ export interface components {
             /** Format: int64 */
             fee: number;
             /** @enum {string} */
-            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+            province: "AN_GIANG" | "BAC_NINH" | "CAN_THO" | "CAO_BANG" | "CA_MAU" | "DAK_LAK" | "DA_NANG" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HAI_PHONG" | "HA_NOI" | "HA_TINH" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+        };
+        ReasonRequest: {
+            reason: string;
+        };
+        RefundInfo: {
+            /** Format: int64 */
+            amount: number;
+            approval?: components["schemas"]["Handled"];
         };
         RegisterRequest: {
             acceptPrivacy: boolean;
@@ -1449,19 +1720,32 @@ export interface components {
         SessionResponse: {
             accessToken: string;
         };
+        ShipRequest: {
+            carrier: string;
+            serials: {
+                [key: string]: string[];
+            };
+            trackingCode: string;
+        };
         ShipTo: {
             phone: string;
             /** @enum {string} */
-            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+            province: "AN_GIANG" | "BAC_NINH" | "CAN_THO" | "CAO_BANG" | "CA_MAU" | "DAK_LAK" | "DA_NANG" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HAI_PHONG" | "HA_NOI" | "HA_TINH" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
             recipient: string;
             street: string;
             ward: string;
+        };
+        ShipmentInfo: {
+            carrier: string;
+            /** Format: date-time */
+            shippedAt: string;
+            trackingCode: string;
         };
         ShippingQuote: {
             /** Format: int64 */
             fee: number;
             /** @enum {string} */
-            province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+            province: "AN_GIANG" | "BAC_NINH" | "CAN_THO" | "CAO_BANG" | "CA_MAU" | "DAK_LAK" | "DA_NANG" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HAI_PHONG" | "HA_NOI" | "HA_TINH" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
         };
         ShippingRates: {
             rates: components["schemas"]["Rate"][];
@@ -1532,6 +1816,14 @@ export interface components {
         SpecValue: {
             label: string;
             value: string;
+        };
+        StaffStep: {
+            /** Format: date-time */
+            changedAt: string;
+            changedBy?: string;
+            note: string;
+            /** @enum {string} */
+            status: "PENDING" | "PROCESSING" | "SHIPPING" | "DELIVERY_FAILED" | "COMPLETED" | "CANCELLED";
         };
         StatusResponse: {
             status: string;
@@ -1990,6 +2282,398 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: "PENDING" | "PROCESSING" | "SHIPPING" | "DELIVERY_FAILED" | "COMPLETED" | "CANCELLED";
+                filter?: "CANCEL_REQUESTED" | "REFUND_WAITING";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseOrderSummary"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    one_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    cancel_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    declineCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    deliveryFailed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    payment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    approveRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    ship: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShipRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    takeBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
             };
             /** @description Error */
             default: {
@@ -2466,7 +3150,7 @@ export interface operations {
     documents: {
         parameters: {
             query?: {
-                type?: "RECEIPT" | "ISSUE" | "STOCKTAKE";
+                type?: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN";
                 status?: "DRAFT" | "APPROVED" | "CANCELLED";
                 page?: number;
                 size?: number;
@@ -2631,7 +3315,7 @@ export interface operations {
             };
         };
     };
-    cancel: {
+    cancel_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3865,6 +4549,38 @@ export interface operations {
             };
         };
     };
+    mine: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResponseOrderSummary"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     place: {
         parameters: {
             query?: never;
@@ -3943,6 +4659,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -4099,7 +4850,7 @@ export interface operations {
     quote: {
         parameters: {
             query: {
-                province: "AN_GIANG" | "BAC_NINH" | "CA_MAU" | "CAN_THO" | "CAO_BANG" | "DA_NANG" | "DAK_LAK" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HA_NOI" | "HA_TINH" | "HAI_PHONG" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
+                province: "AN_GIANG" | "BAC_NINH" | "CAN_THO" | "CAO_BANG" | "CA_MAU" | "DAK_LAK" | "DA_NANG" | "DIEN_BIEN" | "DONG_NAI" | "DONG_THAP" | "GIA_LAI" | "HAI_PHONG" | "HA_NOI" | "HA_TINH" | "HO_CHI_MINH" | "HUE" | "HUNG_YEN" | "KHANH_HOA" | "LAI_CHAU" | "LAM_DONG" | "LANG_SON" | "LAO_CAI" | "NGHE_AN" | "NINH_BINH" | "PHU_THO" | "QUANG_NGAI" | "QUANG_NINH" | "QUANG_TRI" | "SON_LA" | "TAY_NINH" | "THAI_NGUYEN" | "THANH_HOA" | "TUYEN_QUANG" | "VINH_LONG";
             };
             header?: never;
             path?: never;

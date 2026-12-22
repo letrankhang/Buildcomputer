@@ -3,6 +3,7 @@ package com.buildpc.inventory.service;
 import java.time.Clock;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -38,6 +39,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -113,10 +115,52 @@ public class StockDocumentService {
     @Transactional
     public DocumentResponse approve(Actor actor, long id, int version) {
         var document = lockDraft(id, version);
+        apply(document, actors.email(actor.userId()));
+        audit.record(actor, "STOCK_APPROVED", new AuditTarget("STOCK_DOCUMENT", id, document.code()), null,
+                new Approval(document.getType(), document.getReason()));
+        return toResponse(document);
+    }
+
+    // Why: the goods an order holds leave in the same step, so nobody else can take them in between.
+    @Transactional(propagation = Propagation.MANDATORY)
+    public long issueReserved(long userId, String reference, Map<Long, List<String>> serials) {
+        var held = stockService.release(reference);
+        if (held.isEmpty() || !held.keySet().containsAll(serials.keySet())) {
+            throw InventoryException.invalid("LINE_UNKNOWN", "Danh sách serial không khớp sản phẩm trong đơn");
+        }
+        var lines = held.entrySet().stream().map(line -> toLine(DocumentType.ISSUE, new DocumentLineRequest(
+                line.getKey(), line.getValue(), null, serials.getOrDefault(line.getKey(), List.of())), Map.of()))
+                .toList();
+        return book(userId, DocumentType.ISSUE, "Giao đơn " + reference, lines);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public long takeBack(long userId, String reference, long issueId) {
+        var lines = documents.findById(issueId).orElseThrow().getLines().stream()
+                .map(line -> new StockDocumentLine(line.getVariantId(), line.getQuantity(), null, null,
+                        line.getSerials())).toList();
+        serials.deleteByDocumentId(issueId);
+        return book(userId, DocumentType.RETURN, "Hàng hoàn về của đơn " + reference, lines);
+    }
+
+    private long book(long userId, DocumentType type, String reason, List<StockDocumentLine> lines) {
+        var by = actors.email(userId);
+        var document = new StockDocument();
+        document.setType(type);
+        document.setWarehouseId(stockService.warehouseId());
+        document.setReason(reason);
+        document.setCreatedBy(by);
+        document.setCreatedAt(clock.instant());
+        document.replaceLines(lines);
+        documents.saveAndFlush(document);
+        apply(document, by);
+        return document.getId();
+    }
+
+    private void apply(StockDocument document, String approver) {
         var lines = document.getLines().stream()
                 .sorted(Comparator.comparing(StockDocumentLine::getVariantId)).toList();
         var variants = catalog.describe(lines.stream().map(StockDocumentLine::getVariantId).toList());
-        var approver = actors.email(actor.userId());
         var now = clock.instant();
         for (var line : lines) {
             if (document.getType() == DocumentType.ISSUE) {
@@ -132,10 +176,7 @@ public class StockDocumentService {
         }
         document.approve(approver, now);
         documents.flush();
-        audit.record(actor, "STOCK_APPROVED", new AuditTarget("STOCK_DOCUMENT", id, document.code()), null,
-                new Approval(document.getType(), document.getReason()));
         pages.afterCommit();
-        return toResponse(document);
     }
 
     private void registerSerials(StockDocument document, StockDocumentLine line, VariantInfo variant) {
@@ -158,6 +199,9 @@ public class StockDocumentService {
 
     private DocumentResponse save(StockDocument document, DocumentRequest request) {
         var type = request.type();
+        if (type == DocumentType.RETURN) {
+            throw InventoryException.invalid("DOCUMENT_TYPE", "Phiếu hàng hoàn được lập từ đơn hàng");
+        }
         var ids = request.lines().stream().map(DocumentLineRequest::variantId).toList();
         if (new HashSet<>(ids).size() != ids.size()) {
             throw InventoryException.invalid("DUPLICATE_LINE", "Mỗi biến thể chỉ có một dòng trong phiếu");

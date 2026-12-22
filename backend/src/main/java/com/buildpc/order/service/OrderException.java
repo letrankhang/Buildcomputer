@@ -14,7 +14,12 @@ class OrderException extends ApiException {
     }
 
     static OrderException conflict(String code, String detail) {
-        return new OrderException(HttpStatus.CONFLICT, code, "Chưa đặt được hàng", detail);
+        return new OrderException(HttpStatus.CONFLICT, code, "Không thực hiện được", detail);
+    }
+
+    static OrderException wrongStatus() {
+        return new OrderException(HttpStatus.CONFLICT, "ORDER_STATUS", "Không thực hiện được",
+                "Trạng thái đơn không cho phép việc này. Vui lòng tải lại trang");
     }
 
     static OrderException keyReused() {

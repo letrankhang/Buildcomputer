@@ -71,14 +71,17 @@ public class StockService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void release(String reference) {
+    public Map<Long, Integer> release(String reference) {
+        var released = new TreeMap<Long, Integer>();
         for (var held : reservations.lockByReference(reference)) {
             var id = held.getId();
             if (stocks.release(id.warehouseId(), id.variantId(), held.getQuantity()) == 0) {
                 throw new IllegalStateException("Reserved stock does not match " + reference);
             }
             reservations.delete(held);
+            released.put(id.variantId(), held.getQuantity());
         }
+        return released;
     }
 
     long warehouseId() {

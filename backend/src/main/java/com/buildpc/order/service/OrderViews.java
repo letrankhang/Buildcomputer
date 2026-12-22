@@ -1,0 +1,76 @@
+package com.buildpc.order.service;
+
+import com.buildpc.order.dto.AdminOrderResponse.StaffStep;
+import com.buildpc.order.dto.AdminOrderResponse.RefundInfo;
+import com.buildpc.order.dto.AdminOrderResponse.Handled;
+import com.buildpc.audit.service.ActorDirectory;
+import com.buildpc.order.dto.AdminOrderResponse;
+import com.buildpc.order.dto.OrderLine;
+import com.buildpc.order.dto.OrderResponse;
+import com.buildpc.order.dto.OrderStatus;
+import com.buildpc.order.dto.OrderStep;
+import com.buildpc.order.dto.OrderSummary;
+import com.buildpc.order.dto.PaymentMethod;
+import com.buildpc.order.dto.PaymentStatus;
+import com.buildpc.order.dto.ShipmentInfo;
+import com.buildpc.order.dto.TransferInfo;
+import com.buildpc.order.entity.Order;
+import com.buildpc.order.entity.OrderItem;
+import com.buildpc.order.repository.PaymentRepository;
+import com.buildpc.order.repository.RefundRepository;
+import com.buildpc.order.repository.ShipmentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+class OrderViews {
+
+    private final ShipmentRepository shipments;
+    private final PaymentRepository payments;
+    private final RefundRepository refunds;
+    private final ActorDirectory accounts;
+    private final OrderProperties properties;
+
+    OrderSummary summary(Order order) {
+        var items = order.getItems();
+        return new OrderSummary(order.getCode(), order.getStatus(), order.getPaymentMethod(),
+                order.getPaymentStatus(), order.getShipTo().recipient(), order.getTotal(),
+                items.getFirst().getName(), items.stream().mapToInt(OrderItem::getQuantity).sum(),
+                order.getCancelRequest() != null, order.getCreatedAt());
+    }
+
+    OrderResponse full(Order order) {
+        var shipment = shipments.findFirstByOrderIdOrderByIdDesc(order.getId()).map(sent ->
+                new ShipmentInfo(sent.getCarrier(), sent.getTrackingCode(), sent.getShippedAt())).orElse(null);
+        return new OrderResponse(order.getCode(), order.getStatus(), order.getPaymentMethod(),
+                order.getPaymentStatus(), order.getSubtotal(), order.getShippingFee(), order.getTotal(),
+                order.getShipTo(), order.getInvoiceInfo(), order.getNote(), order.getCreatedAt(), transfer(order),
+                shipment, order.getCancelRequest() != null,
+                order.getItems().stream().map(item -> new OrderLine(item.getVariantId(), item.getSku(), item.getName(),
+                        item.getUnitPrice(), item.getQuantity(), item.getWarrantyMonths())).toList(),
+                order.getHistory().stream().map(step ->
+                        new OrderStep(step.getStatus(), step.getNote(), step.getChangedAt())).toList());
+    }
+
+    AdminOrderResponse forStaff(Order order) {
+        var payment = payments.findByOrderId(order.getId()).map(paid ->
+                new Handled(paid.getConfirmedBy(), paid.getConfirmedAt(), paid.getNote())).orElse(null);
+        var refund = refunds.findByOrderId(order.getId()).map(due -> new RefundInfo(due.getAmount(),
+                due.getApprovedAt() == null ? null : new Handled(due.getApprovedBy(), due.getApprovedAt(), "")))
+                .orElse(null);
+        var returned = shipments.findFirstByOrderIdOrderByIdDesc(order.getId())
+                .filter(sent -> sent.getReturnDocumentId() != null).isPresent();
+        return new AdminOrderResponse(full(order), accounts.email(order.getUserId()), order.getCancelRequest(),
+                payment, refund, returned, order.getHistory().stream().map(step -> new StaffStep(step.getStatus(),
+                        step.getNote(), step.getChangedAt(), step.getChangedBy())).toList());
+    }
+
+    private TransferInfo transfer(Order order) {
+        var bank = properties.bank();
+        var awaited = order.getPaymentMethod() == PaymentMethod.BANK_TRANSFER && bank.ready()
+                && order.getStatus() == OrderStatus.PENDING && order.getPaymentStatus() == PaymentStatus.UNPAID;
+        return awaited ? new TransferInfo(bank.name(), bank.account(), bank.owner(), order.getCode(),
+                order.getTotal(), order.getExpiresAt()) : null;
+    }
+}

@@ -106,7 +106,7 @@
             "type" : "string"
           },
           "province" : {
-            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CAN_THO", "CAO_BANG", "CA_MAU", "DAK_LAK", "DA_NANG", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HAI_PHONG", "HA_NOI", "HA_TINH", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
             "type" : "string"
           },
           "recipient" : {
@@ -144,7 +144,7 @@
             "type" : "string"
           },
           "province" : {
-            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CAN_THO", "CAO_BANG", "CA_MAU", "DAK_LAK", "DA_NANG", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HAI_PHONG", "HA_NOI", "HA_TINH", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
             "type" : "string"
           },
           "recipient" : {
@@ -158,6 +158,36 @@
           }
         },
         "required" : [ "id", "isDefault", "phone", "province", "recipient", "street", "ward" ],
+        "type" : "object"
+      },
+      "AdminOrderResponse" : {
+        "properties" : {
+          "cancelReason" : {
+            "type" : "string"
+          },
+          "customerEmail" : {
+            "type" : "string"
+          },
+          "goodsReturned" : {
+            "type" : "boolean"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StaffStep"
+            },
+            "type" : "array"
+          },
+          "order" : {
+            "$ref" : "#/components/schemas/OrderResponse"
+          },
+          "payment" : {
+            "$ref" : "#/components/schemas/Handled"
+          },
+          "refund" : {
+            "$ref" : "#/components/schemas/RefundInfo"
+          }
+        },
+        "required" : [ "customerEmail", "goodsReturned", "history", "order" ],
         "type" : "object"
       },
       "AuditEntryResponse" : {
@@ -583,7 +613,7 @@
             "type" : "integer"
           },
           "type" : {
-            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE" ],
+            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN" ],
             "type" : "string"
           },
           "version" : {
@@ -638,7 +668,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE" ],
+            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN" ],
             "type" : "string"
           },
           "version" : {
@@ -673,7 +703,7 @@
             "type" : "string"
           },
           "type" : {
-            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE" ],
+            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN" ],
             "type" : "string"
           }
         },
@@ -726,6 +756,22 @@
           }
         },
         "required" : [ "email" ],
+        "type" : "object"
+      },
+      "Handled" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "by" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "by", "note" ],
         "type" : "object"
       },
       "ImageOrderRequest" : {
@@ -959,12 +1005,21 @@
       },
       "OrderResponse" : {
         "properties" : {
+          "cancelRequested" : {
+            "type" : "boolean"
+          },
           "code" : {
             "type" : "string"
           },
           "createdAt" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderStep"
+            },
+            "type" : "array"
           },
           "invoice" : {
             "$ref" : "#/components/schemas/InvoiceInfo"
@@ -989,6 +1044,9 @@
           "shipTo" : {
             "$ref" : "#/components/schemas/ShipTo"
           },
+          "shipment" : {
+            "$ref" : "#/components/schemas/ShipmentInfo"
+          },
           "shippingFee" : {
             "format" : "int64",
             "type" : "integer"
@@ -1010,7 +1068,66 @@
             "description" : "Only while a bank transfer is awaited"
           }
         },
-        "required" : [ "code", "createdAt", "lines", "note", "paymentMethod", "paymentStatus", "shipTo", "shippingFee", "status", "subtotal", "total" ],
+        "required" : [ "cancelRequested", "code", "createdAt", "history", "lines", "note", "paymentMethod", "paymentStatus", "shipTo", "shippingFee", "status", "subtotal", "total" ],
+        "type" : "object"
+      },
+      "OrderStep" : {
+        "properties" : {
+          "changedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "PROCESSING", "SHIPPING", "DELIVERY_FAILED", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "changedAt", "note", "status" ],
+        "type" : "object"
+      },
+      "OrderSummary" : {
+        "properties" : {
+          "cancelRequested" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "firstItem" : {
+            "type" : "string"
+          },
+          "itemCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "paymentMethod" : {
+            "enum" : [ "COD", "BANK_TRANSFER" ],
+            "type" : "string"
+          },
+          "paymentStatus" : {
+            "enum" : [ "UNPAID", "PAID", "REFUNDED" ],
+            "type" : "string"
+          },
+          "recipient" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "PROCESSING", "SHIPPING", "DELIVERY_FAILED", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "cancelRequested", "code", "createdAt", "firstItem", "itemCount", "paymentMethod", "paymentStatus", "recipient", "status", "total" ],
         "type" : "object"
       },
       "PageResponseAccountSummary" : {
@@ -1109,6 +1226,30 @@
         "required" : [ "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "PageResponseOrderSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
       "PageResponseProductCard" : {
         "properties" : {
           "items" : {
@@ -1181,6 +1322,18 @@
         "required" : [ "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "PaymentRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "note" ],
+        "type" : "object"
+      },
       "PermissionOption" : {
         "properties" : {
           "code" : {
@@ -1240,7 +1393,7 @@
             "type" : "array"
           },
           "province" : {
-            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CAN_THO", "CAO_BANG", "CA_MAU", "DAK_LAK", "DA_NANG", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HAI_PHONG", "HA_NOI", "HA_TINH", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
             "type" : "string"
           }
         },
@@ -1477,11 +1630,36 @@
             "type" : "integer"
           },
           "province" : {
-            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CAN_THO", "CAO_BANG", "CA_MAU", "DAK_LAK", "DA_NANG", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HAI_PHONG", "HA_NOI", "HA_TINH", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
             "type" : "string"
           }
         },
         "required" : [ "fee", "province" ],
+        "type" : "object"
+      },
+      "ReasonRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "RefundInfo" : {
+        "properties" : {
+          "amount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "approval" : {
+            "$ref" : "#/components/schemas/Handled"
+          }
+        },
+        "required" : [ "amount" ],
         "type" : "object"
       },
       "RegisterRequest" : {
@@ -1559,13 +1737,40 @@
         "required" : [ "accessToken" ],
         "type" : "object"
       },
+      "ShipRequest" : {
+        "properties" : {
+          "carrier" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "serials" : {
+            "additionalProperties" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
+          },
+          "trackingCode" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "carrier", "serials", "trackingCode" ],
+        "type" : "object"
+      },
       "ShipTo" : {
         "properties" : {
           "phone" : {
             "type" : "string"
           },
           "province" : {
-            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CAN_THO", "CAO_BANG", "CA_MAU", "DAK_LAK", "DA_NANG", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HAI_PHONG", "HA_NOI", "HA_TINH", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
             "type" : "string"
           },
           "recipient" : {
@@ -1581,6 +1786,22 @@
         "required" : [ "phone", "province", "recipient", "street", "ward" ],
         "type" : "object"
       },
+      "ShipmentInfo" : {
+        "properties" : {
+          "carrier" : {
+            "type" : "string"
+          },
+          "shippedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "trackingCode" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "carrier", "shippedAt", "trackingCode" ],
+        "type" : "object"
+      },
       "ShippingQuote" : {
         "properties" : {
           "fee" : {
@@ -1588,7 +1809,7 @@
             "type" : "integer"
           },
           "province" : {
-            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CAN_THO", "CAO_BANG", "CA_MAU", "DAK_LAK", "DA_NANG", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HAI_PHONG", "HA_NOI", "HA_TINH", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
             "type" : "string"
           }
         },
@@ -1818,6 +2039,26 @@
           }
         },
         "required" : [ "label", "value" ],
+        "type" : "object"
+      },
+      "StaffStep" : {
+        "properties" : {
+          "changedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "changedBy" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PENDING", "PROCESSING", "SHIPPING", "DELIVERY_FAILED", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "changedAt", "note", "status" ],
         "type" : "object"
       },
       "StatusResponse" : {
@@ -2567,6 +2808,520 @@
         "tags" : [ "product-admin-controller" ]
       }
     },
+    "/api/v1/admin/orders" : {
+      "get" : {
+        "operationId" : "list",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "default" : "",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PENDING", "PROCESSING", "SHIPPING", "DELIVERY_FAILED", "COMPLETED", "CANCELLED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "filter",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "CANCEL_REQUESTED", "REFUND_WAITING" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseOrderSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}" : {
+      "get" : {
+        "operationId" : "one_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/cancel" : {
+      "post" : {
+        "operationId" : "cancel_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/complete" : {
+      "post" : {
+        "operationId" : "complete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/confirm" : {
+      "post" : {
+        "operationId" : "confirm",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/decline-cancel" : {
+      "post" : {
+        "operationId" : "declineCancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/delivery-failed" : {
+      "post" : {
+        "operationId" : "deliveryFailed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/payment" : {
+      "post" : {
+        "operationId" : "payment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/receipt.pdf" : {
+      "get" : {
+        "operationId" : "receipt",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/refund/approve" : {
+      "post" : {
+        "operationId" : "approveRefund",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/ship" : {
+      "post" : {
+        "operationId" : "ship",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShipRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/take-back" : {
+      "post" : {
+        "operationId" : "takeBack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
     "/api/v1/admin/products" : {
       "get" : {
         "operationId" : "search_1",
@@ -3163,7 +3918,7 @@
           "name" : "type",
           "required" : false,
           "schema" : {
-            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE" ],
+            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN" ],
             "type" : "string"
           }
         }, {
@@ -3389,7 +4144,7 @@
     },
     "/api/v1/admin/stock-documents/{id}/cancel" : {
       "post" : {
-        "operationId" : "cancel",
+        "operationId" : "cancel_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4916,6 +5671,55 @@
       }
     },
     "/api/v1/orders" : {
+      "get" : {
+        "operationId" : "mine",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 10,
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseOrderSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-controller" ]
+      },
       "post" : {
         "operationId" : "place",
         "parameters" : [ {
@@ -5011,6 +5815,52 @@
             "type" : "string"
           }
         } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-controller" ]
+      }
+    },
+    "/api/v1/orders/{code}/cancel" : {
+      "post" : {
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -5294,7 +6144,7 @@
           "name" : "province",
           "required" : true,
           "schema" : {
-            "enum" : [ "AN_GIANG", "BAC_NINH", "CA_MAU", "CAN_THO", "CAO_BANG", "DA_NANG", "DAK_LAK", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HA_NOI", "HA_TINH", "HAI_PHONG", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
+            "enum" : [ "AN_GIANG", "BAC_NINH", "CAN_THO", "CAO_BANG", "CA_MAU", "DAK_LAK", "DA_NANG", "DIEN_BIEN", "DONG_NAI", "DONG_THAP", "GIA_LAI", "HAI_PHONG", "HA_NOI", "HA_TINH", "HO_CHI_MINH", "HUE", "HUNG_YEN", "KHANH_HOA", "LAI_CHAU", "LAM_DONG", "LANG_SON", "LAO_CAI", "NGHE_AN", "NINH_BINH", "PHU_THO", "QUANG_NGAI", "QUANG_NINH", "QUANG_TRI", "SON_LA", "TAY_NINH", "THAI_NGUYEN", "THANH_HOA", "TUYEN_QUANG", "VINH_LONG" ],
             "type" : "string"
           }
         } ],
