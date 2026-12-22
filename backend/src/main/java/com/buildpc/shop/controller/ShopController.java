@@ -5,14 +5,17 @@ import java.util.List;
 import com.buildpc.common.web.PageResponse;
 import com.buildpc.product.dto.ShelfSort;
 import com.buildpc.shop.dto.CategoryFilters;
+import com.buildpc.shop.dto.Comparison;
 import com.buildpc.shop.dto.ProductCard;
 import com.buildpc.shop.dto.ShopProduct;
 import com.buildpc.shop.dto.VariantAvailability;
 import com.buildpc.shop.service.AvailabilityService;
+import com.buildpc.shop.service.CompareService;
 import com.buildpc.shop.service.ShopService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +31,7 @@ public class ShopController {
 
     private final ShopService shop;
     private final AvailabilityService availability;
+    private final CompareService comparisons;
 
     @GetMapping("/products")
     public PageResponse<ProductCard> products(
@@ -47,6 +51,11 @@ public class ShopController {
     @GetMapping("/products/{slug}")
     public ShopProduct product(@PathVariable String slug) {
         return shop.product(slug);
+    }
+
+    @GetMapping("/products/compare")
+    public Comparison compare(@RequestParam @Size(min = 1, max = 4) List<@NotNull Long> ids) {
+        return comparisons.compare(ids);
     }
 
     @GetMapping("/products/availability")

@@ -99,10 +99,20 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
     return (await (await request.get("/api/v1/admin/dashboard", { headers })).json()).revenueToday;
   }
 
+  async function completeOrder(code: string, serials: Record<number, string[]>) {
+    const step = (name: string, data?: object) =>
+      send("POST", `orders/${code}/${name}`, data && { data });
+    await step("confirm");
+    await step("ship", { carrier: "GHN", trackingCode: "E2E-1", serials });
+    await step("payment", { note: "" });
+    await step("complete");
+  }
+
   const createTemplate = (name: string, purpose: string, items: object[]) =>
     send("POST", "build-templates", { data: { name, purpose, items } });
 
   return {
+    completeOrder,
     createTemplate,
     revenueToday,
     openShop,

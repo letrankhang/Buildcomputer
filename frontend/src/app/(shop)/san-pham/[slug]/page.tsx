@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { AddToCart } from "@/features/cart/add-to-cart";
+import { ReviewList } from "@/features/review/review-list";
 import { Breadcrumbs } from "@/features/shop/breadcrumbs";
 import { getProduct } from "@/features/shop/catalog";
+import { CompareButton } from "@/features/shop/compare-button";
 import { JsonLd } from "@/features/shop/json-ld";
 import { productJsonLd } from "@/features/shop/product-json-ld";
 import { Gallery, VariantChoice } from "@/features/shop/product-view";
+import { WishButton } from "@/features/shop/wish-button";
 import { siteUrl } from "@/lib/site";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -63,7 +66,18 @@ export default async function ProductPage(props: PageProps) {
         <div className="min-w-0">
           <p className="text-ink-muted">{brandName}</p>
           <h1 className="mt-1 text-3xl font-semibold text-balance wrap-anywhere">{name}</h1>
-          <VariantChoice variants={product.variants} action={<AddToCart />} />
+          <VariantChoice
+            variants={product.variants}
+            action={
+              <>
+                <AddToCart />
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <WishButton productId={product.id} path={`/san-pham/${slug}`} />
+                  <CompareButton product={{ id: product.id, group: product.compareGroup, name }} />
+                </div>
+              </>
+            }
+          />
         </div>
       </div>
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
@@ -83,6 +97,7 @@ export default async function ProductPage(props: PageProps) {
           )}
         </section>
       </div>
+      <ReviewList slug={slug} rating={product.rating} />
     </>
   );
 }

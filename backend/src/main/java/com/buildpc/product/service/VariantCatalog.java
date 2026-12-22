@@ -90,9 +90,9 @@ public class VariantCatalog {
         return found.stream().map(variant -> {
             var product = variant.getProduct();
             var onSale = variant.isActive() && product.isActive() && visible.contains(product.getCategoryId());
-            return new VariantOffer(variant.getId(), product.getCategoryId(), variant.getSku(), fullName(variant), product.getSlug(),
-                    pictures.get(product.getId()), variant.priceAt(now), variant.getListPrice(),
-                    flash.get(variant.getId()),                    product.getWarrantyMonths(), onSale);
+            return new VariantOffer(variant.getId(), product.getId(), product.getCategoryId(), variant.getSku(),
+                    fullName(variant), product.getSlug(), pictures.get(product.getId()), variant.priceAt(now),
+                    variant.getListPrice(), flash.get(variant.getId()), product.getWarrantyMonths(), onSale);
         }).collect(Collectors.toMap(VariantOffer::variantId, Function.identity()));
     }
 

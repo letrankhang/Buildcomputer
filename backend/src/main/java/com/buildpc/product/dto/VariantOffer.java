@@ -1,6 +1,6 @@
 package com.buildpc.product.dto;
 
-public record VariantOffer(long variantId, long categoryId, String sku, String name, String slug, String imageUrl,
+public record VariantOffer(long variantId, long productId, long categoryId, String sku, String name, String slug, String imageUrl,
         long regularPrice, long listPrice, FlashPrice flash, int warrantyMonths, boolean onSale) {
 
     public VariantOffer {

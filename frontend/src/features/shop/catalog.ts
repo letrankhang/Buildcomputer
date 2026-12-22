@@ -11,6 +11,7 @@ export type Card = Schemas["ProductCard"];
 export type Product = Schemas["ShopProduct"];
 export type Filters = Schemas["CategoryFilters"];
 export type Promotions = Schemas["CurrentPromotions"];
+export type Comparison = Schemas["Comparison"];
 export type CardPage = Schemas["PageResponseProductCard"];
 
 export const SHOP_TAG = "shop";
@@ -30,6 +31,9 @@ async function orNotFound<T>(answer: Promise<T>): Promise<T> {
 export const getShopInfo = () => serverFetch<Schemas["ShopInfo"]>("/shop-info", CACHED);
 
 export const getPromotions = () => serverFetch<Promotions>("/promotions", CACHED);
+
+export const getComparison = (ids: string[]) =>
+  serverFetch<Comparison>(`/products/compare?${ids.map((id) => `ids=${id}`).join("&")}`, CACHED);
 
 export const getCategories = cache(() => serverFetch<Category[]>("/categories", CACHED));
 

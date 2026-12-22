@@ -1,5 +1,6 @@
 import { ASSEMBLY_STATUSES, ORDER_STATUSES } from "@/lib/orders";
 import { PROVINCES } from "@/lib/provinces";
+import { REVIEW_STATUSES } from "@/lib/reviews";
 
 export const ACTIONS: Record<string, string> = {
   STAFF_LOGIN: "Nhân viên đăng nhập",
@@ -16,6 +17,8 @@ export const ACTIONS: Record<string, string> = {
   REFUND_APPROVED: "Duyệt hoàn tiền",
   ASSEMBLY_CHANGED: "Cập nhật phiếu lắp ráp",
   PART_REPLACED: "Thay linh kiện lỗi",
+  REVIEW_MODERATED: "Duyệt, ẩn đánh giá",
+  REVIEW_REPLIED: "Trả lời đánh giá",
   PROMOTION_SAVED: "Lưu khuyến mãi",
   SETTINGS_CHANGED: "Đổi cấu hình cửa hàng",
 };
@@ -59,6 +62,7 @@ export const FIELDS: Record<string, string> = {
   usesPerCustomer: "Số lượt mỗi khách",
   discount: "Giảm mỗi bộ",
   items: "Sản phẩm",
+  reply: "Câu trả lời",
   version: "Lần sửa",
   note: "Ghi chú",
   listPrice: "Giá niêm yết",
@@ -68,6 +72,7 @@ export const FIELDS: Record<string, string> = {
 };
 
 const VALUES: Record<string, string> = {
+  ...REVIEW_STATUSES,
   ...ASSEMBLY_STATUSES,
   ...ORDER_STATUSES,
   ORDER: "Cả đơn hàng",

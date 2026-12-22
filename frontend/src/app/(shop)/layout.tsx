@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AccountMenu } from "@/features/auth/account-menu";
 import { CartLink } from "@/features/cart/cart-link";
 import { getCategories, getShopInfo } from "@/features/shop/catalog";
+import { CompareBar } from "@/features/shop/compare-bar";
 import { SearchBox } from "@/features/shop/search-box";
 
 export default async function ShopLayout({ children }: { children: ReactNode }) {
@@ -59,6 +60,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
       <main id="noi-dung" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         {children}
       </main>
+      <CompareBar />
       <footer className="border-t border-line bg-surface-muted">
         <address className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-ink-muted not-italic">
           <span className="font-medium">{shop?.name ?? "Buildcomputer"}</span>

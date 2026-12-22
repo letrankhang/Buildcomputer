@@ -15,6 +15,7 @@ const SECTIONS = [
   { href: "/admin/thuong-hieu", label: "Thương hiệu", permission: "product:write" },
   { href: "/admin/mau-cau-hinh", label: "Cấu hình mẫu", permission: "product:write" },
   { href: "/admin/khuyen-mai", label: "Khuyến mãi", permission: "promotion:write" },
+  { href: "/admin/danh-gia", label: "Đánh giá", permission: "review:moderate" },
   { href: "/admin/kho", label: "Tồn kho", permission: "stock:read" },
   { href: "/admin/phieu-kho", label: "Phiếu kho", permission: "stock:read" },
   { href: "/admin/nha-cung-cap", label: "Nhà cung cấp", permission: "supplier:write" },

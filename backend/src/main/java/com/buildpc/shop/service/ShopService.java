@@ -4,12 +4,14 @@ import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.buildpc.catalog.dto.BrandResponse;
 import com.buildpc.catalog.dto.CategoryNode;
+import com.buildpc.catalog.dto.CategoryResponse;
 import com.buildpc.catalog.dto.SpecKind;
 import com.buildpc.catalog.dto.SpecResponse;
 import com.buildpc.catalog.service.BrandService;
@@ -19,12 +21,14 @@ import com.buildpc.common.web.PageResponse;
 import com.buildpc.product.dto.ImageResponse;
 import com.buildpc.product.dto.ShelfCount;
 import com.buildpc.product.dto.ShelfFilter;
+import com.buildpc.product.dto.ShelfItem;
 import com.buildpc.product.dto.ShelfSort;
 import com.buildpc.product.dto.VariantOffer;
 import com.buildpc.product.dto.VariantResponse;
 import com.buildpc.product.service.ProductService;
 import com.buildpc.product.service.ShelfService;
 import com.buildpc.product.service.VariantCatalog;
+import com.buildpc.review.service.ReviewService;
 import com.buildpc.shop.dto.Availability;
 import com.buildpc.shop.dto.CategoryFilters;
 import com.buildpc.shop.dto.CategoryFilters.Option;
@@ -63,6 +67,7 @@ public class ShopService {
     private final ProductService products;
     private final AvailabilityService availability;
     private final VariantCatalog catalog;
+    private final ReviewService reviews;
     private final JsonMapper json;
 
     @Transactional(readOnly = true)
@@ -75,13 +80,19 @@ public class ShopService {
             return new PageResponse<>(List.of(), page, size, 0L);
         }
         var specJson = place == null ? Map.<String, List<String>>of() : specJson(place, search.specs());
-        var found = shelf.search(new ShelfFilter(ids, brandIds, search.text(), search.minPrice(), search.maxPrice(),
-                specJson, search.sort()), page, size);
-        var states = availability.of(found.items().stream().flatMap(item -> item.variantIds().stream()).toList());
-        var cards = found.items().stream().map(item -> new ProductCard(item.id(), item.name(), item.slug(),
-                item.price(), item.listPrice(), item.imageUrl(), item.variantIds().size() > 1,
-                AvailabilityService.best(item.variantIds().stream().map(states::get).toList()))).toList();
-        return new PageResponse<>(cards, page, size, found.total());
+        return toCards(shelf.search(new ShelfFilter(ids, brandIds, List.of(), search.text(), search.minPrice(),
+                search.maxPrice(), specJson, search.sort()), page, size));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductCard> cards(List<Long> productIds) {
+        if (productIds.isEmpty()) {
+            return List.of();
+        }
+        var ids = places().stream().map(each -> each.category().id()).toList();
+        return toCards(shelf.search(new ShelfFilter(ids, List.of(), productIds, "", null, null, Map.of(),
+                ShelfSort.NEWEST), 0, productIds.size())).items().stream()
+                .sorted(Comparator.comparingInt(card -> productIds.indexOf(card.id()))).toList();
     }
 
     @Transactional(readOnly = true)
@@ -119,11 +130,27 @@ public class ShopService {
         var states = availability.of(onSale.stream().map(VariantResponse::id).toList());
         var offers = catalog.offers(states.keySet());
         var definitions = specs.ofCategory(product.categoryId());
-        return new ShopProduct(product.id(), product.name(), product.slug(), product.description(), brand.name(),
-                product.warrantyMonths(), product.warrantyPolicy(), place.path(),
+        return new ShopProduct(product.id(), compareGroup(product.categoryId()), product.name(), product.slug(),
+                product.description(), brand.name(), product.warrantyMonths(), product.warrantyPolicy(), place.path(),
                 product.images().stream().map(ImageResponse::url).toList(),
                 onSale.stream().map(variant -> toVariant(variant, offers.get(variant.id()),
-                        states.get(variant.id()), definitions)).toList());
+                        states.get(variant.id()), definitions)).toList(), reviews.rating(product.id()));
+    }
+
+    // Why: a gaming and an office laptop share all specifications, a CPU and a RAM kit do not.
+    private Long compareGroup(long categoryId) {
+        return categories.all().stream().filter(category -> category.id() == categoryId)
+                .map(CategoryResponse::parentId).filter(Objects::nonNull)
+                .filter(parent -> specs.ofCategory(parent).size() == specs.ofCategory(categoryId).size())
+                .findFirst().orElse(categoryId);
+    }
+
+    private PageResponse<ProductCard> toCards(PageResponse<ShelfItem> found) {
+        var states = availability.of(found.items().stream().flatMap(item -> item.variantIds().stream()).toList());
+        var cards = found.items().stream().map(item -> new ProductCard(item.id(), item.name(), item.slug(),
+                item.price(), item.listPrice(), item.imageUrl(), item.variantIds().size() > 1,
+                AvailabilityService.best(item.variantIds().stream().map(states::get).toList()))).toList();
+        return new PageResponse<>(cards, found.page(), found.size(), found.total());
     }
 
     private static ShopVariant toVariant(VariantResponse variant, VariantOffer offer, Availability state,

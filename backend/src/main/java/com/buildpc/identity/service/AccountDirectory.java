@@ -16,4 +16,9 @@ class AccountDirectory implements ActorDirectory {
     public String email(long userId) {
         return users.findById(userId).map(AppUser::getEmail).orElseThrow();
     }
+
+    @Override
+    public String name(long userId) {
+        return users.findById(userId).map(AppUser::getFullName).orElseThrow();
+    }
 }

@@ -49,7 +49,7 @@ export function ReasonAction(props: ReasonActionProps) {
             name="reason"
             rows={3}
             maxLength={500}
-            error={missing ? "Hãy nhập lý do" : undefined}
+            error={missing ? `Hãy nhập ${label.toLowerCase()}` : undefined}
           />
           <FormAlert message={action.error ? errorMessage(action.error) : undefined} />
           <Button
