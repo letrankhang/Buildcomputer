@@ -131,8 +131,8 @@ Trên PowerShell, thay `grep OTP` bằng `Select-String OTP`.
 ```mermaid
 flowchart LR
     U[Trình duyệt] --> N[Nginx]
-    N -->|trang web| W[Next.js]
-    N -->|/api, WebSocket| A[Spring Boot]
+    N -->|"trang web"| W[Next.js]
+    N -->|"/api, WebSocket"| A[Spring Boot]
     W --> A
     A --> P[(PostgreSQL)]
     A --> R[(Redis)]
