@@ -21,9 +21,6 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 
-# Python của BMad
-__pycache__/
-
 # IDE, hệ điều hành, log
 .idea/
 .vscode/
