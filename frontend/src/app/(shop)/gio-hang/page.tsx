@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Giỏ hàng", robots: { index: false
 export default function CartPage() {
   return (
     <>
-      <h1 className="text-3xl font-semibold">Giỏ hàng</h1>
+      <h1 className="display text-[2rem] sm:text-5xl">Giỏ hàng</h1>
       <CartView />
     </>
   );

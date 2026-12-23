@@ -25,8 +25,8 @@ export function CompareTable({ products, rows }: Comparison) {
                     href={comparePath(
                       products.map((each) => each.id).filter((each) => each !== id),
                     )}
-                    aria-label={`Bỏ ${name} khỏi bảng`}
-                    className="mt-1 block w-fit text-sm font-normal text-ink-muted underline"
+                    aria-label={`Bỏ khỏi bảng: ${name}`}
+                    className="mt-1 block w-fit py-1 text-sm font-normal text-ink-muted underline"
                   >
                     Bỏ khỏi bảng
                   </Link>

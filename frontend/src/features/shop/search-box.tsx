@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { type FocusEvent, type KeyboardEvent, useState } from "react";
-import { Button } from "@/components/ui/button";
 import type { components } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
 import { http } from "@/lib/http";
@@ -45,7 +45,7 @@ export function SearchBox() {
       action="/tim-kiem"
       method="get"
       role="search"
-      className="relative flex w-full gap-2"
+      className="relative w-full"
       onFocus={() => setOpen(true)}
       onBlur={closeWhenLeft}
       onKeyDown={closeOnEscape}
@@ -62,15 +62,19 @@ export function SearchBox() {
           setText(event.target.value);
           setOpen(true);
         }}
-        className="h-11 min-w-0 flex-1 rounded-control border border-line-strong bg-surface px-3 placeholder:text-ink-muted"
+        className="h-10 w-full rounded-full bg-ink/6 pr-3 pl-10 text-base placeholder:text-ink-muted lg:h-9 lg:text-sm"
       />
-      <Button type="submit" variant="secondary">
-        Tìm
-      </Button>
+      <button
+        type="submit"
+        aria-label="Tìm"
+        className="absolute top-0 left-0 grid h-full w-10 cursor-pointer place-items-center rounded-full -outline-offset-2"
+      >
+        <Search aria-hidden className="size-4" />
+      </button>
       {cards.length > 0 && (
         <ul
           aria-label="Gợi ý"
-          className="absolute inset-x-0 top-full z-10 mt-1 rounded-panel border border-line bg-surface p-1 shadow-lg"
+          className="absolute top-full right-0 z-10 mt-2 w-full min-w-72 rounded-panel border border-line bg-surface p-1 shadow-lg"
         >
           {cards.map((card) => (
             <li key={card.id}>

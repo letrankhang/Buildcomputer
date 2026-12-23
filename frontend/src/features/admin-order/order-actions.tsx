@@ -117,7 +117,7 @@ export function OrderActions({ data }: { data: AdminOrder }) {
             status === "PROCESSING" ||
             (status === "DELIVERY_FAILED" && goodsReturned)) && (
             <ReasonAction
-              trigger={{ variant: "ghost", children: "Hủy đơn" }}
+              trigger={{ variant: "remove", children: "Hủy đơn" }}
               title={`Hủy đơn ${code}?`}
               description="Khách sẽ thấy lý do này. Đơn đã trả tiền sẽ chờ Admin duyệt hoàn tiền. Phí lắp ráp không hoàn khi máy đã bắt đầu lắp."
               confirm="Đồng ý hủy"

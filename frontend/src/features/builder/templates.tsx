@@ -9,7 +9,8 @@ import { formatMoney } from "@/lib/format";
 import { http } from "@/lib/http";
 import { BuildLines } from "./build-lines";
 import { Bundles, UseForBundle } from "./bundles";
-import { type BuildTemplate, PURPOSES, templatesKey, useBuildChange } from "./saved";
+import { type BuildTemplate, PURPOSES } from "./purposes";
+import { templatesKey, useBuildChange } from "./saved";
 
 const PATH = "/admin/build-templates";
 
@@ -51,7 +52,7 @@ function TemplateRow({ template }: { template: BuildTemplate }) {
     await reload();
   }, "Đã lưu cấu hình mẫu");
   return (
-    <li className="rounded-panel border border-line p-4">
+    <li className="rounded-panel bg-surface-muted p-5">
       <h2 className="text-lg font-semibold wrap-anywhere">{name}</h2>
       <p className="text-sm text-ink-muted">
         {PURPOSES[purpose]}, {formatMoney(check.total)}, {active ? "đang hiện" : "đang ẩn"}

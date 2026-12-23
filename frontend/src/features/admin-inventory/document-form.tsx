@@ -162,7 +162,7 @@ export function DocumentForm({ type, document, onSaved }: DocumentFormProps) {
               </p>
               <Button
                 type="button"
-                variant="ghost"
+                variant="remove"
                 size="sm"
                 aria-label={`Bỏ ${field.sku}`}
                 onClick={() => remove(index)}

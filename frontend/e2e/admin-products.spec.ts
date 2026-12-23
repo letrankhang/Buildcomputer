@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFromAdminMenu } from "./register";
 
 test(
   "admin puts a product with two variants and a sale price on the site on a 360px screen",
@@ -16,7 +17,7 @@ test(
     await dialog.getByRole("button", { name: "Lưu" }).click();
     await expect(dialog).toBeHidden();
 
-    await page.getByRole("link", { name: "Sản phẩm", exact: true }).click();
+    await openFromAdminMenu(page, "Sản phẩm");
     await page.getByRole("link", { name: "Thêm sản phẩm" }).click();
     await page.getByLabel("Tên sản phẩm").fill(`RAM thử ${mark}`);
     await page.getByLabel("Danh mục").selectOption("RAM");

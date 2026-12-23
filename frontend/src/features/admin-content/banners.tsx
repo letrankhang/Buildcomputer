@@ -28,7 +28,7 @@ export function AdminBanners() {
       {banners.data?.length === 0 && <p className="mt-6">Chưa có banner nào.</p>}
       <ul className="mt-6 flex flex-col gap-4">
         {banners.data?.map((banner) => (
-          <li key={banner.id} className="rounded-panel border border-line p-4">
+          <li key={banner.id} className="rounded-panel bg-surface-muted p-5">
             {banner.imageUrl ? (
               <Image
                 src={banner.imageUrl}

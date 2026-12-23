@@ -77,7 +77,7 @@ export function RegisterForm() {
             defaultChecked={getValues("acceptPrivacy")}
             aria-invalid={errors.acceptPrivacy ? true : undefined}
             aria-describedby={errors.acceptPrivacy ? "accept-privacy-error" : undefined}
-            className="mt-0.5 size-5 shrink-0"
+            className="size-6 shrink-0"
             {...register("acceptPrivacy")}
           />
           <p>

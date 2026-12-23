@@ -5,18 +5,19 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
   {
     variants: {
       variant: {
         primary: "bg-primary text-on-primary hover:bg-primary-strong",
-        secondary: "border border-line-strong bg-surface text-ink hover:bg-surface-muted",
-        ghost: "text-ink hover:bg-surface-muted",
+        secondary: "bg-line text-ink hover:bg-line-hover",
+        ghost: "text-ink hover:bg-ink/6",
+        remove: "text-danger underline-offset-4 hover:bg-danger/10 hover:underline",
         danger: "bg-danger text-on-primary hover:bg-danger-strong",
       },
       size: {
-        sm: "h-9 px-3 text-sm",
-        md: "h-11 px-5",
+        sm: "h-9 px-4 text-sm",
+        md: "h-11 px-6",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

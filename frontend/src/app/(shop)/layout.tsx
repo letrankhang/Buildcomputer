@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
@@ -6,6 +7,14 @@ import { CartLink } from "@/features/cart/cart-link";
 import { getCategories, getShopInfo } from "@/features/shop/catalog";
 import { CompareBar } from "@/features/shop/compare-bar";
 import { SearchBox } from "@/features/shop/search-box";
+import { ShopFooter } from "@/features/shop/shop-footer";
+import { ShopNav } from "@/features/shop/shop-nav";
+import { siteUrl } from "@/lib/site";
+
+export async function generateMetadata(): Promise<Metadata> {
+  await connection();
+  return { metadataBase: new URL(siteUrl("/")) };
+}
 
 export default async function ShopLayout({ children }: { children: ReactNode }) {
   await connection();
@@ -22,72 +31,40 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
       >
         Đến nội dung chính
       </a>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5">
-          <Link href="/" className="text-lg font-semibold">
+      <header className="z-30 border-b border-line bg-surface/80 backdrop-blur-xl backdrop-saturate-150 lg:sticky lg:top-0">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 px-4 py-1.5">
+          <Link href="/" className="py-1.5 text-lg font-semibold tracking-tight">
             {shop?.name ?? "Buildcomputer"}
           </Link>
-          <div className="order-last w-full md:order-0 md:w-auto md:flex-1">
+          <ShopNav
+            items={[
+              { href: "/build-pc", label: "Build PC" },
+              ...categories.map(({ name, slug, children: inside }) => ({
+                href: `/${slug}`,
+                label: name,
+                inside: inside.map((each) => `/${each.slug}`),
+              })),
+              { href: "/khuyen-mai", label: "Khuyến mãi" },
+              { href: "/tin-tuc", label: "Tin tức" },
+            ]}
+          />
+          <div className="order-3 mt-1 w-full lg:order-0 lg:mt-0 lg:ml-auto lg:w-auto lg:min-w-36 lg:flex-1">
             <SearchBox />
           </div>
-          <div className="flex min-h-9 items-center">
+          <div className="order-2 ml-auto flex min-h-9 items-center lg:order-0 lg:ml-0">
             <CartLink />
             <AccountMenu />
           </div>
         </div>
-        <nav aria-label="Danh mục" className="mx-auto max-w-6xl px-4">
-          <ul className="flex flex-wrap gap-x-6">
-            <li>
-              <Link href="/build-pc" className="inline-block py-2 font-semibold hover:underline">
-                Build PC
-              </Link>
-            </li>
-            <li>
-              <Link href="/khuyen-mai" className="inline-block py-2 hover:underline">
-                Khuyến mãi
-              </Link>
-            </li>
-            <li>
-              <Link href="/tin-tuc" className="inline-block py-2 hover:underline">
-                Tin tức
-              </Link>
-            </li>
-            {categories.map(({ id, name, slug }) => (
-              <li key={id}>
-                <Link href={`/${slug}`} className="inline-block py-2 hover:underline">
-                  {name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
-      <main id="noi-dung" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main
+        id="noi-dung"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-24 has-[>[data-wide]]:max-w-none has-[>[data-wide]]:p-0"
+      >
         {children}
       </main>
       <CompareBar />
-      <footer className="border-t border-line bg-surface-muted">
-        <address className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-ink-muted not-italic">
-          <span className="font-medium">{shop?.name ?? "Buildcomputer"}</span>
-          {shop?.address && <span className="wrap-anywhere">{shop.address}</span>}
-          {shop?.hotline && (
-            <a
-              href={`tel:${shop.hotline.replace(/[^\d+]/g, "")}`}
-              className="w-fit hover:underline"
-            >
-              {shop.hotline}
-            </a>
-          )}
-          {shop?.email && (
-            <a href={`mailto:${shop.email}`} className="w-fit hover:underline">
-              {shop.email}
-            </a>
-          )}
-          <Link href="/lien-he" className="w-fit hover:underline">
-            Gửi câu hỏi cho cửa hàng
-          </Link>
-        </address>
-      </footer>
+      <ShopFooter shop={shop} />
     </div>
   );
 }

@@ -12,7 +12,7 @@ import { priceField } from "@/lib/fields";
 import { http } from "@/lib/http";
 import { BuildLines } from "./build-lines";
 import { buildPath } from "./build-url";
-import { type BuildTemplate, PURPOSES } from "./saved";
+import { type BuildTemplate, PURPOSES } from "./purposes";
 
 type Wish = { purpose: string; budget: number };
 
@@ -75,7 +75,7 @@ export function Suggestions() {
       </div>
       <ul className="mt-6 flex max-w-3xl flex-col gap-6">
         {found.data?.map(({ id, name, check }) => (
-          <li key={id} className="rounded-panel border border-line p-4">
+          <li key={id} className="rounded-panel bg-surface-muted p-5">
             <div className="flex flex-wrap justify-between gap-2">
               <h2 className="text-lg font-semibold wrap-anywhere">{name}</h2>
               <span className="text-lg font-semibold">{formatMoney(check.total)}</span>

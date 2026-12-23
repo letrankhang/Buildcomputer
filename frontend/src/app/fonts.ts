@@ -1,8 +1,8 @@
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Inter } from "next/font/google";
 
-export const beVietnamPro = Be_Vietnam_Pro({
+export const inter = Inter({
   subsets: ["vietnamese", "latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-be-vietnam-pro",
+  axes: ["opsz"],
+  variable: "--font-inter",
   display: "swap",
 });

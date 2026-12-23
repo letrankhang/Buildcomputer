@@ -29,7 +29,7 @@ export function FilterForm({
   ];
   const money = (value: string) => (value ? formatNumber(Number(value)) : "");
   return (
-    <details className="shop-filters">
+    <details className="open-on-wide">
       <summary className="cursor-pointer rounded-control border border-line-strong px-4 py-2.5 font-medium">
         Lọc và sắp xếp
       </summary>

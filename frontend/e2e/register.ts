@@ -55,6 +55,14 @@ export async function addAddress(page: Page) {
   await expect(dialog).toBeHidden();
 }
 
+export async function openFromAdminMenu(page: Page, name: string) {
+  await page.getByText("Menu quản trị").click();
+  await page
+    .getByRole("navigation", { name: "Quản trị" })
+    .getByRole("link", { name, exact: true })
+    .click();
+}
+
 export async function loginStaff(page: Page, path: string) {
   await page.goto(path);
   await page.getByLabel("Email").fill(process.env.ADMIN_EMAIL ?? "");

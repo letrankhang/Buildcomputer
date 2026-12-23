@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFromAdminMenu } from "./register";
 
 test("admin finds a change in the log on a 360px screen", { tag: "@nhat-ky" }, async ({ page }) => {
   const admin = process.env.ADMIN_EMAIL ?? "";
@@ -17,7 +18,7 @@ test("admin finds a change in the log on a 360px screen", { tag: "@nhat-ky" }, a
   await dialog.getByRole("button", { name: "Tạo tài khoản" }).click();
   await expect(dialog).toBeHidden();
 
-  await page.getByRole("link", { name: "Nhật ký" }).click();
+  await openFromAdminMenu(page, "Nhật ký");
   await page.getByLabel("Hành động").selectOption("Tạo tài khoản");
   await page.getByRole("button", { name: "Lọc" }).click();
   await expect(page).toHaveURL(/action=ACCOUNT_CREATED/);

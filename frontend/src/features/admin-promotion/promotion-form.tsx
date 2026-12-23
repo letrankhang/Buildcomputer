@@ -153,7 +153,7 @@ export function PromotionForm({ kind, promotion, onSaved }: PromotionFormProps) 
               </div>
               {items.fields.length > 1 && (
                 <Button
-                  variant="ghost"
+                  variant="remove"
                   size="sm"
                   className="mt-2"
                   aria-label={`Bỏ sản phẩm ${index + 1}`}

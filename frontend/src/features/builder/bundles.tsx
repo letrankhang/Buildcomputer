@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { LoadError } from "@/components/ui/load-error";
 import type { components } from "@/lib/api-types";
 import { http } from "@/lib/http";
-import { type BuildTemplate, useBuildChange } from "./saved";
+import type { BuildTemplate } from "./purposes";
+import { useBuildChange } from "./saved";
 
 type Bundle = components["schemas"]["BundleResponse"];
 
@@ -35,7 +36,7 @@ export function Bundles() {
       {bundles.data?.length === 0 && <p className="mt-4">Chưa có mẫu nào.</p>}
       <ul className="mt-4 flex flex-col gap-4">
         {bundles.data?.map(({ variantId, sku, name, available, components: parts }) => (
-          <li key={variantId} className="rounded-panel border border-line p-4">
+          <li key={variantId} className="rounded-panel bg-surface-muted p-5">
             <h3 className="font-semibold wrap-anywhere">
               {sku}, {name}
             </h3>

@@ -65,7 +65,7 @@ export default async function ProductPage(props: PageProps) {
         <Gallery name={name} imageUrls={product.imageUrls} />
         <div className="min-w-0">
           <p className="text-ink-muted">{brandName}</p>
-          <h1 className="mt-1 text-3xl font-semibold text-balance wrap-anywhere">{name}</h1>
+          <h1 className="mt-1 display text-[2rem] sm:text-4xl wrap-anywhere">{name}</h1>
           <VariantChoice
             variants={product.variants}
             action={

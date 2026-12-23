@@ -5,7 +5,7 @@ import type { ArticleSummary } from "./catalog";
 
 export function ArticleList({ articles }: { articles: ArticleSummary[] }) {
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {articles.map(({ slug, title, summary, coverUrl, publishedAt }) => (
         <li key={slug} className="flex flex-col gap-2">
           {coverUrl && (

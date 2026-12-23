@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { beVietnamPro } from "./fonts";
+import { inter } from "./fonts";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={beVietnamPro.variable}>
+    <html lang="vi" className={inter.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

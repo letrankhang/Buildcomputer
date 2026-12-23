@@ -14,7 +14,8 @@ import { loginPath } from "@/lib/next-path";
 import { usePermissions, useSession } from "@/lib/session";
 import { type BuildItem, buildPath } from "./build-url";
 import { BuyBuild } from "./buy-build";
-import { PURPOSES, saveBuild, savedKey, type SavedBuild, useBuildChange } from "./saved";
+import { PURPOSES } from "./purposes";
+import { saveBuild, savedKey, type SavedBuild, useBuildChange } from "./saved";
 import type { BuildCheck } from "./use-build";
 
 type BuildActionsProps = { items: BuildItem[]; check: BuildCheck; savedId?: number };

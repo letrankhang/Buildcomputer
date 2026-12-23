@@ -41,7 +41,7 @@ type ComboProps = { combo: Promotions["combos"][number]; action: ReactNode };
 export function Combo({ combo, action }: ComboProps) {
   const full = combo.products.reduce((sum, { price, quantity }) => sum + price * quantity, 0);
   return (
-    <li className="rounded-panel border border-line p-4">
+    <li className="rounded-panel bg-surface-muted p-5">
       <h3 className="text-lg font-semibold wrap-anywhere">{combo.name}</h3>
       <ul className="mt-3 flex flex-col gap-3">
         {combo.products.map((product) => (

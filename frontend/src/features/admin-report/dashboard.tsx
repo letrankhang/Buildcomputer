@@ -59,7 +59,7 @@ function Today() {
     <>
       <dl className="mt-6 grid gap-3 sm:grid-cols-3">
         {facts.map(([name, value]) => (
-          <div key={name} className="rounded-panel border border-line p-4">
+          <div key={name} className="rounded-panel bg-surface-muted p-5">
             <dt className="text-sm text-ink-muted">{name}</dt>
             <dd className="mt-1 text-2xl font-semibold wrap-anywhere">{value}</dd>
           </div>

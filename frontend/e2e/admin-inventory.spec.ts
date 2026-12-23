@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { adminApi } from "./admin-api";
+import { openFromAdminMenu } from "./register";
 
 const email = process.env.ADMIN_EMAIL ?? "";
 const password = process.env.ADMIN_PASSWORD ?? "";
@@ -38,7 +39,7 @@ test(
     await dialog.getByRole("button", { name: "Lưu" }).click();
     await expect(dialog).toBeHidden();
 
-    await page.getByRole("link", { name: "Phiếu kho" }).click();
+    await openFromAdminMenu(page, "Phiếu kho");
     await page.getByRole("link", { name: "Lập phiếu nhập" }).click();
     await page.getByLabel("Nhà cung cấp").selectOption(`NCC ${sku}`);
     await addLine(page, sku);

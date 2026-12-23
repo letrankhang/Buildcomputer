@@ -11,10 +11,10 @@ type ProductGridProps = { cards: Card[]; action?: (card: Card) => ReactNode };
 
 export function ProductGrid({ cards, action }: ProductGridProps) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 xl:grid-cols-4">
       {cards.map((card, index) => (
         <li key={card.id} className="group relative flex min-w-0 flex-col">
-          <div className="relative aspect-square overflow-hidden rounded-panel border border-line bg-surface">
+          <div className="relative aspect-square overflow-hidden isolate rounded-panel bg-surface-muted">
             {card.imageUrl && (
               <Image
                 src={card.imageUrl}
@@ -22,7 +22,7 @@ export function ProductGrid({ cards, action }: ProductGridProps) {
                 fill
                 sizes="(min-width: 80rem) 16rem, (min-width: 40rem) 30vw, 45vw"
                 loading={index < EAGER ? "eager" : "lazy"}
-                className="object-contain"
+                className="object-contain mix-blend-multiply"
               />
             )}
           </div>
