@@ -29,6 +29,10 @@ public class BackgroundConnection<T> {
         }
     }
 
+    public synchronized void startAgain() {
+        connect();
+    }
+
     private void connect() {
         attempt = CompletableFuture.supplyAsync(connect, task -> Thread.ofVirtual().start(task));
         startedAt = System.nanoTime();

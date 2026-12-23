@@ -18,6 +18,7 @@ import io.lettuce.core.codec.StringCodec;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
+import org.springframework.context.event.ContextRestartedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.stereotype.Component;
@@ -38,6 +39,12 @@ public class RateLimiter {
     @EventListener(ApplicationStartedEvent.class)
     void connectEarly() {
         buckets.start();
+    }
+
+    // Why: Spring closes the Redis client on a pause, and the old connection stays closed for good.
+    @EventListener(ContextRestartedEvent.class)
+    void connectAgain() {
+        buckets.startAgain();
     }
 
     public void take(String key, Limit limit) {
