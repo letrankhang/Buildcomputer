@@ -72,7 +72,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
             <li key={id}>
               <Link
                 href={`/${slug}`}
-                className="inline-block rounded-full bg-surface-muted px-4 py-2 text-base hover:bg-line"
+                className="inline-block rounded-control border border-line px-3 py-1.5 text-sm hover:border-primary"
               >
                 {name}
               </Link>

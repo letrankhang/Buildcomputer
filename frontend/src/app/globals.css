@@ -1,34 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), system-ui, sans-serif;
 
-  --color-ink: #1d1d1f;
-  --color-ink-muted: #6b6b70;
+  --color-ink: #14231c;
+  --color-ink-muted: #4e6056;
   --color-surface: #ffffff;
-  --color-surface-muted: #f5f5f7;
-  --color-line: #e3e3e8;
-  --color-line-hover: #d5d5db;
-  --color-line-strong: #86868b;
-  --color-primary: #0071e3;
-  --color-primary-strong: #0058b3;
+  --color-surface-muted: #eef3ef;
+  --color-line: #d3ddd6;
+  --color-line-hover: #c0cec5;
+  --color-line-strong: #74877b;
+  --color-board: #0b3d2e;
+  --color-board-line: #2f6b56;
+  --color-on-board: #f3f8f4;
+  --color-on-board-muted: #b9cfc3;
+  --color-gold: #e3b34f;
+  --color-gold-strong: #f0c76d;
+  --color-primary: #0a6b47;
+  --color-primary-strong: #075236;
   --color-on-primary: #ffffff;
-  --color-link: #0066cc;
-  --color-link-on-dark: #4ba3ff;
+  --color-link: #0a6b47;
   --color-danger: #b3261e;
   --color-danger-strong: #8c1d17;
 
-  --radius-control: 0.75rem;
-  --radius-panel: 1.125rem;
-  --radius-tile: 1.75rem;
+  --radius-control: 0.25rem;
+  --radius-panel: 0.375rem;
+  --radius-tile: 0.5rem;
 }
 
 /* Filters and the admin menu are always open on wide screens; small screens fold them. */
 @layer components {
   .display {
+    font-family: var(--font-display);
     font-weight: 600;
-    line-height: 1.08;
-    letter-spacing: -0.028em;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -59,18 +66,17 @@
 
 @layer base {
   body {
-    @apply bg-surface font-sans text-[1.0625rem] leading-[1.47] text-ink antialiased;
+    @apply bg-surface font-sans text-base leading-[1.55] text-ink antialiased;
   }
 
   h1,
-  h2,
-  h3 {
-    letter-spacing: -0.015em;
+  h2 {
+    font-family: var(--font-display);
   }
 
   @media (width >= 64rem) {
     html {
-      scroll-padding-top: 4rem;
+      scroll-padding-top: 7.5rem;
     }
   }
 
@@ -85,7 +91,7 @@
   }
 }
 
-/* Pointing at a part, in the drawing or in the list, lifts it out of the machine. */
+/* Pointing at a part, in the drawing or on the edge connector, lifts it and lights its trace. */
 @layer components {
   .stage [data-part] {
     transition:
@@ -113,6 +119,22 @@
     [data-part="COOLER"][data-part] {
     translate: 0 -8px;
     opacity: 1;
+  }
+
+  [data-trace] {
+    stroke: var(--color-board-line);
+    transition: stroke 200ms ease-out;
+  }
+
+  .bench:has([data-pick="CPU"]:is(:hover, :focus-visible)) [data-trace="CPU"],
+  .bench:has([data-pick="MAINBOARD"]:is(:hover, :focus-visible)) [data-trace="MAINBOARD"],
+  .bench:has([data-pick="RAM"]:is(:hover, :focus-visible)) [data-trace="RAM"],
+  .bench:has([data-pick="GPU"]:is(:hover, :focus-visible)) [data-trace="GPU"],
+  .bench:has([data-pick="STORAGE"]:is(:hover, :focus-visible)) [data-trace="STORAGE"],
+  .bench:has([data-pick="COOLER"]:is(:hover, :focus-visible)) [data-trace="COOLER"],
+  .bench:has([data-pick="PSU"]:is(:hover, :focus-visible)) [data-trace="PSU"],
+  .bench:has([data-pick="CASE"]:is(:hover, :focus-visible)) [data-trace="CASE"] {
+    stroke: var(--color-gold);
   }
 
   @media (prefers-reduced-motion: no-preference) {

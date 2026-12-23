@@ -59,6 +59,7 @@ public class ShopService {
     }
 
     private static final int SUGGESTIONS = 8;
+    private static final int HIGHLIGHTS = 4;
 
     private final CategoryService categories;
     private final BrandService brands;
@@ -147,10 +148,25 @@ public class ShopService {
 
     private PageResponse<ProductCard> toCards(PageResponse<ShelfItem> found) {
         var states = availability.of(found.items().stream().flatMap(item -> item.variantIds().stream()).toList());
+        var definitions = found.items().stream().map(ShelfItem::categoryId).distinct()
+                .collect(Collectors.toMap(Function.identity(), specs::ofCategory));
         var cards = found.items().stream().map(item -> new ProductCard(item.id(), item.name(), item.slug(),
                 item.price(), item.listPrice(), item.imageUrl(), item.variantIds().size() > 1,
-                AvailabilityService.best(item.variantIds().stream().map(states::get).toList()))).toList();
+                AvailabilityService.best(item.variantIds().stream().map(states::get).toList()),
+                highlights(item, definitions.get(item.categoryId())))).toList();
         return new PageResponse<>(cards, found.page(), found.size(), found.total());
+    }
+
+    // Why: specifications a customer filters by are the ones that tell two products apart.
+    private static List<String> highlights(ShelfItem item, List<SpecResponse> definitions) {
+        return definitions.stream().filter(SpecResponse::filterable).filter(spec -> spec.type() != SpecKind.BOOLEAN)
+                .filter(spec -> item.specs().get(spec.code()) != null).limit(HIGHLIGHTS)
+                .map(spec -> highlight(spec, SpecTexts.show(spec, item.specs().get(spec.code())))).toList();
+    }
+
+    private static String highlight(SpecResponse spec, String value) {
+        var bareNumber = spec.type() == SpecKind.NUMBER && (spec.unit() == null || spec.unit().isBlank());
+        return bareNumber ? spec.label() + " " + value : value;
     }
 
     private static ShopVariant toVariant(VariantResponse variant, VariantOffer offer, Availability state,

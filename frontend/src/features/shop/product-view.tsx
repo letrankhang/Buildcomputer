@@ -15,7 +15,7 @@ export function Gallery({ name, imageUrls }: { name: string; imageUrls: string[]
   const current = imageUrls[shown];
   return (
     <div>
-      <div className="relative aspect-square overflow-hidden isolate rounded-tile bg-surface-muted">
+      <div className="relative aspect-4/3 overflow-hidden rounded-tile border border-line">
         {current ? (
           <Image
             src={current}
@@ -24,7 +24,7 @@ export function Gallery({ name, imageUrls }: { name: string; imageUrls: string[]
             sizes="(min-width: 64rem) 32rem, 100vw"
             loading="eager"
             fetchPriority="high"
-            className="object-contain mix-blend-multiply"
+            className="object-contain"
           />
         ) : (
           <p className="flex h-full items-center justify-center text-ink-muted">Chưa có ảnh</p>

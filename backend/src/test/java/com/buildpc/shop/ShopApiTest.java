@@ -139,6 +139,13 @@ class ShopApiTest {
     }
 
     @Test
+    void a_card_shows_the_specifications_customers_filter_by() throws Exception {
+        product("Bộ nhớ " + mark, 32, 2_000_000, true);
+        assertThat(names("/products?q=" + mark, "$.items[0].highlights[*]"))
+                .containsExactly("DDR5", "PC", "32 GB", "6000 MHz");
+    }
+
+    @Test
     void an_old_address_leads_to_the_product_with_its_new_address() throws Exception {
         var name = "Bộ nhớ " + mark;
         var id = product(name, 32, 2_000_000, true);

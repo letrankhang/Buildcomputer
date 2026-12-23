@@ -14,18 +14,19 @@ test(
     const mark = String(Date.now());
     const api = await adminApi(request, baseURL);
     await api.deliverEverywhereButCaoBang(Object.keys(PROVINCES));
-    const product = (sku: string, name: string, listPrice: number) =>
+    const product = (sku: string, name: string, listPrice: number, salePrice?: number) =>
       api.createProduct({
         sku: `${sku}-${mark}`,
         name: `${name} ${mark}`,
         brand: `Hãng ${name} ${mark}`,
         category: "phu-kien",
         listPrice,
+        salePrice,
         stock: 3,
         active: true,
       });
     const { saved: first, variantId } = await product("TAI-NGHE", "Tai nghe", 500_000);
-    const { saved: second } = await product("LOA", "Loa", 900_000);
+    const { saved: second } = await product("LOA", "Loa", 900_000, 800_000);
 
     await page.setViewportSize({ width: 360, height: 740 });
     await register(page, `danh-gia-${mark}@example.com`);
@@ -42,7 +43,7 @@ test(
     await expect(brands).toContainText("Khác nhau");
     await expect(brands).toContainText(`Hãng Loa ${mark}`);
     await expect(page.getByRole("row", { name: /Bảo hành/ })).not.toContainText("Khác nhau");
-    expect(await overflow(page)).toBe(0);
+    expect(await overflow(page), "FIX: keep the compare table inside its scroll box").toBe(0);
 
     await page.goto("/yeu-thich");
     await page.getByRole("link", { name: `Tai nghe ${mark}` }).click();

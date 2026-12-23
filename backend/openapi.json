@@ -3292,6 +3292,12 @@
             "enum" : [ "IN_STOCK", "OUT_OF_STOCK", "COMING_SOON" ],
             "type" : "string"
           },
+          "highlights" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
           "id" : {
             "format" : "int64",
             "type" : "integer"
@@ -3317,7 +3323,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "availability", "id", "listPrice", "name", "price", "severalVariants", "slug" ],
+        "required" : [ "availability", "highlights", "id", "listPrice", "name", "price", "severalVariants", "slug" ],
         "type" : "object"
       },
       "ProductRequest" : {

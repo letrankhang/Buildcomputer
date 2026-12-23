@@ -3,7 +3,6 @@ import { Machine } from "@/components/machine";
 import { Button } from "@/components/ui/button";
 import type { Slot } from "@/components/machine";
 import { formatMoney } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import { buildPath } from "./build-url";
 import { type BuildTemplate, PURPOSES } from "./purposes";
 
@@ -11,44 +10,37 @@ const MAIN_PARTS: Slot[] = ["CPU", "GPU", "RAM"];
 
 export function BuildShowcase({ builds }: { builds: BuildTemplate[] }) {
   return (
-    <ul className="grid gap-5 md:grid-cols-2">
-      {builds.map(({ id, name, purpose, check }, index) => {
-        const first = index === 0;
-        return (
-          <li
-            key={id}
-            className={cn(
-              "flex flex-col items-center rounded-tile px-6 pt-12 text-center",
-              first ? "bg-black text-surface" : "bg-surface-muted",
-              first && builds.length % 2 === 1 && "md:col-span-2",
-            )}
-          >
-            <h3 className="display text-3xl wrap-anywhere sm:text-4xl">{name}</h3>
-            <p className="mt-2 text-lg">
-              {PURPOSES[purpose]}, {formatMoney(check.total)}
-            </p>
-            <ul
-              aria-label="Linh kiện chính"
-              className={cn("mt-3 text-sm", first ? "text-surface/70" : "text-ink-muted")}
-            >
+    <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-4">
+      {builds.map(({ id, name, purpose, check }) => (
+        <li key={id} className="flex flex-col overflow-hidden rounded-tile border border-line">
+          <Machine
+            parts={Object.fromEntries(check.items.map(({ slot, quantity }) => [slot, quantity]))}
+            className="h-48 w-full bg-surface-muted p-4"
+          />
+          <div className="flex flex-1 flex-col p-4">
+            <h3 className="display text-xl wrap-anywhere">{name}</h3>
+            <p className="text-sm text-ink-muted">{PURPOSES[purpose]}</p>
+            <ul aria-label="Linh kiện chính" className="mt-3 mb-4 text-sm">
               {check.items
                 .filter(({ slot }) => MAIN_PARTS.includes(slot))
                 .map((item) => (
-                  <li key={item.variantId} className="wrap-anywhere">
+                  <li
+                    key={item.variantId}
+                    className="border-t border-line py-1.5 wrap-anywhere last:border-b"
+                  >
                     {item.name}
                   </li>
                 ))}
             </ul>
-            <Button asChild className={cn("mt-6 mb-10", first && "outline-surface")}>
+            <p className="mt-auto font-display text-2xl font-semibold">
+              {formatMoney(check.total)}
+            </p>
+            <Button asChild className="mt-3">
               <Link href={buildPath(check.items)}>Mở và chỉnh bộ này</Link>
             </Button>
-            <Machine
-              parts={Object.fromEntries(check.items.map(({ slot, quantity }) => [slot, quantity]))}
-              className="mt-auto mb-10 w-full max-w-sm"
-            />
-          </li>
-        );
-      })}
+          </div>
+        </li>
+      ))}
     </ul>
   );
 }

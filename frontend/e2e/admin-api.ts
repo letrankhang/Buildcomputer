@@ -8,6 +8,7 @@ type NewProduct = {
   category: string;
   specs?: object;
   listPrice?: number;
+  salePrice?: number;
   description?: string;
   active?: boolean;
   picture?: Buffer;
@@ -49,6 +50,11 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
         name: "",
         specs: product.specs ?? {},
         listPrice: product.listPrice ?? 1_000_000,
+        ...(product.salePrice && {
+          salePrice: product.salePrice,
+          saleFrom: new Date(Date.now() - 3_600_000).toISOString(),
+          saleUntil: new Date(Date.now() + 86_400_000).toISOString(),
+        }),
         position: 1,
         active: true,
       },

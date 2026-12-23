@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "@/lib/session";
 import { NoAccess } from "./no-access";
@@ -86,8 +87,8 @@ export function AdminFrame({ menu, children }: { menu: ReactNode; children: Reac
       </a>
       <aside className="border-b border-line bg-surface-muted p-4 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link href="/" className="text-lg font-semibold tracking-tight">
-            Buildcomputer
+          <Link href="/">
+            <Logo name="Buildcomputer" />
           </Link>
           <div className="lg:-mx-3">{menu}</div>
         </div>

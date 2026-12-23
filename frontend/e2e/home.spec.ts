@@ -34,29 +34,74 @@ test(
 );
 
 test(
-  "the shop keeps one typeface, one accent color and a machine in the first screen",
+  "every page keeps to the two typefaces, the named colors and square corners",
+  { tag: "@trang-chu" },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const path of ["/", "/linh-kien", "/build-pc", "/dang-nhap"]) {
+      await page.goto(path);
+      const seen = await page.evaluate(() => {
+        const rules = (list: CSSRuleList): CSSRule[] =>
+          [...list].flatMap((rule) =>
+            "cssRules" in rule ? [rule, ...rules(rule.cssRules as CSSRuleList)] : [rule],
+          );
+        const names = [...document.styleSheets]
+          .flatMap((sheet) => rules(sheet.cssRules))
+          .flatMap((rule) => (rule instanceof CSSStyleRule ? [...rule.style] : []))
+          .filter((name) => name.startsWith("--color-"));
+        const probe = document.body.appendChild(document.createElement("i"));
+        const tokens = new Set(
+          names.map((name) => {
+            probe.style.backgroundColor = `var(${name})`;
+            return getComputedStyle(probe).backgroundColor;
+          }),
+        );
+        probe.remove();
+        const fonts = new Set<string>();
+        const strange = new Set<string>();
+        const round = new Set<string>();
+        for (const element of document.querySelectorAll("body *:not(svg *)")) {
+          const style = getComputedStyle(element);
+          fonts.add(style.fontFamily);
+          if (style.backgroundColor.startsWith("rgb(") && !tokens.has(style.backgroundColor)) {
+            strange.add(`${style.backgroundColor} on ${element.className}`);
+          }
+          if (parseFloat(style.borderTopLeftRadius) > 8) {
+            round.add(String(element.className));
+          }
+        }
+        return { fonts: [...fonts], strange: [...strange], round: [...round] };
+      });
+      expect(
+        seen.fonts.length,
+        `FIX: on ${path} use only --font-sans and --font-display, found ${seen.fonts.join(" | ")}`,
+      ).toBeLessThanOrEqual(2);
+      expect(seen.strange, `FIX: on ${path} use a --color-* name from globals.css`).toEqual([]);
+      expect(
+        seen.round,
+        `FIX: on ${path} use rounded-control, rounded-panel or rounded-tile`,
+      ).toEqual([]);
+    }
+  },
+);
+
+test(
+  "the first screen shows the machine, the way to every part and the shop's mark",
   { tag: "@trang-chu" },
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const seen = await page.evaluate(() => {
-      const fonts = new Set<string>();
-      const accents = new Set<string>();
-      for (const element of document.querySelectorAll("body *:not(svg *)")) {
-        const { fontFamily, backgroundColor } = getComputedStyle(element);
-        fonts.add(fontFamily);
-        const [red = 0, green = 0, blue = 0] = backgroundColor.match(/^rgb\((.*)\)$/)?.[1]
-          ? backgroundColor.slice(4, -1).split(",").map(Number)
-          : [];
-        if (Math.max(red, green, blue) - Math.min(red, green, blue) > 12) {
-          accents.add(backgroundColor);
-        }
-      }
-      return { fonts: fonts.size, accents: accents.size };
-    });
-    expect(seen.fonts, "FIX: use --font-sans everywhere").toBe(1);
-    expect(seen.accents, "FIX: --color-primary is the only accent").toBeLessThanOrEqual(1);
-    await expect(page.locator(".stage")).toBeInViewport({ ratio: 0.5 });
+    await expect(page.locator(".stage")).toBeInViewport({ ratio: 0.9 });
+    const parts = page.getByRole("navigation", { name: "Linh kiện" }).getByRole("link");
+    for (const link of await parts.all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+    }
+    await parts.first().hover();
+    await expect(page.locator('[data-trace="CPU"]')).toHaveCSS("stroke", "rgb(227, 179, 79)");
+    for (const icon of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').all()) {
+      const address = new URL((await icon.getAttribute("href")) ?? "", page.url());
+      expect((await page.request.get(address.pathname + address.search)).ok()).toBe(true);
+    }
     await page.mouse.wheel(0, 2_000);
     await expect(page.getByRole("banner")).toBeInViewport();
   },

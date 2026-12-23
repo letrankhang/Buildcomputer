@@ -18,12 +18,16 @@ import com.buildpc.product.dto.ShelfSort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 @RequiredArgsConstructor
 public class ShelfQuery {
 
     private static final int MAX_WORDS = 8;
+    private static final TypeReference<Map<String, Object>> SPECS = new TypeReference<>() {
+    };
     private static final String PRICE = """
             least(f.price, case when v.sale_price is not null and :now >= v.sale_from and :now < v.sale_until
                                 then v.sale_price else v.list_price end)""";
@@ -32,11 +36,12 @@ public class ShelfQuery {
             ShelfSort.CHEAPEST, "price, p.id desc",
             ShelfSort.DEAREST, "price desc, p.id desc");
 
-    public record Row(long id, String name, String slug, long price, long listPrice, String imageKey,
-            List<Long> variantIds, long total) {
+    public record Row(long id, long categoryId, String name, String slug, long price, long listPrice, String imageKey,
+            List<Long> variantIds, Map<String, Object> specs, long total) {
     }
 
     private final JdbcClient jdbc;
+    private final JsonMapper json;
 
     public List<Row> search(ShelfFilter filter, Instant now, Map<Long, FlashPrice> flash, int page, int size) {
         var values = new HashMap<String, Object>();
@@ -47,8 +52,9 @@ public class ShelfQuery {
         values.put("skip", (long) page * size);
         var where = conditions(filter, values);
         return jdbc.sql("""
-                select p.id, p.name, p.slug, min(%1$s) as price,
+                select p.id, p.category_id, p.name, p.slug, min(%1$s) as price,
                        (array_agg(v.list_price order by %1$s, v.id))[1] as list_price,
+                       (array_agg(v.specs order by %1$s, v.id))[1] as specs,
                        (select i.file_key from product_image i where i.product_id = p.id
                          order by i.position, i.id limit 1) as image_key,
                        array_agg(v.id) as variant_ids, count(*) over () as total
@@ -60,9 +66,10 @@ public class ShelfQuery {
                  order by %3$s
                  limit :size offset :skip
                 """.formatted(PRICE, where, ORDER.get(filter.sort()))).params(values).query((row, number) ->
-                new Row(row.getLong("id"), row.getString("name"), row.getString("slug"), row.getLong("price"),
-                        row.getLong("list_price"), row.getString("image_key"),
-                        List.of((Long[]) row.getArray("variant_ids").getArray()), row.getLong("total"))).list();
+                new Row(row.getLong("id"), row.getLong("category_id"), row.getString("name"), row.getString("slug"),
+                        row.getLong("price"), row.getLong("list_price"), row.getString("image_key"),
+                        List.of((Long[]) row.getArray("variant_ids").getArray()),
+                        json.readValue(row.getString("specs"), SPECS), row.getLong("total"))).list();
     }
 
     public List<ShelfCount> brands(Collection<Long> categoryIds) {

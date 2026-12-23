@@ -5,7 +5,7 @@ type PriceProps = { price: number; listPrice: number; from?: boolean };
 export function Price({ price, listPrice, from = false }: PriceProps) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-2">
-      <span className="font-semibold">
+      <span className="font-display text-[1.125em] font-semibold">
         {from && "Từ "}
         {formatMoney(price)}
       </span>
