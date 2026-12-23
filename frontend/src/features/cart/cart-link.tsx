@@ -18,7 +18,7 @@ export function CartLink() {
         {count > 0 && (
           <span
             aria-hidden
-            className="absolute right-0 bottom-0.5 min-w-4.5 rounded-full bg-ink px-1 text-center text-xs text-surface"
+            className="absolute right-0 bottom-0.5 min-w-4.5 rounded-control bg-gold px-1 text-center text-xs font-semibold text-ink"
           >
             {count}
           </span>

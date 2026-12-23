@@ -9,11 +9,8 @@ export type NavItem = { href: string; label: string; inside?: string[] };
 export function ShopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <nav
-      aria-label="Danh mục"
-      className="order-4 -mx-4 w-[calc(100%+2rem)] min-w-0 lg:order-0 lg:mx-0 lg:w-auto"
-    >
-      <ul className="flex overflow-x-auto px-1.5 text-sm whitespace-nowrap lg:px-0">
+    <nav aria-label="Danh mục" className="bg-board text-on-board">
+      <ul className="mx-auto flex max-w-6xl overflow-x-auto px-1 text-sm whitespace-nowrap">
         {items.map(({ href, label, inside = [] }) => {
           const here = pathname === href;
           const current = here || inside.includes(pathname) || pathname.startsWith(`${href}/`);
@@ -23,8 +20,8 @@ export function ShopNav({ items }: { items: NavItem[] }) {
                 href={href}
                 aria-current={here ? "page" : current ? "true" : undefined}
                 className={cn(
-                  "block rounded-full px-2.5 py-2 -outline-offset-2 hover:bg-surface-muted",
-                  current && "bg-line font-medium hover:bg-line",
+                  "block border-b-3 border-transparent px-3 pt-2.5 pb-2 -outline-offset-2 outline-on-board hover:border-on-board-muted",
+                  current && "border-gold font-medium hover:border-gold",
                 )}
               >
                 {label}

@@ -62,12 +62,12 @@ export function SearchBox() {
           setText(event.target.value);
           setOpen(true);
         }}
-        className="h-10 w-full rounded-full bg-ink/6 pr-3 pl-10 text-base placeholder:text-ink-muted lg:h-9 lg:text-sm"
+        className="h-10 w-full rounded-control border border-line-strong bg-surface pr-3 pl-10 text-base placeholder:text-ink-muted"
       />
       <button
         type="submit"
         aria-label="Tìm"
-        className="absolute top-0 left-0 grid h-full w-10 cursor-pointer place-items-center rounded-full -outline-offset-2"
+        className="absolute top-0 left-0 grid h-full w-10 cursor-pointer place-items-center rounded-control -outline-offset-2"
       >
         <Search aria-hidden className="size-4" />
       </button>

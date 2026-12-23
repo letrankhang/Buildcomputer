@@ -1,8 +1,17 @@
-import { Inter } from "next/font/google";
+import { Be_Vietnam_Pro, Saira_Semi_Condensed } from "next/font/google";
 
-export const inter = Inter({
+const body = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
-  axes: ["opsz"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600"],
+  variable: "--font-body",
   display: "swap",
 });
+
+const heading = Saira_Semi_Condensed({
+  subsets: ["vietnamese", "latin"],
+  weight: "600",
+  variable: "--font-heading",
+  display: "swap",
+});
+
+export const fonts = `${body.variable} ${heading.variable}`;

@@ -26,9 +26,9 @@ public class ShelfService {
     public PageResponse<ShelfItem> search(ShelfFilter filter, int page, int size) {
         var rows = filter.categoryIds().isEmpty() ? List.<ShelfQuery.Row>of()
                 : shelf.search(filter, clock.instant(), flashPrices.current(), page, size);
-        var items = rows.stream().map(row -> new ShelfItem(row.id(), row.name(), row.slug(), row.price(),
-                row.listPrice(), row.imageKey() == null ? null : ImageService.largeUrl(row.imageKey()),
-                row.variantIds())).toList();
+        var items = rows.stream().map(row -> new ShelfItem(row.id(), row.categoryId(), row.name(), row.slug(),
+                row.price(), row.listPrice(), row.imageKey() == null ? null : ImageService.largeUrl(row.imageKey()),
+                row.variantIds(), row.specs())).toList();
         return new PageResponse<>(items, page, size, rows.isEmpty() ? 0 : rows.getFirst().total());
     }
 

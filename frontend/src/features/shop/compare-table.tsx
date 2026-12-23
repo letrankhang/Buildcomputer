@@ -7,7 +7,12 @@ import { Price } from "./price";
 
 export function CompareTable({ products, rows }: Comparison) {
   return (
-    <div role="region" aria-label="Bảng so sánh" tabIndex={0} className="mt-6 overflow-x-auto">
+    <div
+      role="region"
+      aria-label="Bảng so sánh"
+      tabIndex={0}
+      className="relative mt-6 overflow-x-auto"
+    >
       <table className="w-full min-w-xl table-fixed border-collapse text-left">
         <caption className="sr-only">So sánh {products.map(({ name }) => name).join(", ")}</caption>
         <thead>

@@ -10,12 +10,12 @@ export function Laptop({ className }: { className?: string }) {
           <stop offset="1" stopColor="#7c7c82" />
         </linearGradient>
         <linearGradient id={`${id}sky`} x1="0" y1="0" x2="0.6" y2="1">
-          <stop offset="0" stopColor="#001d3d" />
-          <stop offset="1" stopColor="#0071e3" />
+          <stop offset="0" stopColor="#08281e" />
+          <stop offset="1" stopColor="#0a6b47" />
         </linearGradient>
         <linearGradient id={`${id}wave`} x1="0" y1="0" x2="1" y2="0.6">
-          <stop offset="0" stopColor="#b9dcff" />
-          <stop offset="1" stopColor="#0058b3" stopOpacity="0.2" />
+          <stop offset="0" stopColor="#f0c76d" />
+          <stop offset="1" stopColor="#0a6b47" stopOpacity="0.2" />
         </linearGradient>
         <clipPath id={`${id}screen`}>
           <rect x="138" y="24" width="724" height="462" rx="12" />

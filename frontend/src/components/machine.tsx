@@ -12,7 +12,8 @@ const METALS = {
   silver: ["#f7f7f9", "#a9a9b0"],
   steel: ["#d2d2d7", "#7c7c82"],
   graphite: ["#6e6e73", "#3a3a3c"],
-  board: ["#48484a", "#2f2f31"],
+  board: ["#1f7a59", "#0f4a36"],
+  gold: ["#f0c76d", "#b9842a"],
   frame: ["#dcdce1", "#8e8e94"],
   chamber: ["#2c2c2e", "#0f0f10"],
 };
@@ -105,7 +106,7 @@ export function Machine({ parts, links, viewBox = "0 0 640 620", className }: Ma
         "MAINBOARD",
         <>
           <rect x="62" y="62" width="372" height="366" rx="16" fill={metal("board")} />
-          <g fill="none" stroke="#ffffff" strokeOpacity="0.14" strokeWidth="2">
+          <g fill="none" stroke="#e3b34f" strokeOpacity="0.55" strokeWidth="2">
             <path d="M262 100v150M120 226v46h150M136 226v30h150M330 232v44h70M346 232v28h54" />
             <path d="M152 412h60l14-14h96M152 420h66l14-14h90" />
           </g>
@@ -139,7 +140,8 @@ export function Machine({ parts, links, viewBox = "0 0 640 620", className }: Ma
       {part(
         "CPU",
         <>
-          <rect x="150" y="106" width="94" height="94" rx="10" fill={metal("graphite")} />
+          <rect x="150" y="106" width="94" height="94" rx="6" fill={metal("board")} />
+          <path d="M153 112v82M241 112v82" stroke="#e3b34f" strokeWidth="4" strokeDasharray="5 3" />
           <rect x="162" y="118" width="70" height="70" rx="12" fill={metal("silver")} />
           <path
             d="M178 140h38M178 153h38M178 166h20"
@@ -154,7 +156,7 @@ export function Machine({ parts, links, viewBox = "0 0 640 620", className }: Ma
         Array.from({ length: sticks }, (_, index) => (
           <g key={index} transform={`translate(${index * 24} 0)`}>
             <rect x="307" y="78" width="18" height="152" rx="5" fill={metal("silver")} />
-            <path d="M313 92v124" stroke="#6e6e73" strokeWidth="2" />
+            <path d="M322 84v140" stroke="#e3b34f" strokeWidth="4" strokeDasharray="5 2" />
           </g>
         )),
       )}
@@ -180,9 +182,9 @@ export function Machine({ parts, links, viewBox = "0 0 640 620", className }: Ma
       {part(
         "GPU",
         <>
+          <path d="M112 392h120v13H112z" fill={metal("gold")} />
           <rect x="54" y="292" width="12" height="112" rx="4" fill={metal("steel")} />
           <rect x="68" y="298" width="358" height="98" rx="22" fill={metal("silver")} />
-          <path d="M112 396h120v9H112z" fill="#8e8e93" />
           {[134, 247, 360].map((x) => fan(x, 347, 38))}
         </>,
       )}

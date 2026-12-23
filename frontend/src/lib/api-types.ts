@@ -3638,6 +3638,7 @@ export interface components {
         ProductCard: {
             /** @enum {string} */
             availability: "IN_STOCK" | "OUT_OF_STOCK" | "COMING_SOON";
+            highlights: string[];
             /** Format: int64 */
             id: number;
             imageUrl?: string;

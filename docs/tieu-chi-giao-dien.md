@@ -38,30 +38,33 @@ Cột "Lần đầu" là kết quả trước khi sửa. Cột "Kiểm bằng" c
 | 25 | Có liên kết bỏ qua menu | Chưa đạt ở quản trị | Đạt | mắt |
 | 26 | Tôn trọng cài đặt giảm chuyển động | Đạt | Đạt | mắt |
 | **Màn hình nhỏ và tốc độ** | | | | |
-| 27 | Không cuộn ngang ở 320px | Đạt | Đạt | `quality.spec.ts` |
+| 27 | Không cuộn ngang ở 320px | Chưa đạt ở trang so sánh khi sản phẩm đang giảm giá | Đạt | `quality.spec.ts`, `reviews.spec.ts` |
 | 28 | Nội dung chính hiện trong 2,5 giây trên 4G chậm | Đạt | Đạt | `shop.spec.ts` |
 | **Câu chữ** | | | | |
 | 29 | Nút nói đúng việc sẽ làm | Đạt | Đạt | mắt |
 | 30 | Không có chữ quảng cáo sáo rỗng, không thúc ép giả | Đạt | Đạt | mắt |
 
-## Phong cách
+## Phong cách "Bo mạch"
 
-Theo hướng trình bày của Apple: sản phẩm là nhân vật chính, ít màu, nhiều khoảng trống. Không dùng logo, hình ảnh hay phông chữ SF của Apple vì có bản quyền; phông chữ là Inter, hình máy do dự án tự vẽ (`machine.tsx`, `laptop.tsx`).
+Lấy hình ảnh từ bo mạch máy tính: nền xanh lục của bo, chân cắm mạ vàng, đường mạch nối. Trang chủ là một tấm bo: mỗi linh kiện có một đường mạch chạy xuống chân cắm dẫn tới danh mục của nó. Các trang còn lại giữ yên tĩnh để khách đọc giá và thông số.
+
+Màu, chữ và góc bo khai báo ở `globals.css` và `fonts.ts`. Hình máy, laptop và logo do dự án tự vẽ (`machine.tsx`, `laptop.tsx`, `logo.tsx`, `icon.svg`).
 
 | # | Tiêu chí | Kết quả đo | Kiểm bằng |
 |---|---|---|---|
-| A1 | Một họ chữ, chữ thường 17px | Inter, 17px | `home.spec.ts` (họ chữ), đo CSS |
-| A2 | Tiêu đề đầu trang từ 64px trên máy tính, độ đậm 600, chữ khít, không quá 6 từ | 88px, 600, -2,5px, 6 từ | đo CSS |
-| A3 | Nền trắng, xám nhạt, đen; một màu nhấn xanh dương; đỏ chỉ cho xóa và lỗi | Không có màu khác trên 8 trang | `home.spec.ts` (trang chủ), quét màu |
-| A4 | Thấy ít nhất nửa hình sản phẩm ở màn hình đầu 1440x900 | 90% | `home.spec.ts` |
-| A5 | Đầu trang có tối đa 2 lời mời bấm, cao từ 44px | 2 lời mời, 44px | đo CSS |
-| A6 | Các phần trên trang chủ cách nhau từ 96px | 112px | đo CSS |
-| A7 | Thẻ không viền, không đổ bóng, bo góc từ 18px | Lần đầu chưa đạt ở Build PC, đã sửa | quét 8 trang |
-| A8 | Thanh menu mờ, dính khi cuộn, cao không quá 56px trên máy tính | 53px | `home.spec.ts` (dính), đo CSS |
-| A9 | Có phần nền đen xen phần nền sáng | 2 phần | đo CSS |
-| A10 | Chuyển động chạy một lần, dưới 1,5 giây, tắt được | 1,1 giây | mắt |
-| A11 | Ảnh sản phẩm hòa vào nền xám | Lần đầu chưa đạt vì ảnh mẫu có nền màu, đã vẽ lại | mắt |
+| B1 | Tối đa hai họ chữ, mỗi họ một việc | Saira Semi Condensed cho tiêu đề và giá, Be Vietnam Pro cho chữ thường | `home.spec.ts` |
+| B2 | Mọi màu nền lấy từ bảng màu có tên | Không có màu lạ | `home.spec.ts` (4 trang) |
+| B3 | Góc bo tối đa 8px | Đạt | `home.spec.ts` (4 trang) |
+| B4 | Màn hình đầu 1440x900 thấy trọn 8 chân cắm và ít nhất 90% hình máy | Chân cắm kết thúc ở 727px | `home.spec.ts` |
+| B5 | Rê chuột vào chân cắm thì đường mạch của nó sáng lên | Đạt | `home.spec.ts` |
+| B6 | Đầu trang chủ có tối đa 2 lời mời bấm, cao từ 44px, chỉ một nút màu vàng | 2 lời mời, 44px | đo CSS |
+| B7 | Thẻ sản phẩm có thông số chính, giá và tình trạng hàng | Đủ ở 8 danh mục đã đo; PC bộ và phụ kiện không có thông số | `ShopApiTest`, đo CSS |
+| B8 | Danh mục 1440x900 thấy trọn ít nhất 4 thẻ mà không cuộn | 4 thẻ | đo CSS |
+| B9 | Đầu trang trên máy tính dính khi cuộn, cao không quá 104px | 101px | `home.spec.ts` (dính), đo CSS |
+| B10 | Tương phản chữ từ 4,5:1 trên cả nền trắng, nền xanh và nền vàng | Không có lỗi trên 60 trang | axe |
+| B11 | Logo đọc được ở 16px, có mặt ở đầu trang, chân trang, quản trị và thẻ trình duyệt | Đạt | mắt, `home.spec.ts` (biểu tượng) |
+| B12 | Chuyển động chạy một lần, dưới 1,5 giây, tắt được | 1,1 giây | mắt |
 
-Ảnh sản phẩm thật nên chụp trên nền trắng: trang tự hòa nền trắng vào ô xám.
+Ảnh sản phẩm nên có nền trắng, tỉ lệ 4:3.
 
 Chưa kiểm được: dùng thử với người thật và với máy đọc màn hình (NVDA, VoiceOver).

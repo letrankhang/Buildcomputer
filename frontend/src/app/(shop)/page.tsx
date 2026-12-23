@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { Laptop } from "@/components/laptop";
+import { Button } from "@/components/ui/button";
 import { BuildShowcase } from "@/features/builder/build-showcase";
 import { Hero, type PartKind } from "@/features/home/hero";
 import { ArticleList } from "@/features/shop/article-list";
@@ -38,6 +38,11 @@ const PARTS: Omit<PartKind, "from">[] = [
   { slot: "PSU", slug: "nguon-may-tinh", name: "Nguồn" },
   { slot: "CASE", slug: "vo-may-tinh", name: "Vỏ máy" },
 ];
+const SHELVES = [
+  { slug: "laptop", title: "Laptop", more: "Xem tất cả laptop" },
+  { slug: "card-do-hoa", title: "Card đồ họa", more: "Xem tất cả card đồ họa" },
+  { slug: "cpu", title: "CPU", more: "Xem tất cả CPU" },
+];
 const SHOWN: BuildTemplate["purpose"][] = ["GAMING", "GRAPHICS", "OFFICE", "STREAMING"];
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,8 +58,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   await connection();
-  const [categories, newest, { flashSale }, banners, news, shop, builds, parts] = await Promise.all(
-    [
+  const [categories, newest, { flashSale }, banners, news, shop, builds, parts, shelves] =
+    await Promise.all([
       getCategories(),
       getCards("size=8", true),
       getPromotions(),
@@ -68,8 +73,13 @@ export default async function HomePage() {
           from: await getCheapestPrice(part.slug).catch(() => undefined),
         })),
       ),
-    ],
-  );
+      Promise.all(
+        SHELVES.map(async (shelf) => ({
+          ...shelf,
+          cards: (await getCards(`category=${shelf.slug}&size=4`, true)).items,
+        })),
+      ),
+    ]);
   const shown = builds.filter((build) => build !== undefined);
   const laptops = categories.find(({ slug }) => slug === "laptop")?.children ?? [];
   const url = siteUrl("/");
@@ -84,6 +94,7 @@ export default async function HomePage() {
               "@id": `${url}#shop`,
               name: shop.name,
               url,
+              logo: siteUrl("/apple-icon.png"),
               telephone: shop.hotline || undefined,
               email: shop.email || undefined,
               address: shop.address || undefined,
@@ -99,7 +110,7 @@ export default async function HomePage() {
         }}
       />
       <Hero parts={parts} />
-      <div className="mx-auto flex max-w-6xl flex-col gap-28 px-4 py-28">
+      <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-16">
         <Banners banners={banners} />
         {flashSale.length > 0 && (
           <Section title="Flash Sale" href="/khuyen-mai" more="Xem tất cả khuyến mãi">
@@ -116,40 +127,52 @@ export default async function HomePage() {
             <BuildShowcase builds={shown} />
           </Section>
         )}
+        {shelves
+          .filter(({ cards }) => cards.length > 0)
+          .map(({ slug, title, more, cards }) => (
+            <Section key={slug} title={title} href={`/${slug}`} more={more}>
+              <ProductGrid cards={cards} />
+            </Section>
+          ))}
+      </div>
+      {laptops.length > 0 && (
+        <section className="bg-board text-on-board">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 lg:grid-cols-2">
+            <div>
+              <h2 className="display text-3xl sm:text-4xl">Laptop theo việc bạn làm</h2>
+              <p className="mt-3 text-on-board-muted">
+                Lọc tiếp theo RAM, màn hình, khối lượng và giá.
+              </p>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {laptops.map(({ id, name, slug }) => (
+                  <li key={id}>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      className="border border-on-board-muted px-4 text-on-board outline-on-board hover:bg-on-board/10"
+                    >
+                      <Link href={`/${slug}`}>{name}</Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Laptop className="w-full" />
+          </div>
+        </section>
+      )}
+      <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-16">
         {newest.items.length > 0 && (
           <Section title="Sản phẩm mới">
             <ProductGrid cards={newest.items} />
           </Section>
         )}
-      </div>
-      {laptops.length > 0 && (
-        <section className="bg-black text-center text-surface">
-          <div className="mx-auto max-w-5xl px-4 pt-24 pb-20">
-            <h2 className="display text-[clamp(2.25rem,6vw,4rem)]">Laptop theo việc bạn làm</h2>
-            <p className="mt-4 text-xl text-surface/70">
-              Lọc tiếp theo RAM, màn hình, khối lượng và giá.
-            </p>
-            <ul className="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-2">
-              {laptops.map(({ id, name, slug }) => (
-                <li key={id}>
-                  <Link href={`/${slug}`} className="link text-link-on-dark outline-surface">
-                    {name}
-                    <ChevronRight aria-hidden className="size-4" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Laptop className="mx-auto mt-14 w-full max-w-3xl" />
-          </div>
-        </section>
-      )}
-      {news.items.length > 0 && (
-        <div className="mx-auto max-w-6xl px-4 py-28">
+        {news.items.length > 0 && (
           <Section title="Tin tức, tư vấn" href="/tin-tuc" more="Xem tất cả bài viết">
             <ArticleList articles={news.items} />
           </Section>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -165,15 +188,14 @@ type SectionProps = {
 function Section({ title, intro, href, more, children }: SectionProps) {
   return (
     <section>
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-        <div className="max-w-[24em] text-3xl sm:text-5xl">
-          <h2 className="display">{title}</h2>
-          {intro && <p className="mt-3 text-xl text-ink-muted">{intro}</p>}
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <div>
+          <h2 className="display text-2xl sm:text-3xl">{title}</h2>
+          {intro && <p className="mt-1 text-ink-muted">{intro}</p>}
         </div>
         {href && (
-          <Link href={href} className="link">
+          <Link href={href} className="link font-medium">
             {more}
-            <ChevronRight aria-hidden className="size-4" />
           </Link>
         )}
       </div>
