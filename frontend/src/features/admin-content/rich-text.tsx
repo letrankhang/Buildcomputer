@@ -81,6 +81,8 @@ function Toolbar({ editor }: { editor: Editor }) {
           variant="ghost"
           aria-pressed={active[index]}
           className={active[index] ? "bg-surface-muted underline" : undefined}
+          // Why: the editor gets the focus back a frame late and loses letters typed right away.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => run(editor.chain().focus()).run()}
         >
           {name}

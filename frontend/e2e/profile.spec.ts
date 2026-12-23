@@ -27,7 +27,7 @@ test(
     await page.getByLabel("Mã xác nhận").fill(await latestCode("REGISTER", email));
     await page.getByRole("button", { name: "Hoàn tất đăng ký" }).click();
     await page.getByRole("button", { name: "Đăng xuất" }).click();
-    await expect(page.getByRole("link", { name: "Đăng nhập" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: "Đăng nhập" })).toBeVisible();
 
     await page.goto("/tai-khoan");
     await expect(page).toHaveURL("/dang-nhap?tiep=%2Ftai-khoan");
