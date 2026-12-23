@@ -228,7 +228,7 @@ class WarrantyApiTest {
         var placed = mvc.perform(placing).andReturn().getResponse();
         assertThat(placed.getStatus()).as(text(placed)).isEqualTo(201);
         String order = JsonPath.read(text(placed), "$.code");
-        var steps = Map.of("ship", Map.of("carrier", "GHN", "trackingCode", "VD-1", "serials",
+        var steps = Map.of("ship", Map.of("tracking", Map.of("carrier", "GHN", "trackingCode", "VD-1"), "serials",
                 Map.of(parts.cpu, List.of("CPU-1", "CPU-2"))), "payment", Map.of("note", ""));
         for (var step : List.of("confirm", "ship", "payment", "complete")) {
             var done = desk("POST", "/orders/" + order + "/" + step, steps.get(step));

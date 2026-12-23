@@ -68,6 +68,7 @@ jobs:
       ADMIN_PASSWORD: ci-only-password
       PAYMENT_FAKE: "true"
       INVOICE_FAKE: "true"
+      SHIPPING_FAKE: "true"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

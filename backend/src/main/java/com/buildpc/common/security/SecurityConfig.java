@@ -39,8 +39,10 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/builder/check", "/api/v1/builder/recommend",
                                 "/api/v1/contact",
                                 "/api/v1/marketing/unsubscribe",
-                                "/api/v1/webhooks/payments/{provider}").permitAll()
-                        .requestMatchers("/api/v1/fake-gateway/{reference}").permitAll()
+                                "/api/v1/webhooks/payments/{provider}",
+                                "/api/v1/webhooks/shipping/{carrier}").permitAll()
+                        .requestMatchers("/api/v1/fake-gateway/{reference}",
+                                "/api/v1/fake-carrier/{trackingCode}").permitAll()
                         // Why: a browser cannot send a header here, so the token comes as the first message.
                         .requestMatchers(HttpMethod.GET, "/api/v1/chat").permitAll()
                         .requestMatchers("/api/v1/cart", "/api/v1/cart/items", "/api/v1/cart/items/{variantId}")

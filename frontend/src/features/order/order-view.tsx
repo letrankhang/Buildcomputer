@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { Journey } from "@/components/journey";
 import { LoadError } from "@/components/ui/load-error";
 import { ReasonAction } from "@/components/ui/reason-action";
 import { formatDateTime, formatMoney } from "@/lib/format";
@@ -44,7 +45,10 @@ function OrderContent({ order }: { order: Order }) {
       )}
       {order.shipment && (
         <p className="mt-1 wrap-anywhere">
-          {order.shipment.carrier}, mã vận đơn {order.shipment.trackingCode}
+          {order.shipment.carrier},{" "}
+          {order.shipment.trackingCode
+            ? `mã vận đơn ${order.shipment.trackingCode}`
+            : "đang chờ mã vận đơn"}
         </p>
       )}
       <CancelOrder order={order} />
@@ -121,6 +125,8 @@ function OrderContent({ order }: { order: Order }) {
           )}
         </dl>
       </section>
+
+      {order.shipment && <Journey steps={order.shipment.journey} />}
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold">Quá trình xử lý</h2>

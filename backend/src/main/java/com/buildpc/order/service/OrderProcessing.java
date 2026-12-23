@@ -17,6 +17,7 @@ import com.buildpc.order.dto.OrderSummary;
 import com.buildpc.order.dto.PaymentMethod;
 import com.buildpc.order.dto.PaymentStatus;
 import com.buildpc.order.dto.ShipRequest;
+import com.buildpc.order.dto.TrackingRequest;
 import com.buildpc.order.entity.Order;
 import com.buildpc.order.entity.Payment;
 import com.buildpc.order.entity.Refund;
@@ -25,6 +26,7 @@ import com.buildpc.order.repository.OrderRepository;
 import com.buildpc.order.repository.PaymentRepository;
 import com.buildpc.order.repository.RefundRepository;
 import com.buildpc.order.repository.ShipmentRepository;
+import com.buildpc.shipping.service.CarrierService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
@@ -47,6 +49,8 @@ public class OrderProcessing {
     private final RefundRepository refunds;
     private final StockDocumentService documents;
     private final AssemblyService assembly;
+    private final CarrierService carriers;
+    private final ParcelBooking parcels;
     private final OrderWorkflow workflow;
     private final OrderViews views;
     private final ActorDirectory accounts;
@@ -103,6 +107,9 @@ public class OrderProcessing {
 
     @Transactional
     public AdminOrderResponse ship(Actor actor, String code, ShipRequest request) {
+        if ((request.provider() == null) == (request.tracking() == null)) {
+            throw OrderException.conflict("CARRIER_MISSING", "Chọn hãng đã kết nối hoặc nhập mã vận đơn");
+        }
         var order = lock(code);
         if (order.getCancelRequest() != null) {
             throw OrderException.conflict("CANCEL_REQUESTED", "Khách đang xin hủy đơn. Hãy trả lời khách trước khi giao");
@@ -113,8 +120,28 @@ public class OrderProcessing {
         var document = before == OrderStatus.PROCESSING
                 ? assembly.finishedGoods(code).orElseGet(() -> documents.issueReserved(by, code, request.serials()))
                 : withCarrier(order).getDocumentId();
-        shipments.save(new Shipment(order.getId(), request.carrier().strip(), request.trackingCode().strip(),
-                document, by, clock.instant()));
+        var tracking = request.tracking();
+        if (request.provider() == null) {
+            shipments.save(new Shipment(order.getId(), null, tracking.carrier().strip(),
+                    tracking.trackingCode().strip(), document, by, clock.instant()));
+        } else {
+            parcels.request(order, shipments.save(new Shipment(order.getId(), request.provider(),
+                    carriers.name(request.provider()), null, document, by, clock.instant())));
+        }
+        return views.forStaff(order);
+    }
+
+    @Transactional
+    public AdminOrderResponse requestParcelAgain(String code) {
+        var order = lock(code);
+        parcels.requestAgain(order);
+        return views.forStaff(order);
+    }
+
+    @Transactional
+    public AdminOrderResponse enterTracking(String code, TrackingRequest request) {
+        var order = lock(code);
+        parcels.enterByHand(order, request);
         return views.forStaff(order);
     }
 

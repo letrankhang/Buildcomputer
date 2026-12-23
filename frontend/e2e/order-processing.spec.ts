@@ -80,6 +80,7 @@ test(
 
     await staff.getByRole("button", { name: "Xuất kho và giao" }).click();
     const dialog = staff.getByRole("dialog");
+    await dialog.getByLabel("Tạo vận đơn").selectOption("Nhập tay mã vận đơn");
     await dialog.getByLabel("Đơn vị vận chuyển").fill("GHN");
     await dialog.getByLabel("Mã vận đơn").fill(`VD-${mark}`);
     await dialog.getByRole("button", { name: "Xác nhận giao" }).click();

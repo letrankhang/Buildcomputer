@@ -27,11 +27,26 @@ const lines = z.array(
 
 export const serialsSchema = z.object({ lines });
 
-export const shipSchema = z.object({
+export const trackingSchema = z.object({
   carrier: textField("Nhập đơn vị vận chuyển", 100),
   trackingCode: textField("Nhập mã vận đơn", 100),
-  lines,
 });
+
+export const BY_HAND = "";
+
+export const shipSchema = z
+  .object({ provider: z.string(), carrier: z.string(), trackingCode: z.string(), lines })
+  .superRefine(({ provider, ...typed }, context) => {
+    if (provider === BY_HAND) {
+      for (const { path, message } of trackingSchema.safeParse(typed).error?.issues ?? []) {
+        context.addIssue({ code: "custom", path, message });
+      }
+    }
+  })
+  .transform(({ provider, carrier, trackingCode, lines: filled }) => ({
+    ...(provider === BY_HAND ? { tracking: { carrier, trackingCode } } : { provider }),
+    serials: toSerials(filled),
+  }));
 
 export const toLines = (goods: Goods) =>
   goods.map(({ variantId, quantity, warrantyMonths }) => ({
