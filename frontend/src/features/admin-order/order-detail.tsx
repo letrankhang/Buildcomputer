@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { Journey } from "@/components/journey";
 import { LoadError } from "@/components/ui/load-error";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "@/lib/orders";
@@ -9,6 +10,7 @@ import { PROVINCES } from "@/lib/provinces";
 import { type AdminOrder, adminOrderKey, getOrder } from "./api";
 import { AssemblyTicket } from "./assembly-ticket";
 import { OrderActions } from "./order-actions";
+import { ParcelPanel } from "./parcel-panel";
 
 const ONLINE_OUTCOMES: Record<AdminOrder["onlinePayments"][number]["outcome"], string> = {
   ACCEPTED: "đã ghi nhận",
@@ -18,8 +20,17 @@ const ONLINE_OUTCOMES: Record<AdminOrder["onlinePayments"][number]["outcome"], s
   UNKNOWN_ORDER: "không rõ đơn",
 };
 
+function isWaitingForCarrier(data?: AdminOrder): boolean {
+  const shipment = data?.order.shipment;
+  return data?.order.status === "SHIPPING" && !!shipment && !shipment.trackingCode;
+}
+
 export function OrderDetail({ code }: { code: string }) {
-  const order = useQuery({ queryKey: adminOrderKey(code), queryFn: () => getOrder(code) });
+  const order = useQuery({
+    queryKey: adminOrderKey(code),
+    queryFn: () => getOrder(code),
+    refetchInterval: ({ state }) => (isWaitingForCarrier(state.data) ? 3_000 : false),
+  });
   if (order.error) {
     return <LoadError error={order.error} retry={() => void order.refetch()} />;
   }
@@ -37,6 +48,7 @@ export function OrderDetail({ code }: { code: string }) {
         {PAYMENT_STATUSES[order.data.order.paymentStatus]}
       </p>
       <OrderActions data={order.data} />
+      <ParcelPanel data={order.data} />
       {order.data.order.assembly && <AssemblyTicket code={code} />}
       <Content data={order.data} />
     </>
@@ -64,7 +76,10 @@ function Content({ data }: { data: AdminOrder }) {
         )
         .join("; "),
     ],
-    ["Vận chuyển", shipment && `${shipment.carrier}, ${shipment.trackingCode}`],
+    [
+      "Vận chuyển",
+      shipment && [shipment.carrier, shipment.trackingCode].filter(Boolean).join(", "),
+    ],
     ["Ghi chú của khách", order.note],
     [
       "Hóa đơn",
@@ -131,6 +146,7 @@ function Content({ data }: { data: AdminOrder }) {
           </ul>
         </>
       )}
+      {shipment && <Journey steps={shipment.journey} />}
       <h2 className="mt-8 text-xl font-semibold">Quá trình xử lý</h2>
       <ol className="mt-2 flex flex-col gap-2">
         {data.history.map(({ status, note, changedAt, changedBy }) => (

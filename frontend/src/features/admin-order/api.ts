@@ -8,6 +8,12 @@ export type ShipRequest = Schemas["ShipRequest"];
 export const ordersKey = ["admin", "orders"];
 export const adminOrderKey = (code: string) => [...ordersKey, "one", code];
 
+export const carriersKey = ["admin", "carriers"];
+
+export async function getCarriers() {
+  return (await http.get<Schemas["CarrierInfo"][]>("/admin/carriers")).data;
+}
+
 export async function getOrders(params: Record<string, string | number>) {
   const filled = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== ""));
   return (await http.get<Schemas["PageResponseOrderSummary"]>("/admin/orders", { params: filled }))

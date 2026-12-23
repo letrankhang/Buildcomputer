@@ -247,7 +247,7 @@ class OrderProcessingTest {
     }
 
     private Map<String, Object> ship(List<String> serials) {
-        return Map.of("carrier", "GHN", "trackingCode", "VD-1",
+        return Map.of("tracking", Map.of("carrier", "GHN", "trackingCode", "VD-1"),
                 "serials", serials.isEmpty() ? Map.of() : Map.of(mouse, serials));
     }
 

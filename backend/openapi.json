@@ -309,6 +309,10 @@
               "$ref" : "#/components/schemas/RefundInfo"
             },
             "type" : "array"
+          },
+          "shipmentFailure" : {
+            "description" : "Why the carrier has given no tracking code yet",
+            "type" : "string"
           }
         },
         "required" : [ "customerEmail", "goods", "goodsReturned", "history", "onlinePayments", "order", "refunds" ],
@@ -895,6 +899,18 @@
           }
         },
         "required" : [ "content", "subject" ],
+        "type" : "object"
+      },
+      "CarrierInfo" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "name" ],
         "type" : "object"
       },
       "CartAssembly" : {
@@ -3183,6 +3199,23 @@
         "required" : [ "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "ParcelStep" : {
+        "properties" : {
+          "happenedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "place" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PICKED_UP", "IN_TRANSIT", "DELIVERING", "DELIVERED", "FAILED", "RETURNED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "happenedAt", "place", "status" ],
+        "type" : "object"
+      },
       "Part" : {
         "properties" : {
           "name" : {
@@ -4199,10 +4232,10 @@
       },
       "ShipRequest" : {
         "properties" : {
-          "carrier" : {
-            "maxLength" : 100,
+          "provider" : {
+            "description" : "Code of a connected carrier, which then gives the tracking code",
+            "maxLength" : 20,
             "minLength" : 0,
-            "pattern" : "\\P{Cc}*",
             "type" : "string"
           },
           "serials" : {
@@ -4214,14 +4247,12 @@
             },
             "type" : "object"
           },
-          "trackingCode" : {
-            "maxLength" : 100,
-            "minLength" : 0,
-            "pattern" : "\\P{Cc}*",
-            "type" : "string"
+          "tracking" : {
+            "$ref" : "#/components/schemas/TrackingRequest",
+            "description" : "Only for a carrier that is not connected"
           }
         },
-        "required" : [ "carrier", "serials", "trackingCode" ],
+        "required" : [ "serials" ],
         "type" : "object"
       },
       "ShipTo" : {
@@ -4251,15 +4282,22 @@
           "carrier" : {
             "type" : "string"
           },
+          "journey" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ParcelStep"
+            },
+            "type" : "array"
+          },
           "shippedAt" : {
             "format" : "date-time",
             "type" : "string"
           },
           "trackingCode" : {
+            "description" : "Missing until the carrier has answered",
             "type" : "string"
           }
         },
-        "required" : [ "carrier", "shippedAt", "trackingCode" ],
+        "required" : [ "carrier", "journey", "shippedAt" ],
         "type" : "object"
       },
       "ShippingQuote" : {
@@ -4841,6 +4879,24 @@
           }
         },
         "required" : [ "email", "name", "orders", "spent" ],
+        "type" : "object"
+      },
+      "TrackingRequest" : {
+        "properties" : {
+          "carrier" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "trackingCode" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "carrier", "trackingCode" ],
         "type" : "object"
       },
       "TransferInfo" : {
@@ -6432,7 +6488,7 @@
     },
     "/api/v1/admin/bundles" : {
       "get" : {
-        "operationId" : "all_4",
+        "operationId" : "all_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -6699,6 +6755,37 @@
           }
         },
         "tags" : [ "campaign-controller" ]
+      }
+    },
+    "/api/v1/admin/carriers" : {
+      "get" : {
+        "operationId" : "all_4",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/CarrierInfo"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "carrier-controller" ]
       }
     },
     "/api/v1/admin/categories" : {
@@ -7934,6 +8021,42 @@
         "tags" : [ "order-admin-controller" ]
       }
     },
+    "/api/v1/admin/orders/{code}/parcel" : {
+      "post" : {
+        "operationId" : "requestParcelAgain",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
     "/api/v1/admin/orders/{code}/payment" : {
       "post" : {
         "operationId" : "payment",
@@ -8118,6 +8241,52 @@
             "type" : "string"
           }
         } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/orders/{code}/tracking" : {
+      "post" : {
+        "operationId" : "enterTracking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrackingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {

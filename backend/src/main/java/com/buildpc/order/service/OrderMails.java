@@ -73,8 +73,9 @@ class OrderMails {
                 .reduce((first, last) -> last).map(OrderStep::note).orElse("");
         var news = switch (status) {
             case PENDING, PROCESSING -> "Cửa hàng đã xác nhận đơn và đang chuẩn bị hàng.";
-            case SHIPPING -> "Đơn đang được giao. Đơn vị vận chuyển: %s, mã vận đơn: %s."
-                    .formatted(view.shipment().carrier(), view.shipment().trackingCode());
+            case SHIPPING -> "Đơn đang được giao. Đơn vị vận chuyển: %s, %s.".formatted(view.shipment().carrier(),
+                    view.shipment().trackingCode() == null ? "mã vận đơn sẽ có trong trang đơn hàng"
+                            : "mã vận đơn: " + view.shipment().trackingCode());
             case DELIVERY_FAILED -> "Đơn giao chưa thành công. Lý do: " + reason + ". Cửa hàng sẽ liên hệ với bạn.";
             case COMPLETED -> "Đơn đã hoàn thành. Cảm ơn bạn đã mua hàng.";
             case CANCELLED -> "Đơn đã hủy. Lý do: " + reason

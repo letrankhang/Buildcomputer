@@ -23,6 +23,7 @@ import com.buildpc.order.repository.PaymentRepository;
 import com.buildpc.order.repository.RefundRepository;
 import com.buildpc.order.repository.ShipmentRepository;
 import com.buildpc.payment.service.GatewayService;
+import com.buildpc.shipping.service.CarrierService;
 import com.buildpc.setting.service.StoreSettingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -36,6 +37,7 @@ class OrderViews {
     private final RefundRepository refunds;
     private final AssemblyService assembly;
     private final GatewayService gateways;
+    private final CarrierService carriers;
     private final StockDocumentService documents;
     private final ActorDirectory accounts;
     private final StoreSettingService settings;
@@ -50,7 +52,8 @@ class OrderViews {
 
     OrderResponse full(Order order) {
         var shipment = shipments.findFirstByOrderIdOrderByIdDesc(order.getId()).map(sent ->
-                new ShipmentInfo(sent.getCarrier(), sent.getTrackingCode(), sent.getShippedAt())).orElse(null);
+                new ShipmentInfo(sent.getCarrier(), sent.getTrackingCode(), sent.getShippedAt(),
+                        carriers.journey(sent.getProvider(), sent.getTrackingCode()))).orElse(null);
         return new OrderResponse(order.getCode(), order.getStatus(), order.getPaymentMethod(),
                 order.getPaymentStatus(), order.getSubtotal(), order.getDiscounts(), order.getShippingFee(),
                 order.getAssemblyFee(), order.getTotal(),
@@ -72,7 +75,7 @@ class OrderViews {
         var goods = documents.goods(order.getCode(), shipment.map(Shipment::getDocumentId)
                 .or(() -> assembly.issuedGoods(order.getCode())).orElse(null));
         return new AdminOrderResponse(full(order), accounts.email(order.getUserId()), order.getCancelRequest(),
-                payment, gateways.events(order.getCode()), due, returned, goods, order.getHistory().stream().map(step -> new StaffStep(step.getStatus(),
+                payment, gateways.events(order.getCode()), due, returned, shipment.map(Shipment::getFailure).orElse(null), goods, order.getHistory().stream().map(step -> new StaffStep(step.getStatus(),
                         step.getNote(), step.getChangedAt(), step.getChangedBy())).toList());
     }
 

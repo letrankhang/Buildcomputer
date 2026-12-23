@@ -67,6 +67,7 @@ test(
     await step(staff, "Kiểm tra đạt", "Xác nhận đạt", "Chạy 2 giờ, ổn định");
 
     await staff.getByRole("button", { name: "Giao máy" }).click();
+    await staff.getByLabel("Tạo vận đơn").selectOption("Nhập tay mã vận đơn");
     await staff.getByLabel("Đơn vị vận chuyển").fill("GHN");
     await staff.getByLabel("Mã vận đơn").fill(`VD-${mark}`);
     await staff.getByRole("button", { name: "Xác nhận giao" }).click();

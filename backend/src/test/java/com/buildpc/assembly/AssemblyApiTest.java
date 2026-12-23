@@ -284,7 +284,7 @@ class AssemblyApiTest {
     }
 
     private static Map<String, Object> ship() {
-        return Map.of("carrier", "GHN", "trackingCode", "VD-1", "serials", Map.of());
+        return Map.of("tracking", Map.of("carrier", "GHN", "trackingCode", "VD-1"), "serials", Map.of());
     }
 
     private MockHttpServletResponse act(String code, String step, Object body) throws Exception {

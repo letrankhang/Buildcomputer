@@ -1,8 +1,9 @@
 import { expect, it } from "vitest";
-import { shipSchema } from "./ship-schema";
+import { BY_HAND, shipSchema } from "./ship-schema";
 
 const check = (serials: string, required: boolean) =>
   shipSchema.safeParse({
+    provider: BY_HAND,
     carrier: "GHN",
     trackingCode: "VD1",
     lines: [{ variantId: 1, needed: 2, required, serials }],
@@ -23,4 +24,15 @@ it.each([
   ["A1 a1", true, "Có serial bị nhập hai lần"],
 ])("%j is refused", (serials, required, message) => {
   expect(check(serials, required).error?.issues[0]?.message).toBe(message);
+});
+
+it("asks for a tracking code only when no connected carrier is chosen", () => {
+  const empty = { carrier: "", trackingCode: "", lines: [] };
+  expect(shipSchema.safeParse({ ...empty, provider: "ghn" }).data).toEqual({
+    provider: "ghn",
+    serials: {},
+  });
+  expect(
+    shipSchema.safeParse({ ...empty, provider: BY_HAND }).error?.issues.map(({ path }) => path[0]),
+  ).toEqual(["carrier", "trackingCode"]);
 });

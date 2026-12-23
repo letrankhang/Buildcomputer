@@ -109,7 +109,7 @@ export async function adminApi(request: APIRequestContext, baseURL = "") {
     const step = (name: string, data?: object) =>
       send("POST", `orders/${code}/${name}`, data && { data });
     await step("confirm");
-    await step("ship", { carrier: "GHN", trackingCode: "E2E-1", serials });
+    await step("ship", { tracking: { carrier: "GHN", trackingCode: "E2E-1" }, serials });
     await step("payment", { note: "" });
     await step("complete");
   }

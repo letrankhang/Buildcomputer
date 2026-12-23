@@ -10,6 +10,7 @@ import com.buildpc.order.dto.OrderSummary;
 import com.buildpc.order.dto.PaymentRequest;
 import com.buildpc.order.dto.ReasonRequest;
 import com.buildpc.order.dto.ShipRequest;
+import com.buildpc.order.dto.TrackingRequest;
 import com.buildpc.order.service.OrderProcessing;
 import com.buildpc.order.service.OrderReceipt;
 import jakarta.servlet.http.HttpServletRequest;
@@ -79,6 +80,18 @@ public class OrderAdminController {
     public AdminOrderResponse ship(@CurrentUserId Long me, HttpServletRequest http,
             @PathVariable String code, @Valid @RequestBody ShipRequest body) {
         return orders.ship(actor(me, http), code, body);
+    }
+
+    @PostMapping("/{code}/parcel")
+    @PreAuthorize(STOCK)
+    public AdminOrderResponse requestParcelAgain(@PathVariable String code) {
+        return orders.requestParcelAgain(code);
+    }
+
+    @PostMapping("/{code}/tracking")
+    @PreAuthorize(STOCK)
+    public AdminOrderResponse enterTracking(@PathVariable String code, @Valid @RequestBody TrackingRequest body) {
+        return orders.enterTracking(code, body);
     }
 
     @PostMapping("/{code}/delivery-failed")

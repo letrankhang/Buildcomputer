@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "shipment")
@@ -25,10 +26,20 @@ public class Shipment {
     private Long orderId;
 
     @Column(nullable = false, length = 100)
+    @Setter
     private String carrier;
 
-    @Column(nullable = false, length = 100)
+    @Column(length = 20)
+    @Setter
+    private String provider;
+
+    @Column(length = 100)
+    @Setter
     private String trackingCode;
+
+    @Column(length = 500)
+    @Setter
+    private String failure;
 
     @Column(nullable = false)
     private Long documentId;
@@ -41,8 +52,9 @@ public class Shipment {
     @Column(nullable = false)
     private Instant shippedAt;
 
-    public Shipment(Long orderId, String carrier, String trackingCode, Long documentId, String shippedBy, Instant shippedAt) {
+    public Shipment(Long orderId, String provider, String carrier, String trackingCode, Long documentId, String shippedBy, Instant shippedAt) {
         this.orderId = orderId;
+        this.provider = provider;
         this.carrier = carrier;
         this.trackingCode = trackingCode;
         this.documentId = documentId;

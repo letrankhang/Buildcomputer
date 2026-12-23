@@ -14,6 +14,16 @@ class ShippingException extends ApiException {
                 "Cửa hàng chưa giao tới tỉnh thành này. Vui lòng liên hệ cửa hàng để được hỗ trợ");
     }
 
+    static ShippingException unknownCarrier() {
+        return new ShippingException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy",
+                "Không tìm thấy hãng vận chuyển này");
+    }
+
+    static ShippingException wrongSignature() {
+        return new ShippingException(HttpStatus.BAD_REQUEST, "SIGNATURE_INVALID", "Yêu cầu bị từ chối",
+                "Chữ ký không hợp lệ");
+    }
+
     static ShippingException repeated() {
         return new ShippingException(HttpStatus.BAD_REQUEST, "PROVINCE_REPEATED", "Dữ liệu chưa hợp lệ",
                 "Mỗi tỉnh thành chỉ có một mức phí");

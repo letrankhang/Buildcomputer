@@ -347,7 +347,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["all_4"];
+        get: operations["all_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -446,6 +446,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/carriers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["all_4"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -868,6 +884,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{code}/parcel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestParcelAgain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{code}/payment": {
         parameters: {
             query?: never;
@@ -942,6 +974,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["takeBack_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{code}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["enterTracking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2691,6 +2739,8 @@ export interface components {
             order: components["schemas"]["OrderResponse"];
             payment?: components["schemas"]["Handled"];
             refunds: components["schemas"]["RefundInfo"][];
+            /** @description Why the carrier has given no tracking code yet */
+            shipmentFailure?: string;
         };
         AdminReview: {
             orderCode: string;
@@ -2885,6 +2935,10 @@ export interface components {
         CampaignRequest: {
             content: string;
             subject: string;
+        };
+        CarrierInfo: {
+            code: string;
+            name: string;
         };
         CartAssembly: {
             /** Format: int64 */
@@ -3717,6 +3771,13 @@ export interface components {
             /** Format: int64 */
             total: number;
         };
+        ParcelStep: {
+            /** Format: date-time */
+            happenedAt: string;
+            place: string;
+            /** @enum {string} */
+            status: "PICKED_UP" | "IN_TRANSIT" | "DELIVERING" | "DELIVERED" | "FAILED" | "RETURNED";
+        };
         Part: {
             name: string;
             /** Format: int32 */
@@ -4070,11 +4131,13 @@ export interface components {
             code: string;
         };
         ShipRequest: {
-            carrier: string;
+            /** @description Code of a connected carrier, which then gives the tracking code */
+            provider?: string;
             serials: {
                 [key: string]: string[];
             };
-            trackingCode: string;
+            /** @description Only for a carrier that is not connected */
+            tracking?: components["schemas"]["TrackingRequest"];
         };
         ShipTo: {
             phone: string;
@@ -4086,9 +4149,11 @@ export interface components {
         };
         ShipmentInfo: {
             carrier: string;
+            journey: components["schemas"]["ParcelStep"][];
             /** Format: date-time */
             shippedAt: string;
-            trackingCode: string;
+            /** @description Missing until the carrier has answered */
+            trackingCode?: string;
         };
         ShippingQuote: {
             /** Format: int64 */
@@ -4286,6 +4351,10 @@ export interface components {
             orders: number;
             /** Format: int64 */
             spent: number;
+        };
+        TrackingRequest: {
+            carrier: string;
+            trackingCode: string;
         };
         TransferInfo: {
             account: string;
@@ -5407,7 +5476,7 @@ export interface operations {
             };
         };
     };
-    all_4: {
+    all_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -5636,6 +5705,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    all_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CarrierInfo"][];
+                };
             };
             /** @description Error */
             default: {
@@ -6630,6 +6728,37 @@ export interface operations {
             };
         };
     };
+    requestParcelAgain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     payment: {
         parameters: {
             query?: never;
@@ -6773,6 +6902,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    enterTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackingRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

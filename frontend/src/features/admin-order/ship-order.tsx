@@ -1,17 +1,19 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { showApiError } from "@/lib/form-error";
 import type { Order } from "@/lib/orders";
-import type { AdminOrder, ShipRequest } from "./api";
+import { type AdminOrder, carriersKey, getCarriers, type ShipRequest } from "./api";
 import { SerialFields } from "./serial-fields";
-import { shipSchema, toLines, toSerials } from "./ship-schema";
+import { BY_HAND, shipSchema, toLines } from "./ship-schema";
 
 type Goods = AdminOrder["goods"];
 type ShipOrderProps = {
@@ -51,24 +53,40 @@ export function ShipOrder({ order, goods, onShip }: ShipOrderProps) {
   );
 }
 
-function ShipForm({ goods, onShip }: Omit<ShipOrderProps, "order">) {
+type Carriers = Awaited<ReturnType<typeof getCarriers>>;
+type ShipFormProps = Omit<ShipOrderProps, "order">;
+
+function ShipForm(props: ShipFormProps) {
+  const carriers = useQuery({ queryKey: carriersKey, queryFn: getCarriers });
+  return carriers.isPending ? (
+    <p className="text-ink-muted">Đang tải…</p>
+  ) : (
+    <ShipFields carriers={carriers.data ?? []} {...props} />
+  );
+}
+
+function ShipFields({ carriers, goods, onShip }: ShipFormProps & { carriers: Carriers }) {
   const {
     register,
     handleSubmit,
     setError,
+    control,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(shipSchema),
     defaultValues: {
+      provider: carriers[0]?.code ?? BY_HAND,
       carrier: "",
       trackingCode: "",
       lines: toLines(goods),
     },
   });
 
-  const submit = handleSubmit(async ({ lines: filled, ...values }) => {
+  const byHand = useWatch({ control, name: "provider" }) === BY_HAND;
+
+  const submit = handleSubmit(async (request) => {
     try {
-      await onShip({ ...values, serials: toSerials(filled) });
+      await onShip(request);
     } catch (error) {
       showApiError(error, setError, ["carrier", "trackingCode"]);
     }
@@ -76,12 +94,30 @@ function ShipForm({ goods, onShip }: Omit<ShipOrderProps, "order">) {
 
   return (
     <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <Input label="Đơn vị vận chuyển" error={errors.carrier?.message} {...register("carrier")} />
-      <Input
-        label="Mã vận đơn"
-        error={errors.trackingCode?.message}
-        {...register("trackingCode")}
-      />
+      {carriers.length > 0 && (
+        <Select label="Tạo vận đơn" {...register("provider")}>
+          {carriers.map(({ code, name }) => (
+            <option key={code} value={code}>
+              Tự động qua {name}
+            </option>
+          ))}
+          <option value={BY_HAND}>Nhập tay mã vận đơn</option>
+        </Select>
+      )}
+      {byHand && (
+        <>
+          <Input
+            label="Đơn vị vận chuyển"
+            error={errors.carrier?.message}
+            {...register("carrier")}
+          />
+          <Input
+            label="Mã vận đơn"
+            error={errors.trackingCode?.message}
+            {...register("trackingCode")}
+          />
+        </>
+      )}
       <SerialFields
         goods={goods}
         field={(index) => ({
