@@ -149,7 +149,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
                 <input
                   type="radio"
                   name="address"
-                  className="mt-1 size-5 shrink-0"
+                  className="size-6 shrink-0"
                   checked={id === address?.id}
                   onChange={() => setChosen(id)}
                 />
@@ -180,7 +180,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
                   <input
                     type="radio"
                     value={method}
-                    className="size-5"
+                    className="size-6"
                     {...register("paymentMethod")}
                   />
                   {PAYMENT_METHODS[method]}
@@ -220,7 +220,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
               </div>
             )}
             <Textarea
-              label="Ghi chú cho cửa hàng"
+              label="Ghi chú cho cửa hàng (không bắt buộc)"
               rows={2}
               error={errors.note?.message}
               {...register("note")}
@@ -229,7 +229,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
         </form>
       </div>
 
-      <section aria-label="Đơn hàng" className="h-fit rounded-panel border border-line p-4">
+      <section aria-label="Đơn hàng" className="h-fit rounded-panel bg-surface-muted p-5">
         <h2 className="text-xl font-semibold">Đơn hàng</h2>
         <ul className="mt-3 flex flex-col gap-3">
           {(price?.lines ?? []).map(({ variantId, name, quantity, unitPrice }) => (

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/features/shop/breadcrumbs";
@@ -63,14 +65,14 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           ...path.map(({ name, slug }) => ({ name, path: `/${slug}` })),
         ]}
       />
-      <h1 className="mt-3 text-3xl font-semibold">{category.name}</h1>
+      <h1 className="mt-3 display text-[2rem] sm:text-5xl">{category.name}</h1>
       {category.children.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-2">
           {category.children.map(({ id, name, slug }) => (
             <li key={id}>
               <Link
                 href={`/${slug}`}
-                className="inline-block rounded-control border border-line-strong px-3 py-2 hover:bg-surface-muted"
+                className="inline-block rounded-full bg-surface-muted px-4 py-2 text-base hover:bg-line"
               >
                 {name}
               </Link>
@@ -81,15 +83,24 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
       <div className="mt-6 grid gap-8 lg:grid-cols-[15rem_1fr]">
         <FilterForm path={address} query={query} filters={filters} />
         <section aria-label="Sản phẩm" className="min-w-0">
+          <h2 className="sr-only">Danh sách sản phẩm</h2>
           <p className="mb-4 text-sm text-ink-muted">{found.total} sản phẩm</p>
           {found.items.length > 0 ? (
             <ProductGrid cards={found.items} />
           ) : (
-            <p>
-              {isFiltered(query)
-                ? "Không có sản phẩm nào khớp bộ lọc. Hãy bỏ bớt điều kiện."
-                : "Danh mục này chưa có sản phẩm."}
-            </p>
+            <EmptyState
+              text={
+                isFiltered(query)
+                  ? "Không có sản phẩm nào khớp bộ lọc. Hãy bỏ bớt điều kiện."
+                  : "Danh mục này chưa có sản phẩm."
+              }
+            >
+              <Button asChild>
+                <Link href={isFiltered(query) ? address : "/"}>
+                  {isFiltered(query) ? "Xem cả danh mục" : "Xem sản phẩm mới"}
+                </Link>
+              </Button>
+            </EmptyState>
           )}
           <PageLinks path={address} query={query} size={found.size} total={found.total} />
         </section>

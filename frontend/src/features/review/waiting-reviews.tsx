@@ -28,7 +28,7 @@ export function WaitingReviews({ code }: { code: string }) {
       </p>
       <ul className="mt-3 flex flex-col gap-4">
         {waiting.data.map((item) => (
-          <li key={item.itemId} className="rounded-panel border border-line p-4">
+          <li key={item.itemId} className="rounded-panel bg-surface-muted p-5">
             <ReviewForm item={item} code={code} />
           </li>
         ))}

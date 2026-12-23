@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFromAdminMenu } from "./register";
 
 test(
   "admin reads the numbers and changes the contact details on a 360px screen",
@@ -29,7 +30,7 @@ test(
     );
     expect(overflow).toBe(0);
 
-    await page.getByRole("link", { name: "Cấu hình", exact: true }).click();
+    await openFromAdminMenu(page, "Cấu hình");
     const hotline = `0900 ${String(Date.now()).slice(-6)}`;
     await page.getByLabel("Hotline").fill(hotline);
     await page.getByLabel("Số tài khoản").fill("0123456789");

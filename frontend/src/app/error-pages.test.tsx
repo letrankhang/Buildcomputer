@@ -10,7 +10,7 @@ it("shows Vietnamese 404 with a link home", () => {
   expect(screen.getByRole("link", { name: "Về trang chủ" }).getAttribute("href")).toBe("/");
 });
 
-vi.mock("./fonts", () => ({ beVietnamPro: { variable: "font" } }));
+vi.mock("./fonts", () => ({ inter: { variable: "font" } }));
 
 // Why: reset() only re-renders the failed result; retry() also fetches the data again.
 it("retries from the error page without showing the technical message", () => {

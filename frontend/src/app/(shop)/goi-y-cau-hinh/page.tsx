@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function SuggestionsPage() {
   return (
     <>
-      <h1 className="text-3xl font-semibold">Gợi ý cấu hình PC</h1>
+      <h1 className="display text-[2rem] sm:text-5xl">Gợi ý cấu hình PC</h1>
       <Suggestions />
     </>
   );

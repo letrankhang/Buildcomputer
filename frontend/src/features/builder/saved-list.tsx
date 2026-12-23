@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -31,7 +32,13 @@ export function SavedList() {
     return <p className="text-ink-muted">Đang tải…</p>;
   }
   if (builds.data.total === 0) {
-    return <p>Bạn chưa lưu cấu hình nào.</p>;
+    return (
+      <EmptyState text="Bạn chưa lưu cấu hình nào.">
+        <Button asChild>
+          <Link href="/build-pc">Chọn linh kiện</Link>
+        </Button>
+      </EmptyState>
+    );
   }
   return (
     <>
@@ -51,7 +58,7 @@ function SavedRow({ build }: { build: SavedBuild }) {
   const stop = useBuildChange(() => http.delete(`/builds/${id}/share`), "Đã ngừng chia sẻ");
   const remove = useBuildChange(() => http.delete(`/builds/${id}`), "Đã xóa cấu hình");
   return (
-    <li className="rounded-panel border border-line p-4">
+    <li className="rounded-panel bg-surface-muted p-5">
       <div className="flex flex-wrap justify-between gap-2">
         <h2 className="text-lg font-semibold wrap-anywhere">{name}</h2>
         <span className="text-lg font-semibold">{formatMoney(check.total)}</span>

@@ -1,34 +1,56 @@
 @import "tailwindcss";
 
-/* No brand identity yet: change the look of the whole site here. */
 @theme {
-  --font-sans: var(--font-be-vietnam-pro), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 
-  --color-ink: #1b1f24;
-  --color-ink-muted: #58616d;
+  --color-ink: #1d1d1f;
+  --color-ink-muted: #6b6b70;
   --color-surface: #ffffff;
-  --color-surface-muted: #f2f4f6;
-  --color-line: #dfe3e8;
-  --color-line-strong: #87909c;
-  --color-primary: #1f4e79;
-  --color-primary-strong: #163a5b;
+  --color-surface-muted: #f5f5f7;
+  --color-line: #e3e3e8;
+  --color-line-hover: #d5d5db;
+  --color-line-strong: #86868b;
+  --color-primary: #0071e3;
+  --color-primary-strong: #0058b3;
   --color-on-primary: #ffffff;
+  --color-link: #0066cc;
+  --color-link-on-dark: #4ba3ff;
   --color-danger: #b3261e;
   --color-danger-strong: #8c1d17;
 
-  --radius-control: 0.5rem;
-  --radius-panel: 0.75rem;
+  --radius-control: 0.75rem;
+  --radius-panel: 1.125rem;
+  --radius-tile: 1.75rem;
 }
 
-/* The filters are always open next to the products; small screens fold them. */
+/* Filters and the admin menu are always open on wide screens; small screens fold them. */
 @layer components {
+  .display {
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  .link {
+    color: var(--color-link);
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
   @media (width >= 64rem) {
     @supports selector(::details-content) {
-      .shop-filters > summary {
+      .open-on-wide > summary {
         display: none;
       }
 
-      .shop-filters::details-content {
+      .open-on-wide::details-content {
         content-visibility: visible;
       }
     }
@@ -37,11 +59,73 @@
 
 @layer base {
   body {
-    @apply bg-surface font-sans text-ink antialiased;
+    @apply bg-surface font-sans text-[1.0625rem] leading-[1.47] text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+
+  @media (width >= 64rem) {
+    html {
+      scroll-padding-top: 4rem;
+    }
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-primary);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+}
+
+/* Pointing at a part, in the drawing or in the list, lifts it out of the machine. */
+@layer components {
+  .stage [data-part] {
+    transition:
+      translate 300ms ease-out,
+      opacity 300ms ease-out;
+  }
+
+  .bench:has([data-pick]:is(:hover, :focus-visible)) .stage [data-part]:not([data-part="CASE"]) {
+    opacity: 0.25;
+  }
+
+  .bench:has([data-pick="CPU"]:is(:hover, :focus-visible)) .stage [data-part="CPU"][data-part],
+  .bench:has([data-pick="MAINBOARD"]:is(:hover, :focus-visible))
+    .stage
+    [data-part="MAINBOARD"][data-part],
+  .bench:has([data-pick="RAM"]:is(:hover, :focus-visible)) .stage [data-part="RAM"][data-part],
+  .bench:has([data-pick="GPU"]:is(:hover, :focus-visible)) .stage [data-part="GPU"][data-part],
+  .bench:has([data-pick="STORAGE"]:is(:hover, :focus-visible))
+    .stage
+    [data-part="STORAGE"][data-part],
+  .bench:has([data-pick="PSU"]:is(:hover, :focus-visible)) .stage [data-part="PSU"][data-part],
+  .bench:has([data-pick="CASE"]:is(:hover, :focus-visible)) .stage [data-part="CASE"][data-part],
+  .bench:has([data-pick="COOLER"]:is(:hover, :focus-visible))
+    .stage
+    [data-part="COOLER"][data-part] {
+    translate: 0 -8px;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage [data-part] {
+      animation: fit-part 600ms cubic-bezier(0.25, 0.1, 0.25, 1) backwards;
+      animation-delay: calc(var(--step) * 70ms);
+    }
+  }
+
+  @keyframes fit-part {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
   }
 }

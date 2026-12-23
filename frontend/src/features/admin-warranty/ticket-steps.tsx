@@ -107,7 +107,7 @@ export function TicketSteps({ data }: { data: AdminTicket }) {
       )}
       {(summary.status === "RECEIVED" || working) && mayProcess && !data.goodsBack && (
         <ReasonAction
-          trigger={{ variant: "ghost", children: "Từ chối" }}
+          trigger={{ variant: "remove", children: "Từ chối" }}
           title={`Từ chối phiếu ${summary.code}?`}
           description="Khách nhận email có lý do này."
           confirm="Đồng ý từ chối"

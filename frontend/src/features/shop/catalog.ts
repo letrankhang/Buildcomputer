@@ -16,6 +16,7 @@ export type Banner = Schemas["Banner"];
 export type Article = Schemas["ArticleResponse"];
 export type ArticleSummary = Schemas["ArticleSummary"];
 type ArticlePage = Schemas["PageResponseArticleSummary"];
+export type BuildTemplate = Schemas["BuildTemplate"];
 export type CardPage = Schemas["PageResponseProductCard"];
 
 export const SHOP_TAG = "shop";
@@ -43,6 +44,21 @@ export const getCategories = cache(() => serverFetch<Category[]>("/categories", 
 
 export const getCards = (query: string, cached: boolean) =>
   orNotFound(serverFetch<CardPage>(`/products?${query}`, cached ? CACHED : { revalidate: 0 }));
+
+const ANY_BUDGET = 1_000_000_000;
+
+export const getBestBuild = async (purpose: BuildTemplate["purpose"]) =>
+  (
+    await serverFetch<BuildTemplate[]>(
+      `/builder/suggestions?purpose=${purpose}&budget=${ANY_BUDGET}`,
+      CACHED,
+    )
+  ).at(0);
+
+export const getCheapestPrice = async (category: string) =>
+  (
+    await serverFetch<CardPage>(`/products?category=${category}&sort=CHEAPEST&size=1`, CACHED)
+  ).items.at(0)?.price;
 
 export const getFilters = (category: string) =>
   orNotFound(serverFetch<Filters>(`/categories/${category}/filters`, CACHED));

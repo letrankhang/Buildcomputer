@@ -9,7 +9,7 @@ export function Banners({ banners }: { banners: Banner[] }) {
   return (
     <ul
       aria-label="Chương trình nổi bật"
-      className="mb-8 flex snap-x snap-mandatory gap-4 overflow-x-auto"
+      className="flex snap-x snap-mandatory gap-4 overflow-x-auto"
     >
       {banners.map(({ id, title, link, imageUrl }, index) => (
         <li key={id} className="w-full shrink-0 snap-start">
@@ -20,7 +20,7 @@ export function Banners({ banners }: { banners: Banner[] }) {
               width={1600}
               height={600}
               priority={index === 0}
-              className="aspect-[8/3] w-full rounded-panel object-cover"
+              className="aspect-[8/3] w-full rounded-tile object-cover"
             />
           </Link>
         </li>

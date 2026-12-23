@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -22,12 +23,14 @@ export function CartView() {
   const { lines, subtotal, discounts, ready, assemblies, assemblyFee = 0 } = cart.data;
   if (lines.length === 0) {
     return (
-      <>
-        <p className="mt-6">Giỏ hàng đang trống.</p>
-        <Button asChild className="mt-4">
+      <EmptyState text="Giỏ hàng đang trống.">
+        <Button asChild>
           <Link href="/">Xem sản phẩm</Link>
         </Button>
-      </>
+        <Button asChild variant="secondary">
+          <Link href="/build-pc">Tự chọn linh kiện</Link>
+        </Button>
+      </EmptyState>
     );
   }
   return (
@@ -42,7 +45,7 @@ export function CartView() {
           <Assembly key={assembly.id} name={`Bộ ${index + 1}`} assembly={assembly} />
         ))}
       </div>
-      <section aria-label="Tạm tính" className="h-fit rounded-panel border border-line p-4">
+      <section aria-label="Tạm tính" className="h-fit rounded-panel bg-surface-muted p-5">
         <p className="flex justify-between gap-4 text-lg font-semibold">
           <span>Tiền hàng</span>
           <span>{formatMoney(subtotal)}</span>
@@ -80,7 +83,7 @@ export function CartView() {
 function Assembly({ name, assembly }: { name: string; assembly: Cart["assemblies"][number] }) {
   const remove = useCartChange(() => removeAssembly(assembly.id), "Đã bỏ dịch vụ lắp ráp");
   return (
-    <section className="mt-4 rounded-panel border border-line p-4">
+    <section className="mt-4 rounded-panel bg-surface-muted p-5">
       <h2 className="font-semibold">Lắp ráp và kiểm tra: {name}</h2>
       <p className="mt-1 text-sm wrap-anywhere text-ink-muted">
         {assembly.parts.map((part) => `${part.name} x ${part.quantity}`).join(", ")}
@@ -173,7 +176,7 @@ function Line({ line }: { line: CartLine }) {
             </Button>
           )}
           <Button
-            variant="ghost"
+            variant="remove"
             size="sm"
             aria-label={`Xóa ${name}`}
             disabled={busy}

@@ -59,7 +59,7 @@ export default async function ArticlePage(props: PageProps) {
           { name: title, path: `/tin-tuc/${slug}` },
         ]}
       />
-      <h1 className="mt-4 text-3xl font-semibold text-balance wrap-anywhere">{title}</h1>
+      <h1 className="mt-4 display text-[2rem] sm:text-5xl wrap-anywhere">{title}</h1>
       <p className="mt-2 text-sm text-ink-muted">{formatDateTime(publishedAt)}</p>
       {coverUrl && (
         <Image

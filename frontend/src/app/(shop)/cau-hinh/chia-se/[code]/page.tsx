@@ -12,7 +12,7 @@ export default async function SharedBuildPage({ params }: SharedPageProps) {
   const { code } = await params;
   return (
     <>
-      <h1 className="text-3xl font-semibold">Cấu hình được chia sẻ</h1>
+      <h1 className="display text-[2rem] sm:text-5xl">Cấu hình được chia sẻ</h1>
       <SharedBuild code={decodeURIComponent(code)} />
     </>
   );

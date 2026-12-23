@@ -43,7 +43,7 @@ export function Contacts() {
       {contacts.data?.total === 0 && <p className="mt-6">Không có liên hệ nào.</p>}
       <ul className="mt-6 flex flex-col gap-4">
         {contacts.data?.items.map((message) => (
-          <li key={message.id} className="rounded-panel border border-line p-4">
+          <li key={message.id} className="rounded-panel bg-surface-muted p-5">
             <h2 className="font-semibold wrap-anywhere">{message.name}</h2>
             <p className="text-sm text-ink-muted">{formatDateTime(message.createdAt)}</p>
             <p className="flex flex-wrap gap-x-4">

@@ -28,7 +28,7 @@ export function PaymentResult({ code }: { code: string }) {
   return (
     <div className="max-w-3xl">
       <div role="status">
-        <h1 className="text-3xl font-semibold">{title}</h1>
+        <h1 className="display text-[2rem] sm:text-5xl">{title}</h1>
         <p className="mt-2">{detail}</p>
       </div>
       {order.data.payBefore && <PayOnline order={order.data} payBefore={order.data.payBefore} />}

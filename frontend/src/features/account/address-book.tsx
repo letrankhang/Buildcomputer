@@ -41,7 +41,7 @@ function AddressList({ addresses }: { addresses: Address[] }) {
   return (
     <ul className="mt-4 flex flex-col gap-3">
       {addresses.map((address) => (
-        <li key={address.id} className="rounded-panel border border-line p-4">
+        <li key={address.id} className="rounded-panel bg-surface-muted p-5">
           <p className="font-medium wrap-anywhere">
             {address.recipient}
             {address.isDefault && (
@@ -110,7 +110,7 @@ function DeleteAddress({ address }: { address: Address }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`Xóa địa chỉ của ${address.recipient}`}>
+        <Button variant="remove" size="sm" aria-label={`Xóa địa chỉ của ${address.recipient}`}>
           Xóa
         </Button>
       </DialogTrigger>

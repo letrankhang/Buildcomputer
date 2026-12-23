@@ -9,7 +9,7 @@ export function ConfirmDelete({ name, onDelete }: ConfirmDeleteProps) {
   return (
     <ConfirmAction
       trigger={{
-        variant: "ghost",
+        variant: "remove",
         size: "sm",
         "aria-label": `Xóa ${name}`,
         children: "Xóa",

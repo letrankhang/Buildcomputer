@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
 import { connection } from "next/server";
 import { AddCombo } from "@/features/cart/add-combo";
 import { getPromotions } from "@/features/shop/catalog";
@@ -19,9 +22,13 @@ export default async function PromotionsPage() {
   const { flashSale, combos } = await getPromotions();
   return (
     <>
-      <h1 className="text-3xl font-semibold">Khuyến mãi</h1>
+      <h1 className="display text-[2rem] sm:text-5xl">Khuyến mãi</h1>
       {flashSale.length + combos.length === 0 && (
-        <p className="mt-6">Hiện chưa có chương trình nào.</p>
+        <EmptyState text="Hiện chưa có chương trình nào.">
+          <Button asChild>
+            <Link href="/">Xem sản phẩm mới</Link>
+          </Button>
+        </EmptyState>
       )}
       {flashSale.length > 0 && (
         <section className="mt-8">

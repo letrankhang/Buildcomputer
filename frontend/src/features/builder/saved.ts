@@ -7,15 +7,6 @@ import type { BuildItem } from "./build-url";
 
 type Schemas = components["schemas"];
 export type SavedBuild = Schemas["SavedBuild"];
-export type BuildTemplate = Schemas["BuildTemplate"];
-export type Purpose = BuildTemplate["purpose"];
-
-export const PURPOSES: Record<Purpose, string> = {
-  GAMING: "Chơi game",
-  OFFICE: "Văn phòng",
-  GRAPHICS: "Đồ họa",
-  STREAMING: "Streaming",
-};
 
 export const savedKey = ["builds"];
 export const templatesKey = ["admin", "build-templates"];

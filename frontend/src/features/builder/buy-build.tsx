@@ -74,11 +74,11 @@ export function BuyBuild({ check, getId }: BuyBuildProps) {
             <fieldset className="flex flex-col gap-3">
               <legend className="mb-2 font-medium">Bạn cần cửa hàng lắp máy không?</legend>
               <label className="flex cursor-pointer items-center gap-3">
-                <input type="radio" name="assemble" value="true" className="size-5" />
+                <input type="radio" name="assemble" value="true" className="size-6" />
                 Lắp ráp và kiểm tra, thêm {formatMoney(fee)}
               </label>
               <label className="flex cursor-pointer items-center gap-3">
-                <input type="radio" name="assemble" value="false" className="size-5" />
+                <input type="radio" name="assemble" value="false" className="size-6" />
                 Chỉ mua linh kiện
               </label>
             </fieldset>

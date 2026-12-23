@@ -77,7 +77,7 @@ export function AddressForm({ address, onSaved }: AddressFormProps) {
       />
       {!address?.isDefault && (
         <label className="flex items-center gap-2">
-          <input type="checkbox" className="size-5" {...register("makeDefault")} />
+          <input type="checkbox" className="size-6" {...register("makeDefault")} />
           Đặt làm địa chỉ mặc định
         </label>
       )}

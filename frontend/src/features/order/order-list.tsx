@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -26,7 +28,13 @@ export function OrderList() {
     return <p className="text-ink-muted">Đang tải…</p>;
   }
   if (orders.data.total === 0) {
-    return <p>Bạn chưa có đơn hàng nào.</p>;
+    return (
+      <EmptyState text="Bạn chưa có đơn hàng nào.">
+        <Button asChild>
+          <Link href="/">Xem sản phẩm</Link>
+        </Button>
+      </EmptyState>
+    );
   }
   return (
     <>

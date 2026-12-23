@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { getComparison } from "@/features/shop/catalog";
 import { MAX_COMPARED } from "@/features/shop/compare-list";
@@ -15,17 +17,17 @@ export default async function ComparePage({ searchParams }: PageProps) {
   const comparison = ids.length > 0 ? await getComparison(ids) : undefined;
   return (
     <>
-      <h1 className="text-3xl font-semibold">So sánh sản phẩm</h1>
+      <h1 className="display text-[2rem] sm:text-5xl">So sánh sản phẩm</h1>
       {comparison && comparison.products.length > 0 ? (
         <CompareTable {...comparison} />
       ) : (
-        <p className="mt-4">
-          Chưa có sản phẩm nào để so sánh. Mở một sản phẩm rồi bấm “Thêm vào so sánh”, tối đa{" "}
-          {MAX_COMPARED} sản phẩm cùng danh mục.{" "}
-          <Link href="/" className="underline">
-            Về trang chủ
-          </Link>
-        </p>
+        <EmptyState
+          text={`Chưa có sản phẩm nào để so sánh. Mở một sản phẩm rồi bấm “Thêm vào so sánh”, tối đa ${MAX_COMPARED} sản phẩm cùng danh mục.`}
+        >
+          <Button asChild>
+            <Link href="/">Về trang chủ</Link>
+          </Button>
+        </EmptyState>
       )}
     </>
   );

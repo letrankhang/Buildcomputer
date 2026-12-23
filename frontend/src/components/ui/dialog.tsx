@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { Dialog as Primitive } from "radix-ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 export const Dialog = Primitive.Root;
 export const DialogTrigger = Primitive.Trigger;
@@ -15,10 +15,26 @@ type DialogContentProps = {
 };
 
 export function DialogContent({ title, description, children }: DialogContentProps) {
+  const opener = useRef<Element>(null);
+
+  // Why: Radix only gives the focus back to a DialogTrigger, and some dialogs have none.
+  function returnFocus(event: Event) {
+    if (opener.current instanceof HTMLElement && opener.current !== document.body) {
+      event.preventDefault();
+      opener.current.focus();
+    }
+  }
+
   return (
     <Primitive.Portal>
       <Primitive.Overlay className="fixed inset-0 z-40 bg-black/50" />
-      <Primitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-surface p-6 shadow-xl">
+      <Primitive.Content
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement;
+        }}
+        onCloseAutoFocus={returnFocus}
+        className="fixed top-1/2 left-1/2 z-50 max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-surface p-6 shadow-xl"
+      >
         <Primitive.Title className="pr-10 text-lg font-semibold">{title}</Primitive.Title>
         <Primitive.Description className="mt-1 text-ink-muted">{description}</Primitive.Description>
         <div className="mt-5">{children}</div>

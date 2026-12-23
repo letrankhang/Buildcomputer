@@ -1,5 +1,6 @@
 "use client";
 
+import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,10 @@ import { toast } from "@/components/ui/toaster";
 import { ApiError } from "@/lib/api-error";
 import { logout, usePermissions, useSession } from "@/lib/session";
 
-export function AccountMenu() {
+const ITEM = "px-2";
+const NAME = "sr-only";
+
+export function AccountMenu({ inAdmin = false }: { inAdmin?: boolean }) {
   const status = useSession((session) => session.status);
   const isStaff = usePermissions().length > 0;
   const [leaving, setLeaving] = useState(false);
@@ -37,17 +41,31 @@ export function AccountMenu() {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-end">
-      {isStaff && (
+    <div className="flex items-center">
+      {isStaff && !inAdmin && (
         <Button asChild variant="ghost" size="sm">
-          <Link href="/admin">Quản trị</Link>
+          <Link href="/admin" title="Quản trị" className={ITEM}>
+            <LayoutDashboard aria-hidden className="size-5" />
+            <span className={NAME}>Quản trị</span>
+          </Link>
         </Button>
       )}
       <Button asChild variant="ghost" size="sm">
-        <Link href="/tai-khoan">Tài khoản</Link>
+        <Link href="/tai-khoan" title="Tài khoản" className={ITEM}>
+          <UserRound aria-hidden className="size-5" />
+          <span className={NAME}>Tài khoản</span>
+        </Link>
       </Button>
-      <Button variant="ghost" size="sm" loading={leaving} onClick={leave}>
-        Đăng xuất
+      <Button
+        variant="ghost"
+        size="sm"
+        title="Đăng xuất"
+        className={ITEM}
+        loading={leaving}
+        onClick={leave}
+      >
+        <LogOut aria-hidden className="size-5" />
+        <span className={NAME}>Đăng xuất</span>
       </Button>
     </div>
   );

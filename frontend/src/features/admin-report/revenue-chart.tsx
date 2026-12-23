@@ -12,7 +12,11 @@ export function RevenueChart({ bars }: { bars: RevenueBar[] }) {
   return (
     <div aria-hidden className="mt-4 h-64">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={bars} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+        <BarChart
+          accessibilityLayer={false}
+          data={bars}
+          margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
+        >
           <CartesianGrid vertical={false} stroke="var(--color-line)" />
           <XAxis dataKey="label" tick={tick} tickLine={false} minTickGap={16} />
           <YAxis

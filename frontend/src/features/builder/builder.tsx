@@ -148,7 +148,12 @@ function ChosenPart({ line, onReplace, onQuantity }: ChosenPartProps) {
               </Button>
             </>
           )}
-          <Button variant="ghost" size="sm" aria-label={`Bỏ ${name}`} onClick={() => onQuantity(0)}>
+          <Button
+            variant="remove"
+            size="sm"
+            aria-label={`Bỏ ${name}`}
+            onClick={() => onQuantity(0)}
+          >
             Bỏ
           </Button>
         </div>

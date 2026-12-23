@@ -36,7 +36,7 @@ function OrderContent({ order }: { order: Order }) {
       <Link href="/don-hang" className="text-sm underline">
         Tất cả đơn hàng
       </Link>
-      <h1 className="mt-2 text-3xl font-semibold wrap-anywhere">Đơn hàng {order.code}</h1>
+      <h1 className="mt-2 display text-[2rem] sm:text-5xl wrap-anywhere">Đơn hàng {order.code}</h1>
       <p className="mt-2 text-ink-muted">Đặt lúc {formatDateTime(order.createdAt)}</p>
       <p className="mt-2 font-medium">{ORDER_STATUSES[order.status]}</p>
       {order.assembly && order.status === "PROCESSING" && (

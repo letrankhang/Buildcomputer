@@ -21,7 +21,7 @@ export function Summary({ check, onChange, children }: SummaryProps) {
   return (
     <section
       aria-label="Tổng kết cấu hình"
-      className="h-fit rounded-panel border border-line p-4 lg:sticky lg:top-4"
+      className="h-fit rounded-panel bg-surface-muted p-5 lg:sticky lg:top-20"
     >
       <p className="flex justify-between gap-4 text-lg font-semibold">
         <span>Tổng tiền</span>

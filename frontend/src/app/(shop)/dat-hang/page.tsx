@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Đặt hàng", robots: { index: fals
 export default function CheckoutPage() {
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold">Đặt hàng</h1>
+      <h1 className="mb-6 display text-[2rem] sm:text-5xl">Đặt hàng</h1>
       <RequireLogin>
         <Checkout addAddress={<EditAddress />} />
       </RequireLogin>

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Đơn hàng của bạn", robots: { 
 export default function OrdersPage() {
   return (
     <>
-      <h1 className="mb-6 text-3xl font-semibold">Đơn hàng của bạn</h1>
+      <h1 className="mb-6 display text-[2rem] sm:text-5xl">Đơn hàng của bạn</h1>
       <RequireLogin>
         <OrderList />
       </RequireLogin>

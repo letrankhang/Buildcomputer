@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <section className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-semibold">Chính sách bảo mật</h1>
+      <h1 className="display text-[2rem] sm:text-5xl">Chính sách bảo mật</h1>
       <p className="mt-6">Nội dung đang được cập nhật.</p>
     </section>
   );

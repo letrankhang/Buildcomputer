@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFromAdminMenu } from "./register";
 
 test(
   "admin arranges the catalog and shares one list of sockets on a 360px screen",
@@ -40,7 +41,7 @@ test(
     );
     expect(overflow).toBe(0);
 
-    await page.getByRole("link", { name: "Thương hiệu" }).click();
+    await openFromAdminMenu(page, "Thương hiệu");
     await page.getByRole("button", { name: "Thêm thương hiệu" }).click();
     await dialog.getByLabel("Tên", { exact: true }).fill(`Hãng ${mark}`);
     await dialog.getByRole("button", { name: "Lưu" }).click();

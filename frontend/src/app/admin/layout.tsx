@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <RequireLogin>
-      <AdminFrame menu={<AccountMenu />}>{children}</AdminFrame>
+      <AdminFrame menu={<AccountMenu inAdmin />}>{children}</AdminFrame>
     </RequireLogin>
   );
 }
