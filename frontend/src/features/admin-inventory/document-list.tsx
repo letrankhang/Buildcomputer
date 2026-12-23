@@ -51,6 +51,9 @@ export function DocumentList() {
               </Link>
             </Button>
           ))}
+          <Button asChild variant="secondary">
+            <Link href="/admin/phieu-kho/chuyen-kho">Chuyển kho</Link>
+          </Button>
         </div>
       )}
       <form
@@ -98,7 +101,9 @@ export function DocumentList() {
                 <span>{STATUSES[document.status]}</span>
               </p>
               <p className="text-sm wrap-anywhere text-ink-muted">
-                {document.createdBy}, {formatDateTime(document.createdAt)}
+                {document.warehouse}
+                {document.toWarehouse && ` → ${document.toWarehouse}`}, {document.createdBy},{" "}
+                {formatDateTime(document.createdAt)}
                 {document.reason && `, ${document.reason}`}
               </p>
             </li>

@@ -30,6 +30,9 @@ export const getMovements = (params: Params) =>
 export const getDocuments = (params: Params) =>
   getPage<Schemas["PageResponseDocumentSummary"]>("/admin/stock-documents", params);
 
+export const onHandAt = (stock: Stock, warehouseId: number) =>
+  stock.warehouses.find((place) => place.warehouseId === warehouseId)?.onHand ?? 0;
+
 export async function setThreshold(variantId: number, lowThreshold: number): Promise<void> {
   await http.put(`/admin/stocks/${variantId}/threshold`, { lowThreshold });
 }
@@ -47,6 +50,28 @@ export async function saveDocument(
       ? await http.post<StockDocument>("/admin/stock-documents", body)
       : await http.put<StockDocument>(`/admin/stock-documents/${id}`, body);
   return saved.data;
+}
+
+export async function saveTransfer(
+  id: number | undefined,
+  body: Schemas["TransferRequest"],
+): Promise<StockDocument> {
+  const saved =
+    id === undefined
+      ? await http.post<StockDocument>("/admin/stock-transfers", body)
+      : await http.put<StockDocument>(`/admin/stock-transfers/${id}`, body);
+  return saved.data;
+}
+
+export async function saveWarehouse(
+  id: number | undefined,
+  body: Schemas["WarehouseRequest"],
+): Promise<void> {
+  if (id === undefined) {
+    await http.post("/admin/warehouses", body);
+  } else {
+    await http.put(`/admin/warehouses/${id}`, body);
+  }
 }
 
 export async function closeDocument(

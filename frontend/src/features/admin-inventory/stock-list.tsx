@@ -13,8 +13,10 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { LoadError } from "@/components/ui/load-error";
 import { Pagination } from "@/components/ui/pagination";
+import { Select } from "@/components/ui/select";
 import { showApiError } from "@/lib/form-error";
 import { usePermissions } from "@/lib/session";
+import { getWarehouses, warehousesKey } from "@/lib/warehouses";
 import { getStocks, setThreshold, type Stock, stockKey } from "./api";
 import { thresholdSchema } from "./schema";
 
@@ -25,6 +27,7 @@ export function StockList() {
   const filter = {
     q: search.get("q") ?? "",
     low: search.get("low") === "true",
+    warehouseId: search.get("kho") ?? "",
     page: Math.max(0, Number.parseInt(search.get("page") ?? "0", 10) || 0),
   };
   const stocks = useQuery({
@@ -33,17 +36,26 @@ export function StockList() {
     placeholderData: keepPreviousData,
   });
 
-  function show(q: string, low: boolean, page = 0) {
+  const warehouses = useQuery({ queryKey: warehousesKey, queryFn: getWarehouses });
+  const several = (warehouses.data?.length ?? 0) > 1;
+
+  function show({ q, low, warehouseId, page }: typeof filter) {
     const params = new URLSearchParams({ page: String(page) });
     if (q) params.set("q", q);
     if (low) params.set("low", "true");
+    if (warehouseId) params.set("kho", warehouseId);
     router.push(`/admin/kho?${params}`);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    show(String(form.get("q")).trim(), form.has("low"));
+    show({
+      q: String(form.get("q")).trim(),
+      low: form.has("low"),
+      warehouseId: String(form.get("warehouseId") ?? ""),
+      page: 0,
+    });
   }
 
   return (
@@ -55,7 +67,7 @@ export function StockList() {
         </Button>
       </div>
       <form
-        key={search.toString()}
+        key={`${search}-${several}`}
         method="get"
         role="search"
         onSubmit={submit}
@@ -64,6 +76,18 @@ export function StockList() {
         <div className="min-w-0 flex-1 basis-60">
           <Input label="Tên hoặc mã SKU" name="q" maxLength={100} defaultValue={filter.q} />
         </div>
+        {several && (
+          <div className="min-w-0 flex-1 basis-48">
+            <Select label="Có hàng ở kho" name="warehouseId" defaultValue={filter.warehouseId}>
+              <option value="">Mọi kho</option>
+              {warehouses.data?.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
         <div className="flex h-11 items-center">
           <Checkbox label="Chỉ hàng sắp hết" name="low" defaultChecked={filter.low} />
         </div>
@@ -102,6 +126,16 @@ export function StockList() {
                       {stock.name}
                       {stock.assembledFromParts && ", ghép từ linh kiện"}
                     </p>
+                    {several && stock.warehouses.length > 0 && (
+                      <ul aria-label={`${stock.sku} theo kho`} className="mt-1 text-sm">
+                        {stock.warehouses.map((place) => (
+                          <li key={place.warehouseId} className="wrap-anywhere">
+                            {place.warehouse}: {place.onHand}
+                            {place.reserved > 0 && `, giữ ${place.reserved}`}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </td>
                   <td className="py-3 pr-4">{stock.onHand}</td>
                   <td className="py-3 pr-4">{stock.reserved}</td>
@@ -127,7 +161,7 @@ export function StockList() {
           page={filter.page}
           size={stocks.data.size}
           total={stocks.data.total}
-          onChange={(page) => show(filter.q, filter.low, page)}
+          onChange={(page) => show({ ...filter, page })}
         />
       )}
     </>

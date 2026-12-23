@@ -1829,11 +1829,15 @@
             "type" : "integer"
           },
           "type" : {
-            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN" ],
+            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN", "TRANSFER" ],
             "type" : "string"
           },
           "version" : {
             "format" : "int32",
+            "type" : "integer"
+          },
+          "warehouseId" : {
+            "format" : "int64",
             "type" : "integer"
           }
         },
@@ -1883,16 +1887,30 @@
           "supplierName" : {
             "type" : "string"
           },
+          "toWarehouse" : {
+            "type" : "string"
+          },
+          "toWarehouseId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "type" : {
-            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN" ],
+            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN", "TRANSFER" ],
             "type" : "string"
           },
           "version" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "warehouse" : {
+            "type" : "string"
+          },
+          "warehouseId" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
-        "required" : [ "code", "createdAt", "createdBy", "id", "lines", "reason", "status", "type", "version" ],
+        "required" : [ "code", "createdAt", "createdBy", "id", "lines", "reason", "status", "type", "version", "warehouse", "warehouseId" ],
         "type" : "object"
       },
       "DocumentSummary" : {
@@ -1918,12 +1936,18 @@
             "enum" : [ "DRAFT", "APPROVED", "CANCELLED" ],
             "type" : "string"
           },
+          "toWarehouse" : {
+            "type" : "string"
+          },
           "type" : {
-            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN" ],
+            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN", "TRANSFER" ],
+            "type" : "string"
+          },
+          "warehouse" : {
             "type" : "string"
           }
         },
-        "required" : [ "code", "createdAt", "createdBy", "id", "reason", "status", "type" ],
+        "required" : [ "code", "createdAt", "createdBy", "id", "reason", "status", "type", "warehouse" ],
         "type" : "object"
       },
       "DocumentVersion" : {
@@ -2200,12 +2224,18 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "warehouses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarehouseQuantity"
+            },
+            "type" : "array"
+          },
           "warrantyMonths" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "name", "quantity", "serials", "sku", "variantId", "warrantyMonths" ],
+        "required" : [ "name", "quantity", "serials", "sku", "variantId", "warehouses", "warrantyMonths" ],
         "type" : "object"
       },
       "Handled" : {
@@ -2436,9 +2466,12 @@
           },
           "sku" : {
             "type" : "string"
+          },
+          "warehouse" : {
+            "type" : "string"
           }
         },
-        "required" : [ "after", "before", "createdAt", "createdBy", "documentCode", "documentId", "id", "quantity", "sku" ],
+        "required" : [ "after", "before", "createdAt", "createdBy", "documentCode", "documentId", "id", "quantity", "sku", "warehouse" ],
         "type" : "object"
       },
       "Option" : {
@@ -4637,12 +4670,18 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "warehouses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WarehouseStock"
+            },
+            "type" : "array"
+          },
           "warrantyMonths" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "assembledFromParts", "available", "low", "lowThreshold", "name", "onHand", "reserved", "sku", "variantId", "warrantyMonths" ],
+        "required" : [ "assembledFromParts", "available", "low", "lowThreshold", "name", "onHand", "reserved", "sku", "variantId", "warehouses", "warrantyMonths" ],
         "type" : "object"
       },
       "StoreSettings" : {
@@ -4925,6 +4964,54 @@
         "required" : [ "account", "amount", "bank", "content", "deadline", "owner" ],
         "type" : "object"
       },
+      "TransferLine" : {
+        "properties" : {
+          "quantity" : {
+            "format" : "int32",
+            "maximum" : 1000000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "variantId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "quantity", "variantId" ],
+        "type" : "object"
+      },
+      "TransferRequest" : {
+        "properties" : {
+          "fromWarehouseId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TransferLine"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "reason" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "toWarehouseId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "fromWarehouseId", "lines", "reason", "toWarehouseId" ],
+        "type" : "object"
+      },
       "UnsubscribeRequest" : {
         "properties" : {
           "token" : {
@@ -5092,6 +5179,92 @@
           }
         },
         "required" : [ "active", "comingSoon", "id", "listPrice", "name", "position", "price", "sku", "specs", "version" ],
+        "type" : "object"
+      },
+      "WarehouseChoice" : {
+        "properties" : {
+          "warehouseId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "warehouseId" ],
+        "type" : "object"
+      },
+      "WarehouseQuantity" : {
+        "properties" : {
+          "quantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "warehouse" : {
+            "type" : "string"
+          },
+          "warehouseId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "quantity", "warehouse", "warehouseId" ],
+        "type" : "object"
+      },
+      "WarehouseRequest" : {
+        "properties" : {
+          "address" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "\\P{Cc}*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "address", "name" ],
+        "type" : "object"
+      },
+      "WarehouseResponse" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "address", "id", "name" ],
+        "type" : "object"
+      },
+      "WarehouseStock" : {
+        "properties" : {
+          "available" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "onHand" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reserved" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "warehouse" : {
+            "type" : "string"
+          },
+          "warehouseId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "available", "onHand", "reserved", "warehouse", "warehouseId" ],
         "type" : "object"
       },
       "WarrantyItem" : {
@@ -5451,7 +5624,7 @@
         "tags" : [ "content-admin-controller" ]
       },
       "put" : {
-        "operationId" : "update_7",
+        "operationId" : "update_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6078,7 +6251,7 @@
         "tags" : [ "content-admin-controller" ]
       },
       "put" : {
-        "operationId" : "update_6",
+        "operationId" : "update_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6306,7 +6479,7 @@
     },
     "/api/v1/admin/build-templates" : {
       "get" : {
-        "operationId" : "all_3",
+        "operationId" : "all_4",
         "responses" : {
           "200" : {
             "content" : {
@@ -6335,7 +6508,7 @@
         "tags" : [ "template-controller" ]
       },
       "post" : {
-        "operationId" : "create_5",
+        "operationId" : "create_6",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -6401,7 +6574,7 @@
         "tags" : [ "template-controller" ]
       },
       "put" : {
-        "operationId" : "update_5",
+        "operationId" : "update_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6488,7 +6661,7 @@
     },
     "/api/v1/admin/bundles" : {
       "get" : {
-        "operationId" : "all_5",
+        "operationId" : "all_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -6549,7 +6722,7 @@
     },
     "/api/v1/admin/campaigns" : {
       "get" : {
-        "operationId" : "all_2",
+        "operationId" : "all_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "page",
@@ -6629,7 +6802,7 @@
     },
     "/api/v1/admin/campaigns/{id}" : {
       "put" : {
-        "operationId" : "update_4",
+        "operationId" : "update_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -6759,7 +6932,7 @@
     },
     "/api/v1/admin/carriers" : {
       "get" : {
-        "operationId" : "all_4",
+        "operationId" : "all_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -8312,6 +8485,52 @@
         "tags" : [ "order-admin-controller" ]
       }
     },
+    "/api/v1/admin/orders/{code}/warehouse" : {
+      "post" : {
+        "operationId" : "chooseWarehouse",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WarehouseChoice"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminOrderResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "order-admin-controller" ]
+      }
+    },
     "/api/v1/admin/products" : {
       "get" : {
         "operationId" : "search_2",
@@ -8389,7 +8608,7 @@
         "tags" : [ "product-admin-controller" ]
       },
       "post" : {
-        "operationId" : "create_4",
+        "operationId" : "create_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -8490,7 +8709,7 @@
         "tags" : [ "product-admin-controller" ]
       },
       "put" : {
-        "operationId" : "update_3",
+        "operationId" : "update_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -9303,7 +9522,7 @@
           "name" : "type",
           "required" : false,
           "schema" : {
-            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN" ],
+            "enum" : [ "RECEIPT", "ISSUE", "STOCKTAKE", "RETURN", "TRANSFER" ],
             "type" : "string"
           }
         }, {
@@ -9362,7 +9581,7 @@
         "tags" : [ "stock-controller" ]
       },
       "post" : {
-        "operationId" : "create_3",
+        "operationId" : "create_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -9435,7 +9654,7 @@
         "tags" : [ "stock-controller" ]
       },
       "put" : {
-        "operationId" : "update_2",
+        "operationId" : "update_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -9633,6 +9852,91 @@
         "tags" : [ "stock-controller" ]
       }
     },
+    "/api/v1/admin/stock-transfers" : {
+      "post" : {
+        "operationId" : "createTransfer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "stock-controller" ]
+      }
+    },
+    "/api/v1/admin/stock-transfers/{id}" : {
+      "put" : {
+        "operationId" : "updateTransfer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransferRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "stock-controller" ]
+      }
+    },
     "/api/v1/admin/stocks" : {
       "get" : {
         "operationId" : "stocks",
@@ -9654,6 +9958,14 @@
           "schema" : {
             "default" : false,
             "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "warehouseId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         }, {
           "in" : "query",
@@ -9745,7 +10057,7 @@
     },
     "/api/v1/admin/suppliers" : {
       "get" : {
-        "operationId" : "all_1",
+        "operationId" : "all_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -9774,7 +10086,7 @@
         "tags" : [ "supplier-controller" ]
       },
       "post" : {
-        "operationId" : "create_2",
+        "operationId" : "create_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -9840,7 +10152,7 @@
         "tags" : [ "supplier-controller" ]
       },
       "put" : {
-        "operationId" : "update_1",
+        "operationId" : "update_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -9963,7 +10275,7 @@
         "tags" : [ "account-admin-controller" ]
       },
       "post" : {
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -10036,7 +10348,7 @@
         "tags" : [ "account-admin-controller" ]
       },
       "patch" : {
-        "operationId" : "update_8",
+        "operationId" : "update_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -10248,6 +10560,120 @@
           }
         },
         "tags" : [ "product-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/warehouses" : {
+      "get" : {
+        "operationId" : "all_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WarehouseResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warehouse-controller" ]
+      },
+      "post" : {
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WarehouseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WarehouseResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warehouse-controller" ]
+      }
+    },
+    "/api/v1/admin/warehouses/{id}" : {
+      "put" : {
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WarehouseRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WarehouseResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "warehouse-controller" ]
       }
     },
     "/api/v1/admin/warranty-items" : {

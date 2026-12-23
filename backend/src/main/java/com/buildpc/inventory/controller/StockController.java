@@ -12,6 +12,7 @@ import com.buildpc.inventory.dto.DocumentVersion;
 import com.buildpc.inventory.dto.MovementResponse;
 import com.buildpc.inventory.dto.StockResponse;
 import com.buildpc.inventory.dto.ThresholdRequest;
+import com.buildpc.inventory.dto.TransferRequest;
 import com.buildpc.inventory.service.StockDocumentService;
 import com.buildpc.inventory.service.StockService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,10 +46,10 @@ public class StockController {
     @PreAuthorize("hasAuthority('stock:read')")
     public PageResponse<StockResponse> stocks(
             @RequestParam(defaultValue = "") @Size(max = 100) @Pattern(regexp = "\\P{Cc}*") String q,
-            @RequestParam(defaultValue = "false") boolean low,
+            @RequestParam(defaultValue = "false") boolean low, @RequestParam(required = false) Long warehouseId,
             @RequestParam(defaultValue = "0") @Min(0) @Max(100_000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return stocks.search(q, low, page, size);
+        return stocks.search(q, low, warehouseId, page, size);
     }
 
     @PutMapping("/stocks/{variantId}/threshold")
@@ -92,6 +93,19 @@ public class StockController {
     @PreAuthorize("hasAuthority('stock:write')")
     public DocumentResponse update(@PathVariable long id, @Valid @RequestBody DocumentRequest body) {
         return documents.update(id, body);
+    }
+
+    @PostMapping("/stock-transfers")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('stock:write')")
+    public DocumentResponse createTransfer(@CurrentUserId Long me, @Valid @RequestBody TransferRequest body) {
+        return documents.createTransfer(me, body);
+    }
+
+    @PutMapping("/stock-transfers/{id}")
+    @PreAuthorize("hasAuthority('stock:write')")
+    public DocumentResponse updateTransfer(@PathVariable long id, @Valid @RequestBody TransferRequest body) {
+        return documents.updateTransfer(id, body);
     }
 
     @PostMapping("/stock-documents/{id}/cancel")

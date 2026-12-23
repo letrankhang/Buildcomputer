@@ -66,12 +66,19 @@ class InventoryApiTest {
         "stock:read stock:approve,     POST,   stock-documents/1/cancel",
         "stock:read stock:write,       POST,   stock-documents/1/approve",
         "stock:read stock:approve,     GET,    suppliers",
+        "stock:read stock:approve,     POST,   stock-transfers",
+        "stock:read stock:approve,     PUT,    stock-transfers/1",
+        "stock:write stock:approve,    GET,    warehouses",
+        "stock:read stock:write,       POST,   warehouses",
+        "stock:read stock:write,       PUT,    warehouses/1",
         "stock:read stock:write,       POST,   suppliers",
         "stock:read stock:write,       PUT,    suppliers/1",
         "stock:read stock:write,       DELETE, suppliers/1",
     })
     void every_action_needs_its_own_permission(String permissions, String method, String path) throws Exception {
-        Object body = path.startsWith("suppliers") ? supplier("A") : path.endsWith("threshold")
+        Object body = path.startsWith("suppliers") ? supplier("A") : path.startsWith("warehouses")
+                ? Map.of("name", "A", "address", "") : path.startsWith("stock-transfers")
+                ? transfer(1, 2, mouse, 1) : path.endsWith("threshold")
                 ? Map.of("lowThreshold", 1) : path.endsWith("cancel") || path.endsWith("approve")
                 ? Map.of("version", 0) : document("RECEIPT", "", line(mouse, 1));
         assertThat(call(permissions, method, path, body).getStatus()).isEqualTo(403);
@@ -192,6 +199,63 @@ class InventoryApiTest {
     }
 
     @Test
+    void two_warehouses_cannot_share_a_name() throws Exception {
+        ok("POST", "warehouses", Map.of("name", "Kho " + mark, "address", "Quận 7"));
+        assertError(send("POST", "warehouses", Map.of("name", "KHO " + mark, "address", "")), 409, "WAREHOUSE_EXISTS");
+    }
+
+    @Test
+    void goods_move_between_warehouses_with_two_movements() throws Exception {
+        approve(ok("POST", "stock-documents", document("RECEIPT", "", line(mouse, 10))));
+        var main = jdbc.queryForObject("select min(id) from warehouse", Long.class);
+        var second = id(ok("POST", "warehouses", Map.of("name", "Kho " + mark, "address", "Quận 7")));
+        var draft = ok("POST", "stock-transfers", transfer(main, second, mouse, 9));
+        assertThat(perWarehouse(mouse)).containsExactly(10);
+        var form = new HashMap<>(transfer(main, second, mouse, 4));
+        form.put("version", version(draft));
+        approve(ok("PUT", "stock-transfers/" + id(draft), form));
+        assertThat(perWarehouse(mouse)).containsExactly(6, 4);
+        assertThat(stocks.available(List.of(mouse))).containsEntry(mouse, 10);
+        var history = ok("GET", "stock-movements?variantId=" + mouse, null);
+        assertThat(JsonPath.<List<Integer>>read(history, "$.items[*].quantity")).containsExactly(4, -4, 10);
+        assertThat(JsonPath.<String>read(history, "$.items[0].warehouse")).isEqualTo("Kho " + mark);
+
+        stocks.reserve("DH-" + mark, Map.of(mouse, 8));
+        var held = ok("POST", "stock-transfers", transfer(second, main, mouse, 3));
+        assertError(send("POST", "stock-documents/" + id(held) + "/approve", Map.of("version", 0)), 409,
+                "STOCK_NOT_ENOUGH");
+        assertThat(perWarehouse(mouse)).containsExactly(6, 4);
+
+        var listed = ok("GET", "stocks?warehouseId=" + second + "&q=" + mark, null);
+        assertThat(JsonPath.<List<Integer>>read(listed, "$.items[0].warehouses[*].available")).containsExactly(0, 2);
+        assertThat(JsonPath.<Integer>read(listed, "$.items[0].onHand")).isEqualTo(10);
+        assertThat(JsonPath.<Integer>read(ok("GET", "stocks?warehouseId=" + second, null), "$.total")).isEqualTo(1);
+    }
+
+    @Test
+    void a_count_and_a_receipt_belong_to_the_chosen_warehouse() throws Exception {
+        var second = id(ok("POST", "warehouses", Map.of("name", "Kho " + mark, "address", "")));
+        var receipt = document("RECEIPT", "", line(mouse, 5));
+        receipt.put("warehouseId", second);
+        approve(ok("POST", "stock-documents", receipt));
+        var count = document("STOCKTAKE", "Mất 1", line(mouse, 4));
+        count.put("warehouseId", second);
+        var saved = ok("POST", "stock-documents", count);
+        assertThat(JsonPath.<Integer>read(saved, "$.lines[0].expected")).isEqualTo(5);
+        approve(saved);
+        assertThat(perWarehouse(mouse)).containsExactly(4);
+    }
+
+    @Test
+    void impossible_transfers_are_refused() throws Exception {
+        var main = jdbc.queryForObject("select min(id) from warehouse", Long.class);
+        assertError(send("POST", "stock-transfers", transfer(main, main, mouse, 1)), 400, "SAME_WAREHOUSE");
+        assertError(send("POST", "stock-transfers", transfer(main, 999_999, mouse, 1)), 404, "NOT_FOUND");
+        assertThat(send("POST", "stock-transfers", transfer(main, 999_999, mouse, 0)).getStatus()).isEqualTo(400);
+        assertError(send("POST", "stock-documents", document("TRANSFER", "", line(mouse, 1))), 400, "DOCUMENT_TYPE");
+    }
+
+    @Test
     void used_suppliers_and_variants_cannot_be_deleted() throws Exception {
         ok("POST", "stock-documents", document("RECEIPT", "", line(mouse, 5)));
         assertError(send("DELETE", "suppliers/" + supplier, null), 409, "SUPPLIER_IN_USE");
@@ -228,6 +292,19 @@ class InventoryApiTest {
 
     private static Map<String, Object> line(long variantId, int quantity, String... serials) {
         return new HashMap<>(Map.of("variantId", variantId, "quantity", quantity, "serials", List.of(serials)));
+    }
+
+    private static Map<String, Object> transfer(long from, long to, long variantId, int quantity) {
+        return Map.of("fromWarehouseId", from, "toWarehouseId", to, "reason", "",
+                "lines", List.of(Map.of("variantId", variantId, "quantity", quantity)));
+    }
+
+    private List<Integer> perWarehouse(long variantId) {
+        var amounts = jdbc.queryForList("select on_hand from stock where variant_id = ? order by warehouse_id",
+                Integer.class, variantId);
+        assertThat(jdbc.queryForList("select sum(quantity)::int from stock_movement where variant_id = ? "
+                + "group by warehouse_id order by warehouse_id", Integer.class, variantId)).isEqualTo(amounts);
+        return amounts;
     }
 
     private static Map<String, Object> supplier(String name) {

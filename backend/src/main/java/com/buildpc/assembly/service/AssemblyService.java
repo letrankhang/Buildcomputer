@@ -109,6 +109,11 @@ public class AssemblyService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
+    public void lock(String code) {
+        tickets.lock(code);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
     public void hold(String code, boolean onHold) {
         tickets.lock(code).ifPresent(ticket -> ticket.setOnHold(onHold));
     }

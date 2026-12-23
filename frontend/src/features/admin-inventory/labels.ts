@@ -5,6 +5,7 @@ export const TYPES: Record<DocumentType, string> = {
   ISSUE: "Phiếu xuất",
   STOCKTAKE: "Phiếu kiểm kê",
   RETURN: "Phiếu hàng hoàn",
+  TRANSFER: "Phiếu chuyển kho",
 };
 
 export const NEW_TYPES = ["RECEIPT", "ISSUE", "STOCKTAKE"] as const;

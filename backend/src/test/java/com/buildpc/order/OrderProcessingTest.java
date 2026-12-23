@@ -97,6 +97,36 @@ class OrderProcessingTest {
     }
 
     @Test
+    void staff_choose_the_warehouse_and_missing_goods_are_brought_there() throws Exception {
+        var second = jdbc.queryForObject("insert into warehouse (name) values (?) returning id", Long.class, mark);
+        jdbc.update("insert into stock (warehouse_id, variant_id, on_hand) values (?, ?, 1)", second, mouse);
+        var code = orderIn(OrderStatus.PROCESSING);
+        assertThat(perWarehouse()).containsExactly("100/2", "1/0");
+        assertThat(call(staff, "POST", "/admin/orders/" + code + "/warehouse", Map.of("warehouseId", second),
+                "order:process").getStatus()).isEqualTo(403);
+        var chosen = ok(act(code, "warehouse", Map.of("warehouseId", second)));
+        assertThat(JsonPath.<List<Integer>>read(chosen, "$.goods[0].warehouses[*].quantity")).containsExactly(2);
+        assertThat(perWarehouse()).containsExactly("99/0", "2/2");
+        ok(act(code, "warehouse", Map.of("warehouseId", second)));
+        ok(act(code, "ship", ship(List.of("SN1", "SN2"))));
+        assertThat(perWarehouse()).containsExactly("99/0", "0/0");
+        assertError(act(code, "warehouse", Map.of("warehouseId", second)), 409, "ORDER_STATUS");
+        ok(act(code, "delivery-failed", REASON));
+        ok(act(code, "take-back", null));
+        assertThat(perWarehouse()).containsExactly("99/0", "2/0");
+    }
+
+    @Test
+    void goods_held_in_two_warehouses_leave_only_after_one_is_chosen() throws Exception {
+        jdbc.update("update stock set on_hand = 1 where variant_id = ?", mouse);
+        var second = jdbc.queryForObject("insert into warehouse (name) values (?) returning id", Long.class, mark);
+        jdbc.update("insert into stock (warehouse_id, variant_id, on_hand) values (?, ?, 1)", second, mouse);
+        var code = orderIn(OrderStatus.PROCESSING);
+        assertThat(perWarehouse()).containsExactly("1/1", "1/1");
+        assertError(act(code, "ship", ship(List.of("SN1", "SN2"))), 409, "WAREHOUSE_NOT_CHOSEN");
+    }
+
+    @Test
     void a_failed_delivery_brings_back_the_goods_the_serials_and_the_money() throws Exception {
         var code = orderIn(OrderStatus.PROCESSING);
         ok(act(code, "ship", ship(List.of("SN1", "SN2"))));
@@ -293,6 +323,12 @@ class OrderProcessingTest {
         entities.flush();
         var row = jdbc.queryForMap("select on_hand, reserved from stock where variant_id = ?", mouse);
         return List.of((Integer) row.get("on_hand"), (Integer) row.get("reserved"));
+    }
+
+    private List<String> perWarehouse() {
+        entities.flush();
+        return jdbc.queryForList("select on_hand || '/' || reserved from stock where variant_id = ? "
+                + "order by warehouse_id", String.class, mouse);
     }
 
     private long user(String role) {

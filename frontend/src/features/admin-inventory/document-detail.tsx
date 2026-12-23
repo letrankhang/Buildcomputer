@@ -18,6 +18,7 @@ import {
 } from "./api";
 import { DocumentForm } from "./document-form";
 import { STATUSES, TYPES } from "./labels";
+import { TransferForm } from "./transfer-form";
 
 export function DocumentDetail({ id }: { id: number }) {
   const [editing, setEditing] = useState(false);
@@ -39,7 +40,11 @@ export function DocumentDetail({ id }: { id: number }) {
       </h1>
       <p className="mt-1">{STATUSES[status]}</p>
       {editing && status === "DRAFT" ? (
-        <DocumentForm type={type} document={document.data} onSaved={() => setEditing(false)} />
+        type === "TRANSFER" ? (
+          <TransferForm document={document.data} onSaved={() => setEditing(false)} />
+        ) : (
+          <DocumentForm type={type} document={document.data} onSaved={() => setEditing(false)} />
+        )
       ) : (
         <>
           <Actions document={document.data} onEdit={() => setEditing(true)} />
@@ -97,8 +102,19 @@ function Actions({ document, onEdit }: { document: StockDocument; onEdit: () => 
 }
 
 function Content({ document }: { document: StockDocument }) {
-  const { supplierName, reason, createdBy, createdAt, approvedBy, approvedAt } = document;
+  const {
+    warehouse,
+    toWarehouse,
+    supplierName,
+    reason,
+    createdBy,
+    createdAt,
+    approvedBy,
+    approvedAt,
+  } = document;
   const facts = [
+    [toWarehouse ? "Từ kho" : "Kho", warehouse],
+    ["Đến kho", toWarehouse],
     ["Nhà cung cấp", supplierName],
     ["Lý do, ghi chú", reason],
     ["Người lập", `${createdBy}, ${formatDateTime(createdAt)}`],

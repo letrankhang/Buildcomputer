@@ -24,4 +24,8 @@ public class StockReservation {
         this.id = id;
         this.quantity = quantity;
     }
+
+    public void add(int more) {
+        quantity += more;
+    }
 }

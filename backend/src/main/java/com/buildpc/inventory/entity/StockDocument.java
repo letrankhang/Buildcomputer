@@ -49,8 +49,10 @@ public class StockDocument {
     @Column(nullable = false, length = 16)
     private DocumentStatus status = DocumentStatus.DRAFT;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private Long warehouseId;
+
+    private Long toWarehouseId;
 
     private Long supplierId;
 
@@ -101,6 +103,7 @@ public class StockDocument {
             case ISSUE -> "PX";
             case STOCKTAKE -> "KK";
             case RETURN -> "PH";
+            case TRANSFER -> "CK";
         };
         return prefix + "%06d".formatted(id);
     }
