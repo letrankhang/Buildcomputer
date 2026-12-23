@@ -1,0 +1,16 @@
+# Story của epic-s23-goi-y. Thứ tự bảng là thứ tự làm.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Khách nhận và so sánh các bộ PC ghép theo ngân sách"
+description = "Bộ ghép linh kiện dùng luật tương thích và tồn kho, API /builder/recommend, trang gợi ý so sánh ba phương án."
+verify = "BuildPlannerTest, BuildPlanApiTest qua; infra/verify-feature.sh goi-y-cau-hinh qua."
+covers = ["E23-REQ-01", "E23-REQ-02", "E23-REQ-03", "E23-REQ-04", "E23-REQ-05", "E23-REQ-06"]
+invariants = ["INV-3", "INV-8", "INV-10"]
+context = ["docs/Dac_ta_ky_thuat_ban_PC_Laptop.html", "docs/Dac_ta_he_thong_ban_PC_Laptop.html"]
+references = ["spec — docs/Dac_ta_ky_thuat_ban_PC_Laptop.html, id S23, api", "spec — docs/Dac_ta_he_thong_ban_PC_Laptop.html, mã BP-14 (thông minh)"]
+after = []
+hitl = false
+risk = "medium"
+refine = true

@@ -117,7 +117,7 @@ public class BuilderService {
         return PlainText.fold(part.offer().name() + " " + part.offer().sku());
     }
 
-    private static Part toPart(VariantPart part, int quantity, int available) {
+    static Part toPart(VariantPart part, int quantity, int available) {
         var offer = part.offer();
         return new Part(offer.variantId(), offer.name(), quantity, available, offer.onSale(), part.specs());
     }

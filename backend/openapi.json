@@ -688,6 +688,39 @@
         "required" : [ "inStock", "listPrice", "name", "price", "quantity", "slot", "slug", "variantId" ],
         "type" : "object"
       },
+      "BuildPlan" : {
+        "properties" : {
+          "check" : {
+            "$ref" : "#/components/schemas/BuildCheck"
+          },
+          "focus" : {
+            "enum" : [ "CPU", "MAINBOARD", "RAM", "GPU", "STORAGE", "PSU", "CASE", "COOLER" ],
+            "type" : "string"
+          },
+          "style" : {
+            "enum" : [ "BALANCED", "FOCUSED", "SAVING" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "check", "focus", "style" ],
+        "type" : "object"
+      },
+      "BuildPlans" : {
+        "properties" : {
+          "lowestTotal" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "plans" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BuildPlan"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "plans" ],
+        "type" : "object"
+      },
       "BuildRequest" : {
         "properties" : {
           "items" : {
@@ -3576,6 +3609,34 @@
           }
         },
         "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "RecommendRequest" : {
+        "properties" : {
+          "budget" : {
+            "format" : "int64",
+            "maximum" : 1000000000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "purpose" : {
+            "enum" : [ "GAMING", "OFFICE", "GRAPHICS", "STREAMING" ],
+            "type" : "string"
+          },
+          "ramGb" : {
+            "format" : "int32",
+            "maximum" : 256,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "storageGb" : {
+            "format" : "int32",
+            "maximum" : 16000,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "budget", "purpose", "ramGb", "storageGb" ],
         "type" : "object"
       },
       "RefundInfo" : {
@@ -10642,6 +10703,44 @@
           }
         },
         "tags" : [ "builder-controller" ]
+      }
+    },
+    "/api/v1/builder/recommend" : {
+      "post" : {
+        "operationId" : "recommend",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecommendRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BuildPlans"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "template-controller" ]
       }
     },
     "/api/v1/builder/suggestions" : {

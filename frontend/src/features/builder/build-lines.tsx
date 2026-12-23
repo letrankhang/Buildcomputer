@@ -11,7 +11,7 @@ export function BuildLines({ check }: { check: BuildCheck }) {
           className="flex flex-wrap justify-between gap-x-4 border-b border-line py-2"
         >
           <span className="min-w-0 wrap-anywhere">
-            {SLOTS[slot].label}: {name}
+            {name.startsWith(SLOTS[slot].label) ? name : `${SLOTS[slot].label}: ${name}`}
             {quantity > 1 && ` × ${quantity}`}
             {!inStock && <span className="text-danger"> (không đủ hàng)</span>}
           </span>

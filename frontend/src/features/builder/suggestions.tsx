@@ -12,9 +12,11 @@ import { priceField } from "@/lib/fields";
 import { http } from "@/lib/http";
 import { BuildLines } from "./build-lines";
 import { buildPath } from "./build-url";
+import { PlanList, type Wish } from "./plan-list";
 import { type BuildTemplate, PURPOSES } from "./purposes";
 
-type Wish = { purpose: string; budget: number };
+const RAM = [8, 16, 32, 64];
+const STORAGE = { 240: "240 GB", 500: "500 GB", 1000: "1 TB", 2000: "2 TB" };
 
 export function Suggestions() {
   const [wish, setWish] = useState<Wish>();
@@ -22,7 +24,11 @@ export function Suggestions() {
   const found = useQuery({
     queryKey: ["builder", "suggestions", wish],
     queryFn: async () =>
-      (await http.get<BuildTemplate[]>("/builder/suggestions", { params: wish })).data,
+      (
+        await http.get<BuildTemplate[]>("/builder/suggestions", {
+          params: { purpose: wish?.purpose, budget: wish?.budget },
+        })
+      ).data,
     enabled: wish !== undefined,
   });
 
@@ -32,7 +38,12 @@ export function Suggestions() {
     const budget = priceField(1).safeParse(form.get("budget"));
     setError(budget.error?.issues[0]?.message);
     if (budget.success) {
-      setWish({ purpose: String(form.get("purpose")), budget: budget.data });
+      setWish({
+        purpose: String(form.get("purpose")),
+        budget: budget.data,
+        ramGb: Number(form.get("ramGb")),
+        storageGb: Number(form.get("storageGb")),
+      });
     }
   }
 
@@ -58,26 +69,39 @@ export function Suggestions() {
           placeholder="20.000.000"
           error={error}
         />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Select label="RAM ít nhất" name="ramGb" defaultValue="16">
+            {RAM.map((size) => (
+              <option key={size} value={size}>
+                {size} GB
+              </option>
+            ))}
+          </Select>
+          <Select label="Ổ SSD ít nhất" name="storageGb" defaultValue="500">
+            {Object.entries(STORAGE).map(([size, text]) => (
+              <option key={size} value={size}>
+                {text}
+              </option>
+            ))}
+          </Select>
+        </div>
         <Button type="submit" className="self-start" loading={found.isFetching}>
           Tìm cấu hình
         </Button>
       </form>
+      {wish && <PlanList wish={wish} />}
+      {found.data && <h2 className="display mt-12 text-2xl sm:text-3xl">Bộ cửa hàng ghép sẵn</h2>}
       {found.error && <LoadError error={found.error} retry={() => void found.refetch()} />}
       <div role="status">
         {found.data?.length === 0 && (
-          <p className="mt-6">
-            Chưa có cấu hình mẫu nào còn hàng trong mức này.{" "}
-            <Link href="/build-pc" className="underline">
-              Tự chọn linh kiện
-            </Link>
-          </p>
+          <p className="mt-6">Chưa có cấu hình mẫu nào còn hàng trong mức này.</p>
         )}
       </div>
-      <ul className="mt-6 flex max-w-3xl flex-col gap-6">
+      <ul aria-label="Bộ cửa hàng ghép sẵn" className="mt-6 flex max-w-3xl flex-col gap-6">
         {found.data?.map(({ id, name, check }) => (
           <li key={id} className="rounded-panel bg-surface-muted p-5">
             <div className="flex flex-wrap justify-between gap-2">
-              <h2 className="text-lg font-semibold wrap-anywhere">{name}</h2>
+              <h3 className="text-lg font-semibold wrap-anywhere">{name}</h3>
               <span className="text-lg font-semibold">{formatMoney(check.total)}</span>
             </div>
             <BuildLines check={check} />
