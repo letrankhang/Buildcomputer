@@ -131,6 +131,18 @@ public class OrderProcessing {
         return views.forStaff(order);
     }
 
+    // Why: the ticket is locked too, because its parts can leave the warehouse at the same moment.
+    @Transactional
+    public AdminOrderResponse chooseWarehouse(Actor actor, String code, long warehouseId) {
+        var order = lock(code);
+        if (!Set.of(OrderStatus.PENDING, OrderStatus.PROCESSING).contains(order.getStatus())) {
+            throw OrderException.wrongStatus();
+        }
+        assembly.lock(code);
+        documents.shipFrom(accounts.email(actor.userId()), code, warehouseId);
+        return views.forStaff(order);
+    }
+
     @Transactional
     public AdminOrderResponse requestParcelAgain(String code) {
         var order = lock(code);

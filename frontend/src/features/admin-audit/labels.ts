@@ -90,6 +90,7 @@ const VALUES: Record<string, string> = {
   RECEIPT: "Phiếu nhập",
   ISSUE: "Phiếu xuất",
   STOCKTAKE: "Phiếu kiểm kê",
+  TRANSFER: "Phiếu chuyển kho",
 };
 
 export const showValue = (value: string | undefined | null) =>

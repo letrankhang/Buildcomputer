@@ -11,6 +11,7 @@ import com.buildpc.order.dto.PaymentRequest;
 import com.buildpc.order.dto.ReasonRequest;
 import com.buildpc.order.dto.ShipRequest;
 import com.buildpc.order.dto.TrackingRequest;
+import com.buildpc.order.dto.WarehouseChoice;
 import com.buildpc.order.service.OrderProcessing;
 import com.buildpc.order.service.OrderReceipt;
 import jakarta.servlet.http.HttpServletRequest;
@@ -73,6 +74,13 @@ public class OrderAdminController {
     public AdminOrderResponse payment(@CurrentUserId Long me, HttpServletRequest http,
             @PathVariable String code, @Valid @RequestBody PaymentRequest body) {
         return orders.confirmPayment(actor(me, http), code, body.note());
+    }
+
+    @PostMapping("/{code}/warehouse")
+    @PreAuthorize(STOCK)
+    public AdminOrderResponse chooseWarehouse(@CurrentUserId Long me, HttpServletRequest http,
+            @PathVariable String code, @Valid @RequestBody WarehouseChoice body) {
+        return orders.chooseWarehouse(actor(me, http), code, body.warehouseId());
     }
 
     @PostMapping("/{code}/ship")

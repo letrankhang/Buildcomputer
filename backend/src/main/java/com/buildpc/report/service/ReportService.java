@@ -36,7 +36,7 @@ public class ReportService {
         var today = LocalDate.now(clock.withZone(SHOP));
         var month = orders.revenue(today.withDayOfMonth(1), today, RevenuePeriod.DAY);
         return new Dashboard(month.getLast().revenue(), total(month, RevenuePoint::revenue), orders.placedOn(today),
-                orders.queues(), stocks.search("", true, 0, 1).total(), invoices.failed(), contacts.waiting(),
+                orders.queues(), stocks.search("", true, null, 0, 1).total(), invoices.failed(), contacts.waiting(),
                 chats.waiting(),
                 orders.latest(LATEST));
     }

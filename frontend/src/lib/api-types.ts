@@ -44,7 +44,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["article"];
-        put: operations["update_7"];
+        put: operations["update_8"];
         post?: never;
         delete: operations["deleteArticle"];
         options?: never;
@@ -236,7 +236,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_6"];
+        put: operations["update_7"];
         post?: never;
         delete: operations["deleteBanner"];
         options?: never;
@@ -299,9 +299,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["all_3"];
+        get: operations["all_4"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -316,7 +316,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_5"];
+        put: operations["update_6"];
         post?: never;
         delete: operations["delete_3"];
         options?: never;
@@ -347,7 +347,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["all_5"];
+        get: operations["all_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -379,7 +379,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["all_2"];
+        get: operations["all_3"];
         put?: never;
         post: operations["add_2"];
         delete?: never;
@@ -396,7 +396,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_4"];
+        put: operations["update_5"];
         post?: never;
         delete?: never;
         options?: never;
@@ -459,7 +459,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["all_4"];
+        get: operations["all_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -996,6 +996,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{code}/warehouse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["chooseWarehouse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/products": {
         parameters: {
             query?: never;
@@ -1005,7 +1021,7 @@ export interface paths {
         };
         get: operations["search_2"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1020,7 +1036,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["get_2"];
-        put: operations["update_3"];
+        put: operations["update_4"];
         post?: never;
         delete: operations["delete_2"];
         options?: never;
@@ -1261,7 +1277,7 @@ export interface paths {
         };
         get: operations["documents"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1276,7 +1292,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["document"];
-        put: operations["update_2"];
+        put: operations["update_3"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1332,6 +1348,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/stock-transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/stock-transfers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateTransfer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/stocks": {
         parameters: {
             query?: never;
@@ -1371,9 +1419,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["all_1"];
+        get: operations["all_2"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1388,7 +1436,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_1"];
+        put: operations["update_2"];
         post?: never;
         delete: operations["delete_1"];
         options?: never;
@@ -1405,7 +1453,7 @@ export interface paths {
         };
         get: operations["search_1"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1425,7 +1473,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_8"];
+        patch: operations["update_9"];
         trace?: never;
     };
     "/api/v1/admin/users/{id}/lock": {
@@ -1471,6 +1519,38 @@ export interface paths {
         put: operations["updateVariant"];
         post?: never;
         delete: operations["deleteVariant"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/warehouses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["all_1"];
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/warehouses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update_1"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3255,9 +3335,11 @@ export interface components {
             /** Format: int64 */
             supplierId?: number;
             /** @enum {string} */
-            type: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN";
+            type: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN" | "TRANSFER";
             /** Format: int32 */
             version?: number;
+            /** Format: int64 */
+            warehouseId?: number;
         };
         DocumentResponse: {
             /** Format: date-time */
@@ -3276,10 +3358,16 @@ export interface components {
             /** Format: int64 */
             supplierId?: number;
             supplierName?: string;
+            toWarehouse?: string;
+            /** Format: int64 */
+            toWarehouseId?: number;
             /** @enum {string} */
-            type: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN";
+            type: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN" | "TRANSFER";
             /** Format: int32 */
             version: number;
+            warehouse: string;
+            /** Format: int64 */
+            warehouseId: number;
         };
         DocumentSummary: {
             code: string;
@@ -3291,8 +3379,10 @@ export interface components {
             reason: string;
             /** @enum {string} */
             status: "DRAFT" | "APPROVED" | "CANCELLED";
+            toWarehouse?: string;
             /** @enum {string} */
-            type: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN";
+            type: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN" | "TRANSFER";
+            warehouse: string;
         };
         DocumentVersion: {
             /** Format: int32 */
@@ -3393,6 +3483,7 @@ export interface components {
             sku: string;
             /** Format: int64 */
             variantId: number;
+            warehouses: components["schemas"]["WarehouseQuantity"][];
             /** Format: int32 */
             warrantyMonths: number;
         };
@@ -3475,6 +3566,7 @@ export interface components {
             /** Format: int32 */
             quantity: number;
             sku: string;
+            warehouse: string;
         };
         Option: {
             /** Format: int32 */
@@ -4276,6 +4368,7 @@ export interface components {
             sku: string;
             /** Format: int64 */
             variantId: number;
+            warehouses: components["schemas"]["WarehouseStock"][];
             /** Format: int32 */
             warrantyMonths: number;
         };
@@ -4366,6 +4459,22 @@ export interface components {
             deadline: string;
             owner: string;
         };
+        TransferLine: {
+            /** Format: int32 */
+            quantity: number;
+            /** Format: int64 */
+            variantId: number;
+        };
+        TransferRequest: {
+            /** Format: int64 */
+            fromWarehouseId: number;
+            lines: components["schemas"]["TransferLine"][];
+            reason: string;
+            /** Format: int64 */
+            toWarehouseId: number;
+            /** Format: int32 */
+            version?: number;
+        };
         UnsubscribeRequest: {
             /** Format: uuid */
             token: string;
@@ -4430,6 +4539,38 @@ export interface components {
             };
             /** Format: int32 */
             version: number;
+        };
+        WarehouseChoice: {
+            /** Format: int64 */
+            warehouseId: number;
+        };
+        WarehouseQuantity: {
+            /** Format: int32 */
+            quantity: number;
+            warehouse: string;
+            /** Format: int64 */
+            warehouseId: number;
+        };
+        WarehouseRequest: {
+            address: string;
+            name: string;
+        };
+        WarehouseResponse: {
+            address: string;
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        WarehouseStock: {
+            /** Format: int32 */
+            available: number;
+            /** Format: int32 */
+            onHand: number;
+            /** Format: int32 */
+            reserved: number;
+            warehouse: string;
+            /** Format: int64 */
+            warehouseId: number;
         };
         WarrantyItem: {
             /** @description False once the goods were given back or replaced */
@@ -4629,7 +4770,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -5093,7 +5234,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -5317,7 +5458,7 @@ export interface operations {
             };
         };
     };
-    all_3: {
+    all_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -5346,7 +5487,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -5379,7 +5520,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -5476,7 +5617,7 @@ export interface operations {
             };
         };
     };
-    all_5: {
+    all_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -5534,7 +5675,7 @@ export interface operations {
             };
         };
     };
-    all_2: {
+    all_3: {
         parameters: {
             query?: {
                 page?: number;
@@ -5597,7 +5738,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -5717,7 +5858,7 @@ export interface operations {
             };
         };
     };
-    all_4: {
+    all_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -6958,6 +7099,41 @@ export interface operations {
             };
         };
     };
+    chooseWarehouse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarehouseChoice"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOrderResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     search_2: {
         parameters: {
             query?: {
@@ -6993,7 +7169,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -7057,7 +7233,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -7712,7 +7888,7 @@ export interface operations {
     documents: {
         parameters: {
             query?: {
-                type?: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN";
+                type?: "RECEIPT" | "ISSUE" | "STOCKTAKE" | "RETURN" | "TRANSFER";
                 status?: "DRAFT" | "APPROVED" | "CANCELLED";
                 page?: number;
                 size?: number;
@@ -7743,7 +7919,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -7807,7 +7983,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -7945,11 +8121,80 @@ export interface operations {
             };
         };
     };
+    createTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    updateTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
     stocks: {
         parameters: {
             query?: {
                 q?: string;
                 low?: boolean;
+                warehouseId?: number;
                 page?: number;
                 size?: number;
             };
@@ -8012,7 +8257,7 @@ export interface operations {
             };
         };
     };
-    all_1: {
+    all_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -8041,7 +8286,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -8074,7 +8319,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -8173,7 +8418,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -8237,7 +8482,7 @@ export interface operations {
             };
         };
     };
-    update_8: {
+    update_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -8394,6 +8639,103 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    all_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarehouseResponse"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarehouseRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarehouseResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarehouseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarehouseResponse"];
+                };
             };
             /** @description Error */
             default: {

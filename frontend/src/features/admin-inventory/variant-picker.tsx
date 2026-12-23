@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { errorMessage } from "@/lib/form-error";
-import { getStocks, type Stock } from "./api";
+import { getStocks, onHandAt, type Stock } from "./api";
 
-export function VariantPicker({ onPick }: { onPick: (stock: Stock) => void }) {
+type VariantPickerProps = { warehouseId: number; onPick: (stock: Stock) => void };
+
+export function VariantPicker({ warehouseId, onPick }: VariantPickerProps) {
   const [text, setText] = useState("");
   const search = useMutation({ mutationFn: (q: string) => getStocks({ q, size: 8 }) });
 
@@ -62,7 +64,7 @@ export function VariantPicker({ onPick }: { onPick: (stock: Stock) => void }) {
                 className="w-full rounded-control px-2 py-2 text-left wrap-anywhere hover:bg-surface-muted"
               >
                 <span className="font-medium">{stock.sku}</span> {stock.name}
-                <span className="text-sm text-ink-muted">, tồn {stock.onHand}</span>
+                <span className="text-sm text-ink-muted">, tồn {onHandAt(stock, warehouseId)}</span>
               </button>
             </li>
           ))}

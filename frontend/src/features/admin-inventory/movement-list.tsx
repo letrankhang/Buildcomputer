@@ -51,7 +51,7 @@ export function MovementList() {
                 <Link href={`/admin/phieu-kho/${movement.documentId}`} className="underline">
                   {movement.documentCode}
                 </Link>
-                , {movement.createdBy}, {formatDateTime(movement.createdAt)}
+                , {movement.warehouse}, {movement.createdBy}, {formatDateTime(movement.createdAt)}
               </p>
             </li>
           ))}

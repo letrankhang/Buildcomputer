@@ -40,6 +40,8 @@ class ReservationConcurrencyTest {
     void tearDown() {
         jdbc.update("delete from stock_reservation where reference like ?", mark.substring(0, 20) + "%");
         jdbc.update("delete from open_sale");
+        jdbc.update("delete from stock where warehouse_id in (select id from warehouse where name = ?)", mark);
+        jdbc.update("delete from warehouse where name = ?", mark);
         jdbc.update("delete from product_variant where sku like ?", "%" + mark);
         jdbc.update("delete from product where slug like ?", "%" + mark);
         jdbc.update("delete from brand where slug like ?", "%" + mark);
@@ -57,6 +59,18 @@ class ReservationConcurrencyTest {
         assertThat(successes(40, i -> i % 2 == 0 ? Map.of(first, 1, second, 1) : Map.of(second, 1, first, 1)))
                 .isEqualTo(6);
         assertThat(stocks.available(List.of(first, second))).containsEntry(first, 4).containsEntry(second, 0);
+    }
+
+    @Test
+    void two_warehouses_together_never_sell_more_than_they_have() throws Exception {
+        var other = jdbc.queryForObject("insert into warehouse (name) values (?) returning id", Long.class, mark);
+        jdbc.update("insert into stock (warehouse_id, variant_id, on_hand) values (?, ?, 5), (?, ?, 11)",
+                other, first, other, second);
+        assertThat(successes(80, i -> i % 2 == 0 ? Map.of(first, 2, second, 1) : Map.of(first, 1, second, 2)))
+                .isBetween(9L, 11L);
+        assertThat(stocks.available(List.of(first)).get(first)).isBetween(0, 1);
+        assertThat(jdbc.queryForObject("select sum(quantity) from stock_reservation where variant_id = ?",
+                Integer.class, first)).isEqualTo(15 - stocks.available(List.of(first)).get(first));
     }
 
     private long successes(int buyers, java.util.function.IntFunction<Map<Long, Integer>> order) throws Exception {

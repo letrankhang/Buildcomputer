@@ -12,7 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 public interface StockReservationRepository extends JpaRepository<StockReservation, ReservationId> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select r from StockReservation r where r.id.reference = :reference order by r.id.variantId")
+    @Query("select r from StockReservation r where r.id.reference = :reference order by r.id.variantId, r.id.warehouseId")
     List<StockReservation> lockByReference(String reference);
 
     List<StockReservation> findByIdReference(String reference);

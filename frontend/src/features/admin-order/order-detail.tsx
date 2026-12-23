@@ -11,6 +11,7 @@ import { type AdminOrder, adminOrderKey, getOrder } from "./api";
 import { AssemblyTicket } from "./assembly-ticket";
 import { OrderActions } from "./order-actions";
 import { ParcelPanel } from "./parcel-panel";
+import { WarehousePanel } from "./warehouse-panel";
 
 const ONLINE_OUTCOMES: Record<AdminOrder["onlinePayments"][number]["outcome"], string> = {
   ACCEPTED: "đã ghi nhận",
@@ -48,6 +49,7 @@ export function OrderDetail({ code }: { code: string }) {
         {PAYMENT_STATUSES[order.data.order.paymentStatus]}
       </p>
       <OrderActions data={order.data} />
+      <WarehousePanel data={order.data} />
       <ParcelPanel data={order.data} />
       {order.data.order.assembly && <AssemblyTicket code={code} />}
       <Content data={order.data} />

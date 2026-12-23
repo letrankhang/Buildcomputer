@@ -50,9 +50,9 @@ public class StockMovement {
     @Column(nullable = false)
     private Instant createdAt;
 
-    public StockMovement(StockDocument document, long variantId, int quantity, int afterQty, String createdBy,
-            Instant createdAt) {
-        this.warehouseId = document.getWarehouseId();
+    public StockMovement(StockDocument document, long warehouseId, long variantId, int quantity, int afterQty,
+            String createdBy, Instant createdAt) {
+        this.warehouseId = warehouseId;
         this.document = document;
         this.variantId = variantId;
         this.quantity = quantity;

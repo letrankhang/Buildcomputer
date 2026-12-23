@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
@@ -14,11 +14,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toaster";
 import { showApiError } from "@/lib/form-error";
 import { formatNumber } from "@/lib/format";
+import { getWarehouses, type Warehouse, warehousesKey } from "@/lib/warehouses";
 import {
   documentKey,
   documentsKey,
   type DocumentType,
   getSuppliers,
+  onHandAt,
   saveDocument,
   type StockDocument,
   suppliersKey,
@@ -29,6 +31,7 @@ import { VariantPicker } from "./variant-picker";
 
 const HELP: Record<DocumentType, string> = {
   RETURN: "",
+  TRANSFER: "",
   RECEIPT: "Tồn kho chỉ tăng sau khi phiếu được duyệt.",
   ISSUE: "Hàng có bảo hành cần đủ serial thì mới duyệt được.",
   STOCKTAKE: "Nhập số đếm được. Khi duyệt, hệ thống cộng hoặc trừ phần chênh lệch.",
@@ -59,7 +62,24 @@ type DocumentFormProps = {
   onSaved: (saved: StockDocument) => void;
 };
 
-export function DocumentForm({ type, document, onSaved }: DocumentFormProps) {
+export function DocumentForm(props: DocumentFormProps) {
+  const warehouses = useQuery({ queryKey: warehousesKey, queryFn: getWarehouses });
+  if (warehouses.error) {
+    return <LoadError error={warehouses.error} retry={() => void warehouses.refetch()} />;
+  }
+  return warehouses.data ? (
+    <DocumentFields warehouses={warehouses.data} {...props} />
+  ) : (
+    <p className="mt-6 text-ink-muted">Đang tải…</p>
+  );
+}
+
+function DocumentFields({
+  type,
+  document,
+  warehouses,
+  onSaved,
+}: DocumentFormProps & { warehouses: Warehouse[] }) {
   const queryClient = useQueryClient();
   const suppliers = useQuery({
     queryKey: suppliersKey,
@@ -75,6 +95,7 @@ export function DocumentForm({ type, document, onSaved }: DocumentFormProps) {
   } = useForm({
     resolver: zodResolver(documentSchema(type)),
     defaultValues: {
+      warehouseId: String(document?.warehouseId ?? warehouses[0]?.id),
       supplierId: String(document?.supplierId ?? ""),
       reason: document?.reason ?? "",
       lines: (document?.lines ?? []).map((line) => ({
@@ -86,6 +107,7 @@ export function DocumentForm({ type, document, onSaved }: DocumentFormProps) {
     },
   });
   const { fields, append, remove } = useFieldArray({ control, name: "lines" });
+  const warehouseId = Number(useWatch({ control, name: "warehouseId" }));
 
   const submit = handleSubmit(async ({ lines, ...values }) => {
     try {
@@ -120,6 +142,15 @@ export function DocumentForm({ type, document, onSaved }: DocumentFormProps) {
   return (
     <form method="post" onSubmit={submit} noValidate className="mt-4 flex max-w-2xl flex-col gap-4">
       <p className="text-ink-muted">{HELP[type]}</p>
+      {warehouses.length > 1 && (
+        <Select label="Kho" {...register("warehouseId")}>
+          {warehouses.map(({ id, name }) => (
+            <option key={id} value={id}>
+              {name}
+            </option>
+          ))}
+        </Select>
+      )}
       {usable && (
         <Select label="Nhà cung cấp" error={errors.supplierId?.message} {...register("supplierId")}>
           <option value="">Chọn nhà cung cấp</option>
@@ -138,6 +169,7 @@ export function DocumentForm({ type, document, onSaved }: DocumentFormProps) {
         {...register("reason")}
       />
       <VariantPicker
+        warehouseId={warehouseId}
         onPick={(stock) => {
           if (!fields.some(({ variantId }) => variantId === stock.variantId)) {
             append({
@@ -145,7 +177,7 @@ export function DocumentForm({ type, document, onSaved }: DocumentFormProps) {
               sku: stock.sku,
               name: stock.name,
               warrantyMonths: stock.warrantyMonths,
-              quantity: type === "STOCKTAKE" ? String(stock.onHand) : "1",
+              quantity: type === "STOCKTAKE" ? String(onHandAt(stock, warehouseId)) : "1",
               unitCost: "",
               serials: "",
             });

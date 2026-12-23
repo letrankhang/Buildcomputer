@@ -31,7 +31,7 @@ public class BundleService {
     @Transactional
     public void define(long variantId, Map<Long, Integer> components) {
         requireNoOpenOrder(variantId);
-        if (stocks.onHand(List.of(variantId)).get(variantId) > 0) {
+        if (stocks.hasAny(variantId)) {
             throw InventoryException.conflict("BUNDLE_HAS_STOCK",
                     "Mẫu PC này còn tồn riêng. Hãy xuất hết trước khi chuyển sang ghép từ linh kiện");
         }
