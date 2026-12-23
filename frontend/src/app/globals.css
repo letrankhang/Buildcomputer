@@ -74,6 +74,9 @@
     font-family: var(--font-display);
   }
 
+  html:has([data-chat]) {
+    scroll-padding-bottom: 5.5rem;
+  }
   @media (width >= 64rem) {
     html {
       scroll-padding-top: 7.5rem;

@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.function.ToLongFunction;
 
+import com.buildpc.chat.service.ChatService;
 import com.buildpc.contact.service.ContactService;
 import com.buildpc.inventory.service.StockService;
 import com.buildpc.invoice.service.EInvoiceService;
@@ -28,6 +29,7 @@ public class ReportService {
     private final StockService stocks;
     private final EInvoiceService invoices;
     private final ContactService contacts;
+    private final ChatService chats;
     private final Clock clock;
 
     public Dashboard dashboard() {
@@ -35,6 +37,7 @@ public class ReportService {
         var month = orders.revenue(today.withDayOfMonth(1), today, RevenuePeriod.DAY);
         return new Dashboard(month.getLast().revenue(), total(month, RevenuePoint::revenue), orders.placedOn(today),
                 orders.queues(), stocks.search("", true, 0, 1).total(), invoices.failed(), contacts.waiting(),
+                chats.waiting(),
                 orders.latest(LATEST));
     }
 

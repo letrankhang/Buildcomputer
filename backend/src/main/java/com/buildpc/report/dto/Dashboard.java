@@ -8,5 +8,6 @@ import jakarta.validation.constraints.NotNull;
 
 public record Dashboard(@NotNull Long revenueToday, @NotNull Long revenueThisMonth, @NotNull Long ordersToday,
         @NotNull OrderQueues queues, @NotNull Long lowStock, @NotNull Long failedInvoices, @NotNull Long newContacts,
+        @NotNull Long waitingChats,
         @NotNull List<OrderSummary> latestOrders) {
 }

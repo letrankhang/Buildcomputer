@@ -41,6 +41,7 @@ const GROUPS = [
   {
     title: "Khách và nội dung",
     links: [
+      { href: "/admin/chat", label: "Chat", permission: "chat:reply" },
       { href: "/admin/lien-he", label: "Liên hệ", permission: "contact:manage" },
       { href: "/admin/danh-gia", label: "Đánh giá", permission: "review:moderate" },
       { href: "/admin/email", label: "Email khuyến mãi", permission: "campaign:send" },

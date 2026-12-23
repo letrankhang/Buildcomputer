@@ -41,6 +41,8 @@ class SecurityConfig {
                                 "/api/v1/marketing/unsubscribe",
                                 "/api/v1/webhooks/payments/{provider}").permitAll()
                         .requestMatchers("/api/v1/fake-gateway/{reference}").permitAll()
+                        // Why: a browser cannot send a header here, so the token comes as the first message.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/chat").permitAll()
                         .requestMatchers("/api/v1/cart", "/api/v1/cart/items", "/api/v1/cart/items/{variantId}")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh",

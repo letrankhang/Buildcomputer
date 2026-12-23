@@ -40,7 +40,8 @@ function Today() {
   if (!numbers.data) {
     return <p className="mt-4 text-ink-muted">Đang tải…</p>;
   }
-  const { queues, latestOrders, lowStock, failedInvoices, newContacts } = numbers.data;
+  const { queues, latestOrders, lowStock, failedInvoices, newContacts, waitingChats } =
+    numbers.data;
   const facts = [
     ["Doanh thu hôm nay", formatMoney(numbers.data.revenueToday)],
     ["Doanh thu tháng này", formatMoney(numbers.data.revenueThisMonth)],
@@ -51,6 +52,7 @@ function Today() {
     ["đơn chờ xuất kho", queues.toShip, "/admin/don-hang?view=PROCESSING"],
     ["khách xin hủy đơn", queues.cancelRequests, "/admin/don-hang?view=CANCEL_REQUESTED"],
     ["khoản chờ hoàn tiền", queues.refunds, "/admin/don-hang?view=REFUND_WAITING"],
+    ["khách chờ trả lời chat", waitingChats, "/admin/chat"],
     ["liên hệ của khách chưa xử lý", newContacts, "/admin/lien-he"],
     ["hóa đơn điện tử bị lỗi", failedInvoices, "/admin/hoa-don?status=FAILED"],
     ["sản phẩm sắp hết hàng", lowStock, "/admin/kho?low=true"],

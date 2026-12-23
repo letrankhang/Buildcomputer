@@ -12,10 +12,7 @@ export function CompareBar() {
     return null;
   }
   return (
-    <section
-      aria-label="Danh sách so sánh"
-      className="sticky bottom-0 border-t border-line bg-surface"
-    >
+    <section aria-label="Danh sách so sánh" className="border-t border-line bg-surface">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
         <p className="min-w-0 flex-1 basis-60 truncate">
           {products.map(({ name }) => name).join(", ")}

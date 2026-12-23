@@ -12,9 +12,13 @@ public class WebOriginGuard {
     private final SecurityProperties properties;
 
     public void check(String origin) {
-        if (origin == null || !properties.webOrigins().contains(origin)) {
+        if (!allows(origin)) {
             throw new ForeignOriginException();
         }
+    }
+
+    public boolean allows(String origin) {
+        return origin != null && properties.webOrigins().contains(origin);
     }
 
     private static class ForeignOriginException extends ApiException {

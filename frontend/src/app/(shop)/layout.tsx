@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { AccountMenu } from "@/features/auth/account-menu";
 import { CartLink } from "@/features/cart/cart-link";
+import { ChatWidget } from "@/features/chat/chat-widget";
 import { getCategories, getShopInfo } from "@/features/shop/catalog";
 import { CompareBar } from "@/features/shop/compare-bar";
 import { SearchBox } from "@/features/shop/search-box";
@@ -64,7 +65,10 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
       >
         {children}
       </main>
-      <CompareBar />
+      <div className="sticky bottom-0 z-20">
+        <ChatWidget />
+        <CompareBar />
+      </div>
       <ShopFooter shop={shop} />
     </div>
   );
