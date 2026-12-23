@@ -1112,6 +1112,96 @@
         "required" : [ "field" ],
         "type" : "object"
       },
+      "ChatDetail" : {
+        "properties" : {
+          "chat" : {
+            "$ref" : "#/components/schemas/ChatSummary"
+          },
+          "thread" : {
+            "$ref" : "#/components/schemas/ChatThread"
+          }
+        },
+        "required" : [ "chat", "thread" ],
+        "type" : "object"
+      },
+      "ChatMessage" : {
+        "properties" : {
+          "author" : {
+            "type" : "string"
+          },
+          "clientKey" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "content" : {
+            "type" : "string"
+          },
+          "fromShop" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sentAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "clientKey", "content", "fromShop", "id", "sentAt" ],
+        "type" : "object"
+      },
+      "ChatSummary" : {
+        "properties" : {
+          "assignee" : {
+            "type" : "string"
+          },
+          "customerEmail" : {
+            "type" : "string"
+          },
+          "customerName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastMessage" : {
+            "type" : "string"
+          },
+          "lastMessageAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "mine" : {
+            "type" : "boolean"
+          },
+          "waiting" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "customerEmail", "customerName", "id", "lastMessage", "lastMessageAt", "mine", "waiting" ],
+        "type" : "object"
+      },
+      "ChatThread" : {
+        "properties" : {
+          "hasOlder" : {
+            "type" : "boolean"
+          },
+          "messages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ChatMessage"
+            },
+            "type" : "array"
+          },
+          "unread" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "hasOlder", "messages", "unread" ],
+        "type" : "object"
+      },
       "ComboItem" : {
         "properties" : {
           "name" : {
@@ -1611,9 +1701,13 @@
           "revenueToday" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "waitingChats" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
-        "required" : [ "failedInvoices", "latestOrders", "lowStock", "newContacts", "ordersToday", "queues", "revenueThisMonth", "revenueToday" ],
+        "required" : [ "failedInvoices", "latestOrders", "lowStock", "newContacts", "ordersToday", "queues", "revenueThisMonth", "revenueToday", "waitingChats" ],
         "type" : "object"
       },
       "Discount" : {
@@ -2753,6 +2847,30 @@
         "required" : [ "items", "page", "size", "total" ],
         "type" : "object"
       },
+      "PageResponseChatSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ChatSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "total" ],
+        "type" : "object"
+      },
       "PageResponseContactMessage" : {
         "properties" : {
           "items" : {
@@ -3599,6 +3717,16 @@
         "required" : [ "average", "count" ],
         "type" : "object"
       },
+      "ReadRequest" : {
+        "properties" : {
+          "messageId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "messageId" ],
+        "type" : "object"
+      },
       "ReasonRequest" : {
         "properties" : {
           "reason" : {
@@ -4034,6 +4162,21 @@
           }
         },
         "required" : [ "active", "endsAt", "name", "startsAt" ],
+        "type" : "object"
+      },
+      "SendMessageRequest" : {
+        "properties" : {
+          "clientKey" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "content" : {
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "clientKey", "content" ],
         "type" : "object"
       },
       "SessionResponse" : {
@@ -5696,7 +5839,7 @@
     },
     "/api/v1/admin/audit-logs" : {
       "get" : {
-        "operationId" : "search_6",
+        "operationId" : "search_7",
         "parameters" : [ {
           "in" : "query",
           "name" : "actor",
@@ -6698,6 +6841,190 @@
           }
         },
         "tags" : [ "catalog-admin-controller" ]
+      }
+    },
+    "/api/v1/admin/chats" : {
+      "get" : {
+        "operationId" : "search_6",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "waiting",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseChatSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "chat-controller" ]
+      }
+    },
+    "/api/v1/admin/chats/{id}" : {
+      "get" : {
+        "operationId" : "read_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "chat-controller" ]
+      }
+    },
+    "/api/v1/admin/chats/{id}/messages" : {
+      "post" : {
+        "operationId" : "reply_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatMessage"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "chat-controller" ]
+      }
+    },
+    "/api/v1/admin/chats/{id}/take" : {
+      "post" : {
+        "operationId" : "take",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "chat-controller" ]
       }
     },
     "/api/v1/admin/combos" : {
@@ -11486,6 +11813,113 @@
         "tags" : [ "shop-controller" ]
       }
     },
+    "/api/v1/chat/messages" : {
+      "get" : {
+        "operationId" : "mine_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatThread"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "chat-controller" ]
+      },
+      "post" : {
+        "operationId" : "ask",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ChatMessage"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "chat-controller" ]
+      }
+    },
+    "/api/v1/chat/read" : {
+      "post" : {
+        "operationId" : "markRead",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemResponse"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "chat-controller" ]
+      }
+    },
     "/api/v1/contact" : {
       "post" : {
         "operationId" : "send",
@@ -11519,7 +11953,7 @@
     },
     "/api/v1/e-invoices" : {
       "get" : {
-        "operationId" : "mine_3",
+        "operationId" : "mine_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "order",
@@ -12964,7 +13398,7 @@
     },
     "/api/v1/wishlist" : {
       "get" : {
-        "operationId" : "mine_2",
+        "operationId" : "mine_3",
         "responses" : {
           "200" : {
             "content" : {
