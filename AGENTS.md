@@ -1,6 +1,3 @@
-<!-- bmad:context -->
-<!-- Verified 2026-12-22 against 5a276b3. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->
-
 ## Buildcomputer
 
 Website bán PC, laptop, linh kiện và PC Builder. Backend Java 21, Spring Boot 4, PostgreSQL, Redis; frontend Next.js 16, TypeScript. Cách chạy và kiểm tra: `README.md`.
@@ -11,9 +8,8 @@ Website bán PC, laptop, linh kiện và PC Builder. Backend Java 21, Spring Boo
 - Commit và PR chỉ mang danh tính git của chủ repo. KHÔNG thêm `Co-Authored-By`, "Generated with" hay nhắc đến công cụ AI.
 - Hỏi trước khi thêm thư viện nằm ngoài mục `congnghe` của spec kỹ thuật.
 - Commit message, nội dung PR, chú thích và tên trong code: tiếng Anh. Giao diện, thông báo lỗi cho người dùng và tài liệu: tiếng Việt.
-- Từ S02, lập kế hoạch và viết code theo BMad: `bmad-agent-po` chia epic và story, `bmad-build` làm từng story. Không dùng skill `superpowers:*`, trừ khi được gọi đích danh.
-- Epic, story và kế hoạch nằm trong `_bmad-output/`. `docs/specs/` chỉ còn giữ thiết kế của S01, không thêm mới.
-- Không sửa tay `_bmad/scripts/` và `.claude/skills/bm*`; dùng `npx bmad-method update`.
+- Không dùng skill `superpowers:*`, trừ khi được gọi đích danh.
+- `docs/specs/` chỉ còn giữ thiết kế của S01, không thêm mới.
 
 ## Tài liệu ở đâu
 
@@ -61,5 +57,3 @@ Lint, test hoặc CI chặn các pattern này. Câu lỗi có phần `FIX` nêu 
 ## Lỗi đã gặp
 
 - Giữ TypeScript 5.9.x: `openapi-typescript` 7 không cài được với TypeScript 7.
-
-<!-- /bmad:context -->

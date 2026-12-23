@@ -4,7 +4,7 @@ Website bán PC, laptop, linh kiện và công cụ tự xây dựng cấu hình
 
 - Đặc tả chức năng: `docs/Dac_ta_he_thong_ban_PC_Laptop.html`
 - Đặc tả kỹ thuật: `docs/Dac_ta_ky_thuat_ban_PC_Laptop.html`
-- Epic, story và kế hoạch: `_bmad-output/` (riêng S01 ở `docs/specs/`)
+- Thiết kế của S01: `docs/specs/`
 
 ## Cần cài trước
 
