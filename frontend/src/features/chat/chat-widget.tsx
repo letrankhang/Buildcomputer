@@ -50,6 +50,7 @@ export function ChatWidget() {
 
   return (
     <div
+      data-chat
       className="absolute right-4 bottom-full mb-4 flex flex-col items-end gap-3"
       onKeyDown={(event) => event.key === "Escape" && close()}
     >
