@@ -31,6 +31,15 @@ public record Part(long variantId, String name, int quantity, int available, boo
         return ((Collection<?>) specs.get(spec)).contains(value);
     }
 
+    // Why: 0 for a part whose capacity nobody entered, so it never meets a wish.
+    public double totalGigabytes() {
+        return has("capacity_gb") ? number("capacity_gb") * quantity : 0;
+    }
+
+    public boolean isHardDisk() {
+        return "HDD".equals(specs.get("kind"));
+    }
+
     Part times(int quantity) {
         return new Part(variantId, name, quantity, available, onSale, specs);
     }

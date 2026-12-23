@@ -1732,6 +1732,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/builder/recommend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recommend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/builder/suggestions": {
         parameters: {
             query?: never;
@@ -2705,6 +2721,18 @@ export interface components {
             slug: string;
             /** Format: int64 */
             variantId: number;
+        };
+        BuildPlan: {
+            check: components["schemas"]["BuildCheck"];
+            /** @enum {string} */
+            focus: "CPU" | "MAINBOARD" | "RAM" | "GPU" | "STORAGE" | "PSU" | "CASE" | "COOLER";
+            /** @enum {string} */
+            style: "BALANCED" | "FOCUSED" | "SAVING";
+        };
+        BuildPlans: {
+            /** Format: int64 */
+            lowestTotal?: number;
+            plans: components["schemas"]["BuildPlan"][];
         };
         BuildRequest: {
             items: components["schemas"]["BuildItem"][];
@@ -3740,6 +3768,16 @@ export interface components {
         };
         ReasonRequest: {
             reason: string;
+        };
+        RecommendRequest: {
+            /** Format: int64 */
+            budget: number;
+            /** @enum {string} */
+            purpose: "GAMING" | "OFFICE" | "GRAPHICS" | "STREAMING";
+            /** Format: int32 */
+            ramGb: number;
+            /** Format: int32 */
+            storageGb: number;
         };
         RefundInfo: {
             /** Format: int64 */
@@ -8680,6 +8718,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageResponsePartOption"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemResponse"];
+                };
+            };
+        };
+    };
+    recommend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecommendRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BuildPlans"];
                 };
             };
             /** @description Error */
