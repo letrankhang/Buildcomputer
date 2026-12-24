@@ -23,6 +23,7 @@ import { JsonLd } from "@/features/shop/json-ld";
 import { ProductGrid } from "@/features/shop/product-grid";
 import { FlashSale } from "@/features/shop/promotions";
 import { siteUrl } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 const TITLE = "Buildcomputer: mua PC, laptop, linh kiện và tự chọn cấu hình";
 const DESCRIPTION =
@@ -110,69 +111,63 @@ export default async function HomePage() {
         }}
       />
       <Hero parts={parts} />
-      <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-16">
-        <Banners banners={banners} />
-        {flashSale.length > 0 && (
-          <Section title="Flash Sale" href="/khuyen-mai" more="Xem tất cả khuyến mãi">
-            <FlashSale offers={flashSale.slice(0, 4)} />
+      {banners.length > 0 && (
+        <div className="mx-auto max-w-6xl px-4 pt-6 pb-22">
+          <Banners banners={banners} />
+        </div>
+      )}
+      {flashSale.length > 0 && (
+        <Section muted title="Flash Sale" href="/khuyen-mai" more="Xem tất cả khuyến mãi">
+          <FlashSale offers={flashSale.slice(0, 4)} />
+        </Section>
+      )}
+      {shown.length > 0 && (
+        <Section
+          title="Cấu hình đã ghép sẵn"
+          intro="Mọi món đều còn hàng và đã qua kiểm tra tương thích."
+          href="/goi-y-cau-hinh"
+          more="Tìm theo ngân sách"
+        >
+          <BuildShowcase builds={shown} />
+        </Section>
+      )}
+      {shelves
+        .filter(({ cards }) => cards.length > 0)
+        .map(({ slug, title, more, cards }) => (
+          <Section muted key={slug} title={title} href={`/${slug}`} more={more}>
+            <ProductGrid cards={cards} />
           </Section>
-        )}
-        {shown.length > 0 && (
-          <Section
-            title="Cấu hình đã ghép sẵn"
-            intro="Mọi món đều còn hàng và đã qua kiểm tra tương thích."
-            href="/goi-y-cau-hinh"
-            more="Tìm theo ngân sách"
-          >
-            <BuildShowcase builds={shown} />
-          </Section>
-        )}
-        {shelves
-          .filter(({ cards }) => cards.length > 0)
-          .map(({ slug, title, more, cards }) => (
-            <Section key={slug} title={title} href={`/${slug}`} more={more}>
-              <ProductGrid cards={cards} />
-            </Section>
-          ))}
-      </div>
+        ))}
       {laptops.length > 0 && (
-        <section className="bg-board text-on-board">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 lg:grid-cols-2">
+        <section className="overflow-hidden bg-surface">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-22 lg:grid-cols-2">
             <div>
-              <h2 className="display text-3xl sm:text-4xl">Laptop theo việc bạn làm</h2>
-              <p className="mt-3 text-on-board-muted">
-                Lọc tiếp theo RAM, màn hình, khối lượng và giá.
-              </p>
+              <h2 className="display text-3xl sm:text-5xl">Laptop theo việc bạn làm</h2>
+              <p className="mt-4 text-ink-muted">Lọc tiếp theo RAM, màn hình, khối lượng và giá.</p>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {laptops.map(({ id, name, slug }) => (
                   <li key={id}>
-                    <Button
-                      asChild
-                      variant="ghost"
-                      className="border border-on-board-muted px-4 text-on-board outline-on-board hover:bg-on-board/10"
-                    >
+                    <Button asChild variant="secondary">
                       <Link href={`/${slug}`}>{name}</Link>
                     </Button>
                   </li>
                 ))}
               </ul>
             </div>
-            <Laptop className="w-full" />
+            <Laptop className="w-full lg:w-[135%]" />
           </div>
         </section>
       )}
-      <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-16">
-        {newest.items.length > 0 && (
-          <Section title="Sản phẩm mới">
-            <ProductGrid cards={newest.items} />
-          </Section>
-        )}
-        {news.items.length > 0 && (
-          <Section title="Tin tức, tư vấn" href="/tin-tuc" more="Xem tất cả bài viết">
-            <ArticleList articles={news.items} />
-          </Section>
-        )}
-      </div>
+      {newest.items.length > 0 && (
+        <Section muted title="Sản phẩm mới">
+          <ProductGrid cards={newest.items} />
+        </Section>
+      )}
+      {news.items.length > 0 && (
+        <Section title="Tin tức, tư vấn" href="/tin-tuc" more="Xem tất cả bài viết">
+          <ArticleList articles={news.items} />
+        </Section>
+      )}
     </div>
   );
 }
@@ -182,24 +177,32 @@ type SectionProps = {
   intro?: string;
   href?: string;
   more?: string;
+  muted?: boolean;
   children: ReactNode;
 };
 
-function Section({ title, intro, href, more, children }: SectionProps) {
+function Section({ title, intro, href, more, muted = false, children }: SectionProps) {
   return (
-    <section>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-        <div>
-          <h2 className="display text-2xl sm:text-3xl">{title}</h2>
-          {intro && <p className="mt-1 text-ink-muted">{intro}</p>}
+    <section
+      className={cn(
+        "bg-surface py-14 sm:py-22",
+        muted && "bg-surface-muted [&+&]:pt-0 sm:[&+&]:pt-0",
+      )}
+    >
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+          <div>
+            <h2 className="display text-3xl sm:text-4xl">{title}</h2>
+            {intro && <p className="mt-2 text-ink-muted">{intro}</p>}
+          </div>
+          {href && (
+            <Link href={href} className="link">
+              {more}
+            </Link>
+          )}
         </div>
-        {href && (
-          <Link href={href} className="link font-medium">
-            {more}
-          </Link>
-        )}
+        {children}
       </div>
-      {children}
     </section>
   );
 }

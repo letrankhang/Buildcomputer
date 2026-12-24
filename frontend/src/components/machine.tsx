@@ -12,7 +12,7 @@ const METALS = {
   silver: ["#f7f7f9", "#a9a9b0"],
   steel: ["#d2d2d7", "#7c7c82"],
   graphite: ["#6e6e73", "#3a3a3c"],
-  board: ["#1f7a59", "#0f4a36"],
+  board: ["#3f6f9f", "#1c3a5c"],
   gold: ["#f0c76d", "#b9842a"],
   frame: ["#dcdce1", "#8e8e94"],
   chamber: ["#2c2c2e", "#0f0f10"],

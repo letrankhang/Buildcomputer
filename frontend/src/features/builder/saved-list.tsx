@@ -58,7 +58,7 @@ function SavedRow({ build }: { build: SavedBuild }) {
   const stop = useBuildChange(() => http.delete(`/builds/${id}/share`), "Đã ngừng chia sẻ");
   const remove = useBuildChange(() => http.delete(`/builds/${id}`), "Đã xóa cấu hình");
   return (
-    <li className="rounded-panel bg-surface-muted p-5">
+    <li className="rounded-panel bg-surface-muted p-5 sm:p-7">
       <div className="flex flex-wrap justify-between gap-2">
         <h2 className="text-lg font-semibold wrap-anywhere">{name}</h2>
         <span className="text-lg font-semibold">{formatMoney(check.total)}</span>

@@ -96,7 +96,7 @@ export function AuditList() {
 
 function Entry({ entry }: { entry: AuditEntry }) {
   return (
-    <li className="rounded-panel bg-surface-muted p-5 wrap-anywhere">
+    <li className="rounded-panel bg-surface-muted p-5 sm:p-7 wrap-anywhere">
       <p className="font-medium">
         {ACTIONS[entry.action] ?? entry.action}: {entry.targetLabel}
       </p>

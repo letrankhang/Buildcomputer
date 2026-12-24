@@ -17,7 +17,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
   const comparison = ids.length > 0 ? await getComparison(ids) : undefined;
   return (
     <>
-      <h1 className="display text-[2rem] sm:text-5xl">So sánh sản phẩm</h1>
+      <h1 className="display text-3xl sm:text-5xl">So sánh sản phẩm</h1>
       {comparison && comparison.products.length > 0 ? (
         <CompareTable {...comparison} />
       ) : (

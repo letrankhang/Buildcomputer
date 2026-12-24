@@ -49,7 +49,7 @@ export function StaffChat({ id, refetchInterval, onBack }: StaffChatProps) {
   return (
     <section
       aria-labelledby="khach-chat"
-      className="flex h-[70dvh] min-w-0 flex-col rounded-tile border border-line"
+      className="flex h-[70dvh] min-w-0 flex-col rounded-panel border border-line"
     >
       <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
         <Button size="sm" variant="secondary" className="lg:hidden" onClick={onBack}>

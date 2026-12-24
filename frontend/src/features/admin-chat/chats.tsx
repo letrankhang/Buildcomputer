@@ -50,13 +50,13 @@ export function Chats() {
                   aria-current={chat.id === selected ? "true" : undefined}
                   onClick={() => setSelected(chat.id)}
                   className={cn(
-                    "w-full cursor-pointer rounded-panel border border-line p-3 text-left hover:border-primary",
+                    "w-full cursor-pointer rounded-float border border-line px-4 py-3 text-left hover:border-primary",
                     chat.id === selected && "border-primary bg-surface-muted",
                   )}
                 >
                   <span className="block font-medium wrap-anywhere">{chat.customerName}</span>
                   {chat.waiting && (
-                    <span className="my-1 inline-block rounded-control bg-gold px-1.5 text-sm">
+                    <span className="my-1 block text-xs font-semibold text-launch">
                       Đang chờ trả lời
                     </span>
                   )}

@@ -19,7 +19,7 @@ type ChatBoxProps = {
   onSendAgain: (message: Outgoing) => void;
 };
 
-const BUBBLE = "max-w-[85%] rounded-panel px-3 py-2 whitespace-pre-line wrap-anywhere";
+const BUBBLE = "max-w-[85%] rounded-float px-4 py-2 whitespace-pre-line wrap-anywhere";
 const MINE = "self-end bg-primary text-on-primary";
 
 export function ChatBox(props: ChatBoxProps) {
@@ -112,7 +112,7 @@ function Composer({ onWrite }: { onWrite: (content: string) => void }) {
         placeholder="Nhập tin nhắn"
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={onKeyDown}
-        className="min-w-0 flex-1 resize-none rounded-control border border-line-strong bg-surface px-3 py-2 placeholder:text-ink-muted"
+        className="min-w-0 flex-1 resize-none rounded-control border border-line-strong bg-surface px-3.5 py-2 placeholder:text-ink-muted"
       />
       <Button type="submit">Gửi</Button>
     </form>

@@ -50,7 +50,7 @@ export function AssemblyTicket({ code }: { code: string }) {
   return (
     <section
       aria-label="Phiếu lắp ráp"
-      className="mt-6 max-w-3xl rounded-panel bg-surface-muted p-5"
+      className="mt-6 max-w-3xl rounded-panel bg-surface-muted p-5 sm:p-7"
     >
       <h2 className="text-xl font-semibold">Phiếu lắp ráp</h2>
       <p className="mt-1 wrap-anywhere">

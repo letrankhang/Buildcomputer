@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Không tìm thấy trang" };
 export default function ShopNotFound() {
   return (
     <>
-      <h1 className="display text-[2rem] sm:text-5xl">Không tìm thấy trang</h1>
+      <h1 className="display text-3xl sm:text-5xl">Không tìm thấy trang</h1>
       <EmptyState text="Đường dẫn có thể đã thay đổi hoặc sản phẩm không còn bán nữa.">
         <Button asChild>
           <Link href="/">Về trang chủ</Link>

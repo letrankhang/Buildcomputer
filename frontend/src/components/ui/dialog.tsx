@@ -33,14 +33,14 @@ export function DialogContent({ title, description, children }: DialogContentPro
           opener.current = document.activeElement;
         }}
         onCloseAutoFocus={returnFocus}
-        className="fixed top-1/2 left-1/2 z-50 max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-surface p-6 shadow-xl"
+        className="fixed top-1/2 left-1/2 z-50 max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-surface p-6 sm:p-7"
       >
-        <Primitive.Title className="pr-10 text-lg font-semibold">{title}</Primitive.Title>
+        <Primitive.Title className="pr-10 text-2xl font-semibold">{title}</Primitive.Title>
         <Primitive.Description className="mt-1 text-ink-muted">{description}</Primitive.Description>
         <div className="mt-5">{children}</div>
         <Primitive.Close
           aria-label="Đóng"
-          className="absolute top-4 right-4 grid size-9 cursor-pointer place-items-center rounded-control hover:bg-surface-muted"
+          className="absolute top-5 right-5 grid size-9 cursor-pointer place-items-center rounded-full bg-control hover:bg-line"
         >
           <X aria-hidden className="size-5" />
         </Primitive.Close>

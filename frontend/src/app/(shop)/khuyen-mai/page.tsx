@@ -22,7 +22,7 @@ export default async function PromotionsPage() {
   const { flashSale, combos } = await getPromotions();
   return (
     <>
-      <h1 className="display text-[2rem] sm:text-5xl">Khuyến mãi</h1>
+      <h1 className="display text-3xl sm:text-5xl">Khuyến mãi</h1>
       {flashSale.length + combos.length === 0 && (
         <EmptyState text="Hiện chưa có chương trình nào.">
           <Button asChild>

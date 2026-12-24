@@ -45,7 +45,7 @@ export function CartView() {
           <Assembly key={assembly.id} name={`Bộ ${index + 1}`} assembly={assembly} />
         ))}
       </div>
-      <section aria-label="Tạm tính" className="h-fit rounded-panel bg-surface-muted p-5">
+      <section aria-label="Tạm tính" className="h-fit rounded-panel bg-surface-muted p-5 sm:p-7">
         <p className="flex justify-between gap-4 text-lg font-semibold">
           <span>Tiền hàng</span>
           <span>{formatMoney(subtotal)}</span>
@@ -83,7 +83,7 @@ export function CartView() {
 function Assembly({ name, assembly }: { name: string; assembly: Cart["assemblies"][number] }) {
   const remove = useCartChange(() => removeAssembly(assembly.id), "Đã bỏ dịch vụ lắp ráp");
   return (
-    <section className="mt-4 rounded-panel bg-surface-muted p-5">
+    <section className="mt-4 rounded-panel bg-surface-muted p-5 sm:p-7">
       <h2 className="font-semibold">Lắp ráp và kiểm tra: {name}</h2>
       <p className="mt-1 text-sm wrap-anywhere text-ink-muted">
         {assembly.parts.map((part) => `${part.name} x ${part.quantity}`).join(", ")}

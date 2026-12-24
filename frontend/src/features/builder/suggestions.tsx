@@ -99,7 +99,7 @@ export function Suggestions() {
       </div>
       <ul aria-label="Bộ cửa hàng ghép sẵn" className="mt-6 flex max-w-3xl flex-col gap-6">
         {found.data?.map(({ id, name, check }) => (
-          <li key={id} className="rounded-panel bg-surface-muted p-5">
+          <li key={id} className="rounded-panel bg-surface-muted p-5 sm:p-7">
             <div className="flex flex-wrap justify-between gap-2">
               <h3 className="text-lg font-semibold wrap-anywhere">{name}</h3>
               <span className="text-lg font-semibold">{formatMoney(check.total)}</span>

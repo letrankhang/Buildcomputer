@@ -41,13 +41,11 @@ function AddressList({ addresses }: { addresses: Address[] }) {
   return (
     <ul className="mt-4 flex flex-col gap-3">
       {addresses.map((address) => (
-        <li key={address.id} className="rounded-panel bg-surface-muted p-5">
+        <li key={address.id} className="rounded-panel bg-surface-muted p-5 sm:p-7">
           <p className="font-medium wrap-anywhere">
             {address.recipient}
             {address.isDefault && (
-              <span className="ml-2 rounded-control bg-surface-muted px-2 py-0.5 text-sm font-normal">
-                Mặc định
-              </span>
+              <span className="ml-2 text-sm font-normal text-ink-muted">Mặc định</span>
             )}
           </p>
           <p className="mt-1 text-ink-muted">{address.phone}</p>

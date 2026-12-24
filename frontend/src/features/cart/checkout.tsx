@@ -144,7 +144,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
             {addresses.map(({ id, recipient, phone, street, ward, province }) => (
               <label
                 key={id}
-                className="flex cursor-pointer gap-3 rounded-panel border border-line p-4 has-checked:border-primary"
+                className="flex cursor-pointer gap-3 rounded-float border border-line px-5 py-4 has-checked:border-primary has-checked:outline has-checked:outline-primary"
               >
                 <input
                   type="radio"
@@ -229,7 +229,7 @@ function CheckoutForm({ cart, addresses, addAddress, onPlaced }: CheckoutFormPro
         </form>
       </div>
 
-      <section aria-label="Đơn hàng" className="h-fit rounded-panel bg-surface-muted p-5">
+      <section aria-label="Đơn hàng" className="h-fit rounded-panel bg-surface-muted p-5 sm:p-7">
         <h2 className="text-xl font-semibold">Đơn hàng</h2>
         <ul className="mt-3 flex flex-col gap-3">
           {(price?.lines ?? []).map(({ variantId, name, quantity, unitPrice }) => (

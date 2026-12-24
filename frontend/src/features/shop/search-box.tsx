@@ -62,19 +62,19 @@ export function SearchBox() {
           setText(event.target.value);
           setOpen(true);
         }}
-        className="h-10 w-full rounded-control border border-line-strong bg-surface pr-3 pl-10 text-base placeholder:text-ink-muted"
+        className="h-9 w-full rounded-full border border-line-strong bg-surface pr-4 pl-10 text-base lg:h-8 lg:text-xs placeholder:text-ink-muted"
       />
       <button
         type="submit"
         aria-label="Tìm"
-        className="absolute top-0 left-0 grid h-full w-10 cursor-pointer place-items-center rounded-control -outline-offset-2"
+        className="absolute top-0 left-0 grid h-full w-10 cursor-pointer place-items-center rounded-full -outline-offset-2"
       >
         <Search aria-hidden className="size-4" />
       </button>
       {cards.length > 0 && (
         <ul
           aria-label="Gợi ý"
-          className="absolute top-full right-0 z-10 mt-2 w-full min-w-72 rounded-panel border border-line bg-surface p-1 shadow-lg"
+          className="absolute top-full right-0 z-10 mt-2 w-full min-w-80 rounded-float border border-control bg-surface p-2 text-sm"
         >
           {cards.map((card) => (
             <li key={card.id}>

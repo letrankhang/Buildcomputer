@@ -53,7 +53,7 @@ export function Reviews() {
       {reviews.data?.total === 0 && <p className="mt-6">Không có đánh giá nào.</p>}
       <ul className="mt-6 flex max-w-3xl flex-col gap-4">
         {reviews.data?.items.map((item) => (
-          <li key={item.review.id} className="rounded-panel bg-surface-muted p-5">
+          <li key={item.review.id} className="rounded-panel bg-surface-muted p-5 sm:p-7">
             <ReviewItem item={item} />
           </li>
         ))}

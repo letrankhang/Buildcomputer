@@ -20,7 +20,7 @@ export function Banners({ banners }: { banners: Banner[] }) {
               width={1600}
               height={600}
               priority={index === 0}
-              className="aspect-[8/3] w-full rounded-tile object-cover"
+              className="aspect-[8/3] w-full rounded-panel object-cover"
             />
           </Link>
         </li>

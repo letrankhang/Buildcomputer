@@ -65,7 +65,7 @@ export default async function ProductPage(props: PageProps) {
         <Gallery name={name} imageUrls={product.imageUrls} />
         <div className="min-w-0">
           <p className="text-ink-muted">{brandName}</p>
-          <h1 className="mt-1 display text-[2rem] sm:text-4xl wrap-anywhere">{name}</h1>
+          <h1 className="mt-1 display text-3xl sm:text-4xl wrap-anywhere">{name}</h1>
           <VariantChoice
             variants={product.variants}
             action={
@@ -83,12 +83,12 @@ export default async function ProductPage(props: PageProps) {
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
         {description && (
           <section>
-            <h2 className="text-xl font-semibold">Mô tả</h2>
+            <h2 className="text-2xl font-semibold">Mô tả</h2>
             <p className="mt-3 whitespace-pre-line wrap-anywhere">{description}</p>
           </section>
         )}
         <section>
-          <h2 className="text-xl font-semibold">Bảo hành</h2>
+          <h2 className="text-2xl font-semibold">Bảo hành</h2>
           <p className="mt-3">
             {warrantyMonths > 0 ? `Bảo hành ${warrantyMonths} tháng` : "Không có bảo hành"}
           </p>

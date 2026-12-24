@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Bảo hành, đổi trả", robots: 
 export default function WarrantyPage() {
   return (
     <>
-      <h1 className="display text-[2rem] sm:text-5xl">Bảo hành, đổi trả</h1>
+      <h1 className="display text-3xl sm:text-5xl">Bảo hành, đổi trả</h1>
       <div className="mt-6">
         <RequireLogin>
           <TicketList />
