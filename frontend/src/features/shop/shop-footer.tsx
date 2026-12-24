@@ -20,14 +20,14 @@ const GROUPS = [
     ],
   },
 ];
-const LINK = "inline-block py-1 underline-offset-4 outline-on-board hover:underline";
+const LINK = "inline-block py-1 underline-offset-4 hover:underline";
 
 export function ShopFooter({ shop }: { shop?: components["schemas"]["ShopInfo"] }) {
   return (
-    <footer className="bg-board text-sm text-on-board-muted">
+    <footer className="border-t border-line bg-surface-muted text-xs text-ink-muted">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1.4fr_1fr_1fr]">
         <address className="flex flex-col items-start gap-1 not-italic">
-          <Logo onBoard name={shop?.name ?? "Buildcomputer"} className="mb-2 text-on-board" />
+          <Logo name={shop?.name ?? "Buildcomputer"} className="mb-2 text-ink" />
           {shop?.address && <span className="wrap-anywhere">{shop.address}</span>}
           {shop?.hotline && (
             <a href={`tel:${shop.hotline.replace(/[^\d+]/g, "")}`} className={LINK}>
@@ -42,8 +42,8 @@ export function ShopFooter({ shop }: { shop?: components["schemas"]["ShopInfo"] 
         </address>
         {GROUPS.map(({ title, links }) => (
           <nav key={title} aria-label={title}>
-            <h2 className="text-base font-semibold text-on-board">{title}</h2>
-            <ul className="mt-2">
+            <h2 className="font-semibold text-ink">{title}</h2>
+            <ul className="mt-1">
               {links.map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href} className={LINK}>

@@ -34,7 +34,7 @@ test(
 );
 
 test(
-  "every page keeps to the two typefaces, the named colors and square corners",
+  "every page keeps to one typeface, the named colors, the named corners and flat surfaces",
   { tag: "@trang-chu" },
   async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -60,27 +60,33 @@ test(
         const fonts = new Set<string>();
         const strange = new Set<string>();
         const round = new Set<string>();
+        const raised = new Set<string>();
         for (const element of document.querySelectorAll("body *:not(svg *)")) {
           const style = getComputedStyle(element);
           fonts.add(style.fontFamily);
           if (style.backgroundColor.startsWith("rgb(") && !tokens.has(style.backgroundColor)) {
             strange.add(`${style.backgroundColor} on ${element.className}`);
           }
-          if (parseFloat(style.borderTopLeftRadius) > 8) {
-            round.add(String(element.className));
+          const corner = parseFloat(style.borderTopLeftRadius);
+          if (![0, 10, 20, 28].includes(corner) && corner < 999) {
+            round.add(`${corner}px on ${element.className}`);
+          }
+          if (/gradient/.test(style.backgroundImage) || /[1-9]\d*px/.test(style.boxShadow)) {
+            raised.add(String(element.className));
           }
         }
-        return { fonts: [...fonts], strange: [...strange], round: [...round] };
+        return { fonts: [...fonts], strange: [...strange], round: [...round], raised: [...raised] };
       });
       expect(
         seen.fonts.length,
-        `FIX: on ${path} use only --font-sans and --font-display, found ${seen.fonts.join(" | ")}`,
-      ).toBeLessThanOrEqual(2);
+        `FIX: on ${path} use only --font-sans, found ${seen.fonts.join(" | ")}`,
+      ).toBe(1);
       expect(seen.strange, `FIX: on ${path} use a --color-* name from globals.css`).toEqual([]);
       expect(
         seen.round,
-        `FIX: on ${path} use rounded-control, rounded-panel or rounded-tile`,
+        `FIX: on ${path} use rounded-control, rounded-float, rounded-panel or rounded-full`,
       ).toEqual([]);
+      expect(seen.raised, `FIX: on ${path} remove the shadow or gradient`).toEqual([]);
     }
   },
 );
@@ -97,7 +103,8 @@ test(
       await expect(link).toBeInViewport({ ratio: 1 });
     }
     await parts.first().hover();
-    await expect(page.locator('[data-trace="CPU"]')).toHaveCSS("stroke", "rgb(227, 179, 79)");
+    await expect(page.locator('.stage [data-part="GPU"]')).toHaveCSS("opacity", "0.25");
+    await expect(page.locator('.stage [data-part="CPU"]')).toHaveCSS("opacity", "1");
     for (const icon of await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').all()) {
       const address = new URL((await icon.getAttribute("href")) ?? "", page.url());
       expect((await page.request.get(address.pathname + address.search)).ok()).toBe(true);

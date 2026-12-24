@@ -10,15 +10,15 @@ const MAIN_PARTS: Slot[] = ["CPU", "GPU", "RAM"];
 
 export function BuildShowcase({ builds }: { builds: BuildTemplate[] }) {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-4">
+    <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-5">
       {builds.map(({ id, name, purpose, check }) => (
-        <li key={id} className="flex flex-col overflow-hidden rounded-tile border border-line">
+        <li key={id} className="flex flex-col rounded-panel bg-surface-muted p-5 sm:p-7">
           <Machine
             parts={Object.fromEntries(check.items.map(({ slot, quantity }) => [slot, quantity]))}
-            className="h-48 w-full bg-surface-muted p-4"
+            className="h-48 w-full"
           />
-          <div className="flex flex-1 flex-col p-4">
-            <h3 className="display text-xl wrap-anywhere">{name}</h3>
+          <div className="mt-6 flex flex-1 flex-col">
+            <h3 className="display text-2xl wrap-anywhere">{name}</h3>
             <p className="text-sm text-ink-muted">{PURPOSES[purpose]}</p>
             <ul aria-label="Linh kiện chính" className="mt-3 mb-4 text-sm">
               {check.items
@@ -32,10 +32,8 @@ export function BuildShowcase({ builds }: { builds: BuildTemplate[] }) {
                   </li>
                 ))}
             </ul>
-            <p className="mt-auto font-display text-2xl font-semibold">
-              {formatMoney(check.total)}
-            </p>
-            <Button asChild className="mt-3">
+            <p className="mt-auto text-2xl font-semibold">{formatMoney(check.total)}</p>
+            <Button asChild variant="secondary" className="mt-4">
               <Link href={buildPath(check.items)}>Mở và chỉnh bộ này</Link>
             </Button>
           </div>

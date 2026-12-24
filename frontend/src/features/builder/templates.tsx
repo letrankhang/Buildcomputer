@@ -52,7 +52,7 @@ function TemplateRow({ template }: { template: BuildTemplate }) {
     await reload();
   }, "Đã lưu cấu hình mẫu");
   return (
-    <li className="rounded-panel bg-surface-muted p-5">
+    <li className="rounded-panel bg-surface-muted p-5 sm:p-7">
       <h2 className="text-lg font-semibold wrap-anywhere">{name}</h2>
       <p className="text-sm text-ink-muted">
         {PURPOSES[purpose]}, {formatMoney(check.total)}, {active ? "đang hiện" : "đang ẩn"}

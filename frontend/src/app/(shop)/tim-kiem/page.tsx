@@ -18,7 +18,7 @@ export default async function SearchPage({
   if (!q) {
     return (
       <>
-        <h1 className="display text-[2rem] sm:text-5xl">Tìm kiếm</h1>
+        <h1 className="display text-3xl sm:text-5xl">Tìm kiếm</h1>
         <p className="mt-4">Nhập tên hoặc mã sản phẩm vào ô tìm kiếm ở đầu trang.</p>
       </>
     );
@@ -27,7 +27,7 @@ export default async function SearchPage({
   const found = await getCards(apiQuery(query, ""), false);
   return (
     <>
-      <h1 className="display text-[2rem] sm:text-5xl wrap-anywhere">Kết quả cho “{q}”</h1>
+      <h1 className="display text-3xl sm:text-5xl wrap-anywhere">Kết quả cho “{q}”</h1>
       <p className="mt-2 mb-6 text-sm text-ink-muted">{found.total} sản phẩm</p>
       {found.items.length > 0 ? (
         <>

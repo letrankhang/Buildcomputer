@@ -15,7 +15,7 @@ const average = (value: number) => value.toLocaleString("vi-VN", { minimumFracti
 export function ReviewList({ slug, rating }: ReviewListProps) {
   return (
     <section aria-label="Đánh giá" className="mt-10 max-w-3xl">
-      <h2 className="text-xl font-semibold">Đánh giá của khách đã mua</h2>
+      <h2 className="text-2xl font-semibold">Đánh giá của khách đã mua</h2>
       {rating.count === 0 ? (
         <p className="mt-3">
           Chưa có đánh giá. Khách mua sản phẩm này đánh giá được khi đơn hàng hoàn thành.

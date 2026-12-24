@@ -14,7 +14,7 @@ export default async function UnsubscribePage({ searchParams }: PageProps) {
   const valid = typeof ma === "string" && /^[0-9a-f-]{36}$/.test(ma);
   return (
     <>
-      <h1 className="mb-6 display text-[2rem] sm:text-5xl">Hủy nhận tin</h1>
+      <h1 className="mb-6 display text-3xl sm:text-5xl">Hủy nhận tin</h1>
       {valid ? (
         <Unsubscribe token={ma} />
       ) : (

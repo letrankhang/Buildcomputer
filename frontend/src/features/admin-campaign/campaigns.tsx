@@ -45,7 +45,7 @@ export function Campaigns() {
       {campaigns.data?.page.total === 0 && <p className="mt-6">Chưa có email nào.</p>}
       <ul className="mt-6 flex flex-col gap-4">
         {campaigns.data?.page.items.map((campaign) => (
-          <li key={campaign.id} className="rounded-panel bg-surface-muted p-5">
+          <li key={campaign.id} className="rounded-panel bg-surface-muted p-5 sm:p-7">
             <h2 className="font-semibold wrap-anywhere">{campaign.subject}</h2>
             <p className="text-sm text-ink-muted">{describe(campaign)}</p>
             <p className="mt-2 line-clamp-4 whitespace-pre-line wrap-anywhere">

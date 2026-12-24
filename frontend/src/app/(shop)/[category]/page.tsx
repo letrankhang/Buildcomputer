@@ -65,14 +65,14 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           ...path.map(({ name, slug }) => ({ name, path: `/${slug}` })),
         ]}
       />
-      <h1 className="mt-3 display text-[2rem] sm:text-5xl">{category.name}</h1>
+      <h1 className="mt-3 display text-3xl sm:text-5xl">{category.name}</h1>
       {category.children.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-2">
           {category.children.map(({ id, name, slug }) => (
             <li key={id}>
               <Link
                 href={`/${slug}`}
-                className="inline-block rounded-control border border-line px-3 py-1.5 text-sm hover:border-primary"
+                className="inline-block rounded-control border border-line-strong px-3.5 py-1.5 text-xs hover:bg-ink/6"
               >
                 {name}
               </Link>

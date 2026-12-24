@@ -87,21 +87,21 @@ export function AdminFrame({ menu, children }: { menu: ReactNode; children: Reac
       >
         Đến nội dung chính
       </a>
-      <aside className="border-b border-line bg-surface-muted p-4 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0">
+      <aside className="border-b border-control bg-surface-muted p-4 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-b-0">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link href="/">
+          <Link href="/" className="flex">
             <Logo name="Buildcomputer" />
           </Link>
           <div className="lg:-mx-3">{menu}</div>
         </div>
         <details key={pathname} className="open-on-wide mt-3">
-          <summary className="cursor-pointer rounded-control border border-line-strong bg-surface px-4 py-2.5 font-medium">
+          <summary className="cursor-pointer rounded-control border border-line-strong bg-surface px-3.5 py-2.5 font-medium">
             Menu quản trị
           </summary>
           <nav aria-label="Quản trị" className="mt-3 grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
             {groups.map(({ title, links }) => (
               <div key={title}>
-                {title && <p className="px-3 pb-1 text-sm text-ink-muted">{title}</p>}
+                {title && <p className="px-3 pb-1 text-xs text-ink-muted">{title}</p>}
                 <ul>
                   {links.map(({ href, label }) => {
                     const current =
@@ -112,8 +112,8 @@ export function AdminFrame({ menu, children }: { menu: ReactNode; children: Reac
                           href={href}
                           aria-current={current ? "page" : undefined}
                           className={cn(
-                            "block rounded-control px-3 py-1.5 hover:bg-line",
-                            current && "bg-primary font-medium text-on-primary hover:bg-primary",
+                            "block rounded-control px-3 py-1.5 text-sm hover:bg-control",
+                            current && "bg-surface font-semibold hover:bg-surface",
                           )}
                         >
                           {label}

@@ -96,7 +96,7 @@ function Section<T extends Promotion>({ kind, title, add, children }: SectionPro
       {promotions.data?.length === 0 && <p className="mt-4">Chưa có chương trình nào.</p>}
       <ul className="mt-4 flex flex-col gap-4">
         {promotions.data?.map((promotion) => (
-          <li key={promotion.id} className="rounded-panel bg-surface-muted p-5">
+          <li key={promotion.id} className="rounded-panel bg-surface-muted p-5 sm:p-7">
             <h3 className="font-semibold wrap-anywhere">{promotion.schedule.name}</h3>
             <p className="text-sm text-ink-muted">
               {promotion.schedule.active ? "Đang bật" : "Đang tắt"}, từ{" "}

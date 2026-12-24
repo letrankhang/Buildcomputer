@@ -11,13 +11,13 @@ type ProductGridProps = { cards: Card[]; action?: (card: Card) => ReactNode };
 
 export function ProductGrid({ cards, action }: ProductGridProps) {
   return (
-    <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+    <ul data-grid className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
       {cards.map((card, index) => {
         const saved = Math.floor((1 - card.price / card.listPrice) * 100);
         return (
           <li
             key={card.id}
-            className="group relative flex min-w-0 flex-col rounded-panel border border-line p-3 transition-colors hover:border-primary sm:p-4"
+            className="group relative flex min-w-0 flex-col rounded-panel bg-surface p-4 sm:p-6"
           >
             <div className="relative aspect-4/3">
               {card.imageUrl && (
@@ -30,13 +30,9 @@ export function ProductGrid({ cards, action }: ProductGridProps) {
                   className="object-contain"
                 />
               )}
-              {saved > 0 && (
-                <p className="absolute top-0 left-0 rounded-control bg-gold px-1.5 text-sm font-semibold text-ink">
-                  Giảm {saved}%
-                </p>
-              )}
             </div>
-            <h3 className="mt-3 text-sm font-medium wrap-anywhere">
+            {saved > 0 && <p className="mt-3 text-xs font-semibold text-launch">Giảm {saved}%</p>}
+            <h3 className="mt-3 text-sm font-semibold wrap-anywhere">
               <Link
                 href={`/san-pham/${card.slug}`}
                 className="group-hover:underline after:absolute after:inset-0"
@@ -45,12 +41,9 @@ export function ProductGrid({ cards, action }: ProductGridProps) {
               </Link>
             </h3>
             {card.highlights.length > 0 && (
-              <ul aria-label="Thông số chính" className="mt-2 flex flex-wrap gap-1">
+              <ul aria-label="Thông số chính" className="mt-2 text-xs text-ink-muted">
                 {card.highlights.map((text) => (
-                  <li
-                    key={text}
-                    className="rounded-control bg-surface-muted px-1.5 text-xs/5 wrap-anywhere"
-                  >
+                  <li key={text} className="wrap-anywhere">
                     {text}
                   </li>
                 ))}

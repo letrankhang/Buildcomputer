@@ -21,7 +21,7 @@ const PLACES = [
 export default function AccountPage() {
   return (
     <>
-      <h1 className="display text-[2rem] sm:text-5xl">Tài khoản</h1>
+      <h1 className="display text-3xl sm:text-5xl">Tài khoản</h1>
       <div className="mt-8 flex flex-col gap-12">
         <RequireLogin>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -29,7 +29,7 @@ export default function AccountPage() {
               <li key={href}>
                 <Link
                   href={href}
-                  className="flex h-full items-center gap-3 rounded-panel bg-surface-muted p-4 font-medium hover:bg-line"
+                  className="flex h-full items-center gap-3 rounded-panel bg-surface-muted p-5 font-medium hover:bg-control"
                 >
                   <Icon aria-hidden className="size-5 shrink-0" />
                   {name}

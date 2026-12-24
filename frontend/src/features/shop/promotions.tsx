@@ -10,11 +10,14 @@ type PromotedProduct = Promotions["flashSale"][number]["product"];
 
 export function FlashSale({ offers }: { offers: Promotions["flashSale"] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4">
+    <ul data-grid className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
       {offers.map(({ product, until, left }) => (
-        <li key={product.variantId} className="group relative flex min-w-0 flex-col">
-          <Picture product={product} className="aspect-square rounded-panel" />
-          <h3 className="mt-3 text-sm font-medium wrap-anywhere">
+        <li
+          key={product.variantId}
+          className="group relative flex min-w-0 flex-col rounded-panel bg-surface p-4 sm:p-6"
+        >
+          <Picture product={product} className="aspect-4/3" />
+          <h3 className="mt-3 text-sm font-semibold wrap-anywhere">
             <Link
               href={`/san-pham/${product.slug}`}
               className="group-hover:underline after:absolute after:inset-0"
@@ -41,12 +44,12 @@ type ComboProps = { combo: Promotions["combos"][number]; action: ReactNode };
 export function Combo({ combo, action }: ComboProps) {
   const full = combo.products.reduce((sum, { price, quantity }) => sum + price * quantity, 0);
   return (
-    <li className="rounded-panel bg-surface-muted p-5">
-      <h3 className="text-lg font-semibold wrap-anywhere">{combo.name}</h3>
+    <li data-grid className="rounded-panel bg-surface p-5 sm:p-7">
+      <h3 className="text-2xl font-semibold wrap-anywhere">{combo.name}</h3>
       <ul className="mt-3 flex flex-col gap-3">
         {combo.products.map((product) => (
           <li key={product.variantId} className="flex items-center gap-3">
-            <Picture product={product} className="size-14 shrink-0 rounded-control" />
+            <Picture product={product} className="size-14 shrink-0" />
             <Link href={`/san-pham/${product.slug}`} className="min-w-0 wrap-anywhere underline">
               {product.name}
               {product.quantity > 1 && ` x ${product.quantity}`}
@@ -67,7 +70,7 @@ export function Combo({ combo, action }: ComboProps) {
 
 function Picture({ product, className }: { product: PromotedProduct; className: string }) {
   return (
-    <div className={`relative overflow-hidden border border-line bg-surface ${className}`}>
+    <div className={`relative ${className}`}>
       {product.imageUrl && (
         <Image
           src={product.imageUrl}

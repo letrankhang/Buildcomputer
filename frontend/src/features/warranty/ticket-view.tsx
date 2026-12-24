@@ -24,7 +24,7 @@ export function TicketView({ id }: { id: number }) {
       <Link href="/bao-hanh" className="text-sm underline">
         Tất cả phiếu
       </Link>
-      <h1 className="mt-2 display text-[2rem] sm:text-5xl">
+      <h1 className="mt-2 display text-3xl sm:text-5xl">
         {TICKET_KINDS[kind]} {code}
       </h1>
       <p className="mt-2">

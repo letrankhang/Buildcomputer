@@ -7,11 +7,11 @@
 **Website bán PC, laptop, linh kiện, có công cụ tự ráp PC và kiểm tra tương thích**
 
 [![CI](https://github.com/letrankhang/Buildcomputer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/letrankhang/Buildcomputer/actions/workflows/ci.yml)
-![Java 21](https://img.shields.io/badge/Java-21-0b3d2e)
-![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4-0b3d2e)
-![Next.js 16](https://img.shields.io/badge/Next.js-16-0b3d2e)
-![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-0b3d2e)
-![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-0b3d2e)
+![Java 21](https://img.shields.io/badge/Java-21-1d1d1f)
+![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4-1d1d1f)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-1d1d1f)
+![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-1d1d1f)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-1d1d1f)
 
 [Tính năng](#tính-năng) · [Chạy thử](#chạy-thử) · [Kiến trúc](#kiến-trúc) · [Phát triển](#phát-triển) · [Tài liệu](#tài-liệu)
 

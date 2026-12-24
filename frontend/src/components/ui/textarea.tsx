@@ -19,7 +19,7 @@ export function Textarea({ label, error, ...props }: TextareaProps) {
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className="w-full rounded-control border border-line-strong bg-surface p-3 aria-invalid:border-danger"
+        className="w-full rounded-control border border-line-strong bg-surface px-3.5 py-2.5 aria-invalid:border-danger"
       />
       {error && (
         <p id={errorId} className="text-sm text-danger">

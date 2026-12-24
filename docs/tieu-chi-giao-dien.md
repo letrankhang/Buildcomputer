@@ -44,26 +44,29 @@ Cột "Lần đầu" là kết quả trước khi sửa. Cột "Kiểm bằng" c
 | 29 | Nút nói đúng việc sẽ làm | Đạt | Đạt | mắt |
 | 30 | Không có chữ quảng cáo sáo rỗng, không thúc ép giả | Đạt | Đạt | mắt |
 
-## Phong cách "Bo mạch"
+## Phong cách "Phòng trưng bày"
 
-Lấy hình ảnh từ bo mạch máy tính: nền xanh lục của bo, chân cắm mạ vàng, đường mạch nối. Trang chủ là một tấm bo: mỗi linh kiện có một đường mạch chạy xuống chân cắm dẫn tới danh mục của nó. Các trang còn lại giữ yên tĩnh để khách đọc giá và thông số.
+Trang trắng như phòng trưng bày: hình máy và ảnh sản phẩm mang màu, chữ đen gọn, màu xanh dương chỉ dành cho liên kết và hành động chính. Dải trắng xen dải xám nhạt `#f5f5f7`; thẻ phẳng, bo 28px, không đổ bóng.
 
-Màu, chữ và góc bo khai báo ở `globals.css` và `fonts.ts`. Hình máy, laptop và logo do dự án tự vẽ (`machine.tsx`, `laptop.tsx`, `logo.tsx`, `icon.svg`).
+Màu, cỡ chữ và góc bo khai báo ở `globals.css`, font ở `fonts.ts`. Hình máy, laptop và logo do dự án tự vẽ (`machine.tsx`, `laptop.tsx`, `logo.tsx`, `icon.svg`).
+
+Đo ngày 24/12/2026 trên 25 trang cửa hàng và quản trị, ở 1440 và 360px.
 
 | # | Tiêu chí | Kết quả đo | Kiểm bằng |
 |---|---|---|---|
-| B1 | Tối đa hai họ chữ, mỗi họ một việc | Saira Semi Condensed cho tiêu đề và giá, Be Vietnam Pro cho chữ thường | `home.spec.ts` |
-| B2 | Mọi màu nền lấy từ bảng màu có tên | Không có màu lạ | `home.spec.ts` (4 trang) |
-| B3 | Góc bo tối đa 8px | Đạt | `home.spec.ts` (4 trang) |
-| B4 | Màn hình đầu 1440x900 thấy trọn 8 chân cắm và ít nhất 90% hình máy | Chân cắm kết thúc ở 727px | `home.spec.ts` |
-| B5 | Rê chuột vào chân cắm thì đường mạch của nó sáng lên | Đạt | `home.spec.ts` |
-| B6 | Đầu trang chủ có tối đa 2 lời mời bấm, cao từ 44px, chỉ một nút màu vàng | 2 lời mời, 44px | đo CSS |
-| B7 | Thẻ sản phẩm có thông số chính, giá và tình trạng hàng | Đủ ở 8 danh mục đã đo; PC bộ và phụ kiện không có thông số | `ShopApiTest`, đo CSS |
-| B8 | Danh mục 1440x900 thấy trọn ít nhất 4 thẻ mà không cuộn | 4 thẻ | đo CSS |
-| B9 | Đầu trang trên máy tính dính khi cuộn, cao không quá 104px | 101px | `home.spec.ts` (dính), đo CSS |
-| B10 | Tương phản chữ từ 4,5:1 trên cả nền trắng, nền xanh và nền vàng | Không có lỗi trên 60 trang | axe |
-| B11 | Logo đọc được ở 16px, có mặt ở đầu trang, chân trang, quản trị và thẻ trình duyệt | Đạt | mắt, `home.spec.ts` (biểu tượng) |
-| B12 | Chuyển động chạy một lần, dưới 1,5 giây, tắt được | 1,1 giây | mắt |
+| P1 | Một họ chữ, độ đậm tối đa 600 | Inter, 400 đến 600 | `home.spec.ts` (họ chữ), đo CSS |
+| P2 | Tiêu đề trang chủ 80px, giãn dòng 84px, giãn chữ -1,2px; chữ thường 17px, giãn chữ -0,374px | Đúng từng số ở 1440px | đo CSS |
+| P3 | Mọi màu nền lấy từ bảng màu có tên | Không có màu lạ | `home.spec.ts` (4 trang) |
+| P4 | Góc bo chỉ gồm 10, 20, 28px và bo tròn hẳn cho nút, ô tìm kiếm; ô nhập, ô chọn và nhãn danh mục bo 10px để mép trái thẳng với tiêu đề | Đạt | `home.spec.ts` (4 trang) |
+| P5 | Không đổ bóng, không nền chuyển màu | Đạt; hình vẽ máy và laptop được phép có chuyển sắc | `home.spec.ts` (4 trang) |
+| P6 | Nền xanh chỉ dành cho hành động chính, nút Chat và tin của mình; nút phụ là viền xám, nền trong | Đạt | mắt |
+| P7 | Nhãn giảm giá là chữ cam trần, không có nền | Đạt | mắt |
+| P8 | Màn hình đầu 1440x900 thấy trọn 8 linh kiện và ít nhất 90% hình máy | Đạt | `home.spec.ts` |
+| P9 | Chỉ vào một linh kiện thì các món khác mờ đi | Đạt | `home.spec.ts` |
+| P10 | Đầu trang trên máy tính là một hàng, dính khi cuộn | 49px | `home.spec.ts` (dính), đo CSS |
+| P11 | Thẻ sản phẩm có thông số chính, giá và tình trạng hàng; thấy trọn 4 thẻ ở 1440x900 | Đạt | mắt |
+| P12 | Tương phản chữ từ 4,5:1 | Không có lỗi trên 4.592 đoạn chữ | đo CSS |
+| P13 | Không cuộn ngang ở 360px | Đạt | đo CSS, `quality.spec.ts` (320px) |
 
 Ảnh sản phẩm nên có nền trắng, tỉ lệ 4:3.
 

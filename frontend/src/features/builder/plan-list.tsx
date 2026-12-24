@@ -25,7 +25,7 @@ export function PlanList({ wish }: { wish: Wish }) {
   const plans = found.data?.plans ?? [];
   return (
     <section aria-labelledby="ghep-cho-ban" className="mt-12">
-      <h2 id="ghep-cho-ban" className="display text-2xl sm:text-3xl">
+      <h2 id="ghep-cho-ban" className="display text-3xl sm:text-4xl">
         Các bộ ghép cho bạn
       </h2>
       {found.error && <LoadError error={found.error} retry={() => void found.refetch()} />}
@@ -41,12 +41,10 @@ export function PlanList({ wish }: { wish: Wish }) {
         {plans.map((plan) => (
           <li
             key={plan.style}
-            className="flex max-w-2xl flex-col rounded-tile border border-line p-5"
+            className="flex max-w-2xl flex-col rounded-panel bg-surface-muted p-5 sm:p-7"
           >
-            <h3 className="display text-xl">{nameOf(plan)}</h3>
-            <p className="mt-1 font-display text-2xl font-semibold">
-              {formatMoney(plan.check.total)}
-            </p>
+            <h3 className="display text-2xl">{nameOf(plan)}</h3>
+            <p className="mt-1 text-2xl font-semibold">{formatMoney(plan.check.total)}</p>
             <p className="text-sm text-ink-muted">
               Còn dư {formatMoney(wish.budget - plan.check.total)}. Máy dùng khoảng{" "}
               {plan.check.estimatedWatt}W.

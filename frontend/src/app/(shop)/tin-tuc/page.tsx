@@ -23,7 +23,7 @@ export default async function NewsPage({ searchParams }: PageProps) {
   const { items, total } = await getArticles(page - 1, SIZE);
   return (
     <>
-      <h1 className="display text-[2rem] sm:text-5xl">Tin tức, tư vấn</h1>
+      <h1 className="display text-3xl sm:text-5xl">Tin tức, tư vấn</h1>
       <div className="mt-6">
         {items.length === 0 ? (
           <p>Chưa có bài viết nào.</p>

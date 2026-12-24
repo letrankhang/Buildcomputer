@@ -57,9 +57,9 @@ export function ChatWidget() {
       {isOpen && (
         <section
           aria-label="Chat với cửa hàng"
-          className="flex h-[min(32rem,65dvh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-tile border border-line-strong bg-surface"
+          className="flex h-[min(32rem,65dvh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-panel border border-line bg-surface"
         >
-          <h2 className="bg-board px-4 py-3 text-lg font-semibold text-on-board">
+          <h2 className="border-b border-line bg-surface-muted px-5 py-4 text-lg font-semibold">
             Chat với cửa hàng
           </h2>
           {status !== "authenticated" ? (
@@ -82,12 +82,12 @@ export function ChatWidget() {
         type="button"
         aria-expanded={isOpen}
         onClick={() => setOpen(!isOpen)}
-        className="flex h-12 cursor-pointer items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary hover:bg-primary-strong"
+        className="flex h-12 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 text-on-primary hover:bg-primary-strong"
       >
         {isOpen ? <X aria-hidden /> : <MessageCircle aria-hidden />}
         {isOpen ? "Đóng chat" : "Chat"}
         {!isOpen && unread > 0 && (
-          <span className="rounded-control bg-gold px-1.5 text-sm text-ink">{unread} tin mới</span>
+          <span className="rounded-full bg-surface px-2 text-sm text-ink">{unread} tin mới</span>
         )}
       </button>
     </div>

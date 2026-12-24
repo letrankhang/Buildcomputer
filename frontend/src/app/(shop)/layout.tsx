@@ -26,19 +26,33 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
     getShopInfo().catch(() => undefined),
   ]);
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col has-data-grid:bg-surface-muted">
       <a
         href="#noi-dung"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-surface focus:p-3"
       >
         Đến nội dung chính
       </a>
-      <header className="z-30 bg-surface lg:sticky lg:top-0">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4 py-2.5">
-          <Link href="/">
+      <header className="z-30 border-b border-control bg-surface lg:sticky lg:top-0">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 pt-1.5 lg:h-12 lg:flex-nowrap lg:pt-0">
+          <Link href="/" className="flex shrink-0">
             <Logo name={shop?.name ?? "Buildcomputer"} />
           </Link>
-          <div className="order-3 mt-2 w-full lg:order-0 lg:mt-0 lg:w-auto lg:flex-1">
+          <div className="order-4 -mx-4 w-[calc(100%+2rem)] lg:order-0 lg:mx-0 lg:w-auto lg:min-w-0 lg:flex-1">
+            <ShopNav
+              items={[
+                { href: "/build-pc", label: "Build PC" },
+                ...categories.map(({ name, slug, children: inside }) => ({
+                  href: `/${slug}`,
+                  label: name,
+                  inside: inside.map((each) => `/${each.slug}`),
+                })),
+                { href: "/khuyen-mai", label: "Khuyến mãi" },
+                { href: "/tin-tuc", label: "Tin tức" },
+              ]}
+            />
+          </div>
+          <div className="order-3 mt-1 w-full lg:order-0 lg:mt-0 lg:w-56 lg:shrink-0">
             <SearchBox />
           </div>
           <div className="order-2 ml-auto flex min-h-9 items-center lg:order-0 lg:ml-0">
@@ -46,22 +60,10 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
             <AccountMenu />
           </div>
         </div>
-        <ShopNav
-          items={[
-            { href: "/build-pc", label: "Build PC" },
-            ...categories.map(({ name, slug, children: inside }) => ({
-              href: `/${slug}`,
-              label: name,
-              inside: inside.map((each) => `/${each.slug}`),
-            })),
-            { href: "/khuyen-mai", label: "Khuyến mãi" },
-            { href: "/tin-tuc", label: "Tin tức" },
-          ]}
-        />
       </header>
       <main
         id="noi-dung"
-        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-20 has-[>[data-wide]]:max-w-none has-[>[data-wide]]:p-0"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-22 has-[>[data-wide]]:max-w-none has-[>[data-wide]]:p-0"
       >
         {children}
       </main>

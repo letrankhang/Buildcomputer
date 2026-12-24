@@ -98,7 +98,7 @@ function ReportView({ report }: { report: Report }) {
       </p>
       <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {facts.map(([name, value]) => (
-          <div key={name} className="rounded-panel bg-surface-muted p-5">
+          <div key={name} className="rounded-panel bg-surface-muted p-5 sm:p-7">
             <dt className="text-sm text-ink-muted">{name}</dt>
             <dd className="mt-1 text-xl font-semibold wrap-anywhere">{value}</dd>
           </div>

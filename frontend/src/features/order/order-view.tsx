@@ -37,7 +37,7 @@ function OrderContent({ order }: { order: Order }) {
       <Link href="/don-hang" className="text-sm underline">
         Tất cả đơn hàng
       </Link>
-      <h1 className="mt-2 display text-[2rem] sm:text-5xl wrap-anywhere">Đơn hàng {order.code}</h1>
+      <h1 className="mt-2 display text-3xl sm:text-5xl wrap-anywhere">Đơn hàng {order.code}</h1>
       <p className="mt-2 text-ink-muted">Đặt lúc {formatDateTime(order.createdAt)}</p>
       <p className="mt-2 font-medium">{ORDER_STATUSES[order.status]}</p>
       {order.assembly && order.status === "PROCESSING" && (
@@ -56,7 +56,7 @@ function OrderContent({ order }: { order: Order }) {
       {order.payBefore && <PayOnline order={order} payBefore={order.payBefore} />}
 
       {transfer && (
-        <section className="mt-6 rounded-panel border border-primary p-4">
+        <section className="mt-6 rounded-panel border border-primary p-5 sm:p-7">
           <h2 className="text-xl font-semibold">Chuyển khoản để hoàn tất</h2>
           <p className="mt-1">
             Vui lòng chuyển trước {formatDateTime(transfer.deadline)}. Sau thời gian này đơn tự hủy.

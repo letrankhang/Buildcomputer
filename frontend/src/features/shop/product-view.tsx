@@ -15,7 +15,7 @@ export function Gallery({ name, imageUrls }: { name: string; imageUrls: string[]
   const current = imageUrls[shown];
   return (
     <div>
-      <div className="relative aspect-4/3 overflow-hidden rounded-tile border border-line">
+      <div className="relative aspect-4/3 isolate overflow-hidden rounded-panel bg-surface-muted">
         {current ? (
           <Image
             src={current}
@@ -24,7 +24,7 @@ export function Gallery({ name, imageUrls }: { name: string; imageUrls: string[]
             sizes="(min-width: 64rem) 32rem, 100vw"
             loading="eager"
             fetchPriority="high"
-            className="object-contain"
+            className="object-contain p-4 mix-blend-multiply"
           />
         ) : (
           <p className="flex h-full items-center justify-center text-ink-muted">Chưa có ảnh</p>
@@ -69,8 +69,8 @@ export function VariantChoice({ variants, action }: VariantChoiceProps) {
               <label
                 key={id}
                 className={cn(
-                  "cursor-pointer rounded-control border border-line-strong px-3 py-2 has-focus-visible:outline-2 has-focus-visible:outline-primary",
-                  id === variant.id && "border-primary bg-surface-muted font-medium",
+                  "cursor-pointer rounded-control border border-line-strong px-4 py-2 has-focus-visible:outline-2 has-focus-visible:outline-primary",
+                  id === variant.id && "border-primary font-medium outline outline-primary",
                 )}
               >
                 <input
@@ -111,7 +111,7 @@ export function VariantChoice({ variants, action }: VariantChoiceProps) {
       </ChosenVariantProvider>
       {variant.specs.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-xl font-semibold">Thông số kỹ thuật</h2>
+          <h2 className="text-2xl font-semibold">Thông số kỹ thuật</h2>
           <dl className="mt-3">
             {variant.specs.map(({ label, value }) => (
               <div key={label} className="grid grid-cols-2 gap-4 border-b border-line py-2">

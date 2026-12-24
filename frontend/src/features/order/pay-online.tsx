@@ -24,7 +24,7 @@ export function PayOnline({ order, payBefore }: { order: Order; payBefore: strin
     onSuccess: ({ url }) => window.location.assign(url),
   });
   return (
-    <section className="mt-6 rounded-panel border border-primary p-4">
+    <section className="mt-6 rounded-panel border border-primary p-5 sm:p-7">
       <h2 className="text-xl font-semibold">Thanh toán {formatMoney(order.total)}</h2>
       <p className="mt-1">
         Vui lòng thanh toán trước {formatDateTime(payBefore)}. Sau thời gian này đơn tự hủy.
